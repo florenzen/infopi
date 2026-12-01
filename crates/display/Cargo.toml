@@ -1,0 +1,17 @@
+[package]
+name = "infokiosk-display"
+description = "Native touch display client for infokiosk."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+infokiosk-protocol.workspace = true
+slint.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true
+
+[lints]
+workspace = true

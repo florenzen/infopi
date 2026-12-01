@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["crates/protocol", "crates/server", "crates/display"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+infokiosk-protocol = { path = "crates/protocol" }
+slint = { version = "=1.19.0", features = ["backend-linuxkms-noseat"] }
+slint-build = "=1.19.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

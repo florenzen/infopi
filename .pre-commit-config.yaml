@@ -3,8 +3,17 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-json
-        # JSON-with-comments files, which check-json would reject
+        # JSON with comments, check-json would reject them
         exclude: ^(\.devcontainer/devcontainer\.json|\.vscode/.*\.json)$
+      - id: check-toml
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: requirements-txt-fixer
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.2
@@ -14,10 +23,10 @@ repos:
   - repo: local
     hooks:
       - id: prettier
-        name: prettier (JSON, YAML)
+        name: prettier (JSON, YAML, Markdown)
         entry: node_modules/.bin/prettier --write --ignore-unknown
         language: system
-        types_or: [json, yaml]
+        types_or: [json, yaml, markdown]
       - id: yamllint
         name: yamllint
         entry: yamllint --strict
@@ -33,3 +42,36 @@ repos:
         entry: hadolint
         language: system
         types: [dockerfile]
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all --check
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --workspace --all-targets -- -D warnings
+        language: system
+        types_or: [rust, toml]
+        pass_filenames: false
+      - id: taplo-fmt
+        name: taplo fmt
+        entry: taplo fmt
+        language: system
+        types: [toml]
+      - id: taplo-lint
+        name: taplo lint
+        entry: taplo lint
+        language: system
+        types: [toml]
+      - id: just-fmt
+        name: just --fmt
+        entry: just --fmt
+        language: system
+        files: ^justfile$
+        pass_filenames: false
+      - id: slint-fmt
+        name: slint format
+        entry: slint-lsp format --inline
+        language: system
+        files: \.slint$

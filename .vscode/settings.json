@@ -5,12 +5,7 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "rust-lang.rust-analyzer"
   },
-  "[markdown]": {
-    "editor.wordWrap": "wordWrapColumn",
-    "editor.wordWrapColumn": 80,
-    "editor.rulers": [82]
-  },
-  // prettier-vscode uses the prettier from node_modules (pinned in package.json).
+  // prettier-vscode picks up the pinned prettier from node_modules
   "[json]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"
@@ -23,6 +18,25 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  "[markdown]": {
+    "editor.wordWrap": "wordWrapColumn",
+    "editor.wordWrapColumn": 80,
+    "editor.rulers": [82],
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[toml]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "tamasfe.even-better-toml"
+  },
+  "[slint]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "Slint.slint"
+  },
+  "[just]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
   "[dockerfile]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
@@ -31,10 +45,14 @@
     {
       "command": "node_modules/.bin/dockerfmt",
       "languages": ["dockerfile"]
+    },
+    {
+      // --dump reformats a justfile read from stdin, same output as just --fmt
+      "command": "just --justfile /dev/stdin --dump",
+      "languages": ["just"]
     }
   ],
-  // fnando.linter shows yamllint and hadolint findings in the editor.
-  // Clippy and markdownlint already have their own extensions.
+  // only yamllint and hadolint here, clippy and markdownlint have their own extensions
   "linter.linters": {
     "cargo-clippy": { "enabled": false },
     "markdownlint": { "enabled": false }

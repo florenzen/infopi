@@ -7,7 +7,12 @@
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
       "version": "24"
-    }
+    },
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "Desktop (noVNC)" }
   },
   "remoteUser": "vscode",
   "mounts": [
@@ -25,7 +30,9 @@
         "esbenp.prettier-vscode",
         "redhat.vscode-yaml",
         "jkillian.custom-local-formatters",
-        "fnando.linter"
+        "fnando.linter",
+        "slint.slint",
+        "nefrob.vscode-just-syntax"
       ]
     }
   },

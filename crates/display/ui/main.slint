@@ -1,0 +1,28 @@
+// placeholder until the display spike (step 2)
+export component MainWindow inherits Window {
+    in property <string> version;
+
+    title: "Infokiosk";
+    width: 1280px;
+    height: 720px;
+    background: #1d2733;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 12px;
+
+        Text {
+            text: @tr("Hallo, Infokiosk!");
+            color: #f2f4f7;
+            font-size: 48px;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: "v" + root.version;
+            color: #9aa7b5;
+            font-size: 20px;
+            horizontal-alignment: center;
+        }
+    }
+}
