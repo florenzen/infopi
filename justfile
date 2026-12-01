@@ -6,9 +6,9 @@ default:
 server:
     cargo run -p infokiosk-server
 
-# run the display client, in dev inside the virtual desktop
+# run the display client in the virtual desktop, with a D-Bus session for winit's settings lookup
 display:
-    cargo run -p infokiosk-display
+    dbus-run-session -- cargo run -p infokiosk-display
 
 # run server and display client together, Ctrl+C stops both
 dev:
@@ -17,7 +17,7 @@ dev:
     cargo build -p infokiosk-server -p infokiosk-display
     trap 'kill 0' EXIT
     cargo run -q -p infokiosk-server &
-    cargo run -q -p infokiosk-display
+    dbus-run-session -- cargo run -q -p infokiosk-display
 
 # run all tests
 test:
