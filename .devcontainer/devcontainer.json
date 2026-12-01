@@ -17,7 +17,8 @@
   "remoteUser": "vscode",
   "mounts": [
     "source=infokiosk-cargo-registry,target=/usr/local/cargo/registry,type=volume",
-    "source=infokiosk-cargo-git,target=/usr/local/cargo/git,type=volume"
+    "source=infokiosk-cargo-git,target=/usr/local/cargo/git,type=volume",
+    "source=infokiosk-claude-home,target=/home/vscode/.claude,type=volume"
   ],
   "customizations": {
     "vscode": {
