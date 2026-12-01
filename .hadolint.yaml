@@ -1,0 +1,3 @@
+ignored:
+  # pinning apt package versions is impractical for a devcontainer on a rolling base image
+  - DL3008

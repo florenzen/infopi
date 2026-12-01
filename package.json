@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Node-based dev tooling (formatters). Installed by the devcontainer's postCreateCommand.",
+  "devDependencies": {
+    "@reteps/dockerfmt": "1.0.0",
+    "prettier": "3.10.1"
+  }
+}

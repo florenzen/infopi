@@ -1,0 +1,4 @@
+default: true
+
+# long lines are soft-wrapped in the editor
+MD013: false

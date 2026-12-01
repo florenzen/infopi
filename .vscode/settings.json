@@ -1,0 +1,42 @@
+{
+  "rust-analyzer.check.command": "clippy",
+  "python.defaultInterpreterPath": "/opt/venv/bin/python",
+  "[rust]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
+  "[markdown]": {
+    "editor.wordWrap": "wordWrapColumn",
+    "editor.wordWrapColumn": 80,
+    "editor.rulers": [82]
+  },
+  // prettier-vscode uses the prettier from node_modules (pinned in package.json).
+  "[json]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[yaml]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[dockerfile]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
+  "customLocalFormatters.formatters": [
+    {
+      "command": "node_modules/.bin/dockerfmt",
+      "languages": ["dockerfile"]
+    }
+  ],
+  // fnando.linter shows yamllint and hadolint findings in the editor.
+  // Clippy and markdownlint already have their own extensions.
+  "linter.linters": {
+    "cargo-clippy": { "enabled": false },
+    "markdownlint": { "enabled": false }
+  }
+}

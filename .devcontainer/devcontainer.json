@@ -1,0 +1,33 @@
+{
+  "name": "infokiosk",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    }
+  },
+  "remoteUser": "vscode",
+  "mounts": [
+    "source=infokiosk-cargo-registry,target=/usr/local/cargo/registry,type=volume",
+    "source=infokiosk-cargo-git,target=/usr/local/cargo/git,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml",
+        "davidanson.vscode-markdownlint",
+        "ms-python.python",
+        "esbenp.prettier-vscode",
+        "redhat.vscode-yaml",
+        "jkillian.custom-local-formatters",
+        "fnando.linter"
+      ]
+    }
+  },
+  "postCreateCommand": "npm install && pre-commit install --install-hooks"
+}

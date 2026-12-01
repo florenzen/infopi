@@ -1,0 +1,13 @@
+extends: default
+
+# layout is owned by prettier, only keep rules that do not fight it
+rules:
+  document-start: disable
+  braces: disable
+  brackets: disable
+  comments:
+    min-spaces-from-content: 1
+  line-length:
+    max: 120
+  truthy:
+    check-keys: false
