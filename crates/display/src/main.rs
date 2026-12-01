@@ -10,5 +10,6 @@ fn main() -> Result<(), slint::PlatformError> {
         )
         .into(),
     );
+    window.window().set_fullscreen(true);
     window.run()
 }
