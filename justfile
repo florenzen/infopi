@@ -6,18 +6,19 @@ default:
 server:
     cargo run -p infokiosk-server
 
-# run the display client in the virtual desktop, with a D-Bus session for winit's settings lookup
+# run the display client in the virtual desktop, reloading .slint files on change
 display:
-    dbus-run-session -- cargo run -p infokiosk-display
+    SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -p infokiosk-display --features live-preview
 
 # run server and display client together, Ctrl+C stops both
 dev:
     #!/usr/bin/env bash
     set -euo pipefail
-    cargo build -p infokiosk-server -p infokiosk-display
+    cargo build -p infokiosk-server
+    SLINT_LIVE_PREVIEW=1 cargo build -p infokiosk-display --features live-preview
     trap 'kill 0' EXIT
     cargo run -q -p infokiosk-server &
-    dbus-run-session -- cargo run -q -p infokiosk-display
+    SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -q -p infokiosk-display --features live-preview
 
 # run all tests
 test:

@@ -15,3 +15,7 @@ slint-build.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# dev only: with SLINT_LIVE_PREVIEW set at build time, .slint files are loaded and reloaded at runtime
+live-preview = ["slint/live-preview"]
