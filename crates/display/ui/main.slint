@@ -23,7 +23,9 @@ export component MainWindow inherits Window {
     in-out property <int> current-page: 0;
     out property <bool> detail-open: false;
     out property <bool> connection-lost: root.connection == ConnectionState.lost || root.connection == ConnectionState.incompatible;
+    in property <int> blank-timeout-seconds: 0;
     out property <bool> blanked: false;
+    callback blanked-changed(bool);
 
     property <LineData> detail;
     property <length> drag-offset: 0px;
@@ -36,150 +38,180 @@ export component MainWindow inherits Window {
     background: Theme.background;
     default-font-family: "Noto Sans";
 
-    tab-bar := Rectangle {
-        y: 0;
-        height: 84px;
-        background: Theme.bar;
+    changed blanked => {
+        root.blanked-changed(self.blanked);
+    }
 
-        HorizontalLayout {
-            padding-left: Theme.gap;
-            padding-right: Theme.gap;
-            spacing: 8px;
-
-            for page[i] in root.pages: tab := Tab {
-                label: page.title;
-                active: i == root.current-page;
-                clicked => {
-                    root.current-page = i;
-                }
-            }
-
-            Rectangle {
-                horizontal-stretch: 1;
-            }
-
-            blank := BlankButton {
-                clicked => {
-                    root.blanked = true;
-                }
-            }
+    // 0 until the first snapshot arrives: never blank
+    idle := Timer {
+        interval: root.blank-timeout-seconds * 1s;
+        running: !root.blanked && root.blank-timeout-seconds > 0;
+        triggered => {
+            root.blanked = true;
         }
     }
 
-    pager := SwipeGestureHandler {
-        y: tab-bar.height;
-        height: root.height - tab-bar.height;
-        handle-swipe-left: true;
-        handle-swipe-right: true;
-
-        moved => {
-            root.dragging = true;
-            root.drag-offset = self.current-position.x - self.pressed-position.x;
-            // rubber band at the first and last page
-            if (root.current-page == 0 && root.drag-offset > 0) || (root.current-page == root.pages.length - 1 && root.drag-offset < 0) {
-                root.drag-offset = root.drag-offset / 3;
+    // Sees every touch, even those a swipe or scroll takes: a parent TouchArea is told
+    // about each event before its children. On touch screens has-hover turns true with
+    // each touch and false after it; with a mouse in dev, the position changes.
+    activity := TouchArea {
+        changed has-hover => {
+            if self.has-hover {
+                idle.restart();
             }
         }
-        swiped => {
-            if root.drag-offset < -self.width * 0.15 && root.current-page < root.pages.length - 1 {
-                root.current-page += 1;
-            } else if root.drag-offset > self.width * 0.15 && root.current-page > 0 {
-                root.current-page -= 1;
-            }
-            root.dragging = false;
-            root.drag-offset = 0px;
+        changed mouse-x => {
+            idle.restart();
         }
-        cancelled => {
-            root.dragging = false;
-            root.drag-offset = 0px;
+        changed mouse-y => {
+            idle.restart();
         }
 
-        Rectangle {
-            clip: true;
+        tab-bar := Rectangle {
+            y: 0;
+            height: 84px;
+            background: Theme.bar;
 
-            strip := Rectangle {
-                x: -root.current-page * pager.width + root.drag-offset;
-                width: root.pages.length * pager.width;
-                // no animation while the finger moves the strip
-                animate x {
-                    duration: root.dragging ? 0ms : 250ms;
-                    easing: ease-out;
+            HorizontalLayout {
+                padding-left: Theme.gap;
+                padding-right: Theme.gap;
+                spacing: 8px;
+
+                for page[i] in root.pages: tab := Tab {
+                    label: page.title;
+                    active: i == root.current-page;
+                    clicked => {
+                        root.current-page = i;
+                    }
                 }
 
-                for page[i] in root.pages: page-view := Flickable {
-                    x: i * pager.width;
-                    width: pager.width;
-                    height: pager.height;
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
 
-                    VerticalLayout {
-                        alignment: start;
-                        padding: Theme.gap;
-                        spacing: Theme.gap;
-
-                        for pane in page.panes: PaneCard {
-                            pane: pane;
-                            open-detail(line) => {
-                                root.detail = line;
-                                root.detail-open = true;
-                            }
-                        }
+                blank := BlankButton {
+                    clicked => {
+                        root.blanked = true;
                     }
                 }
             }
         }
 
-        if !root.has-snapshot || root.pages.length == 0: Text {
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            text: root.has-snapshot ? @tr("No pages configured") : root.connection == ConnectionState.connecting ? @tr("Connecting to the server …") : root.problem;
-            font-size: Theme.font-title;
-            color: Theme.text-muted;
-            wrap: word-wrap;
-        }
-    }
+        pager := SwipeGestureHandler {
+            y: tab-bar.height;
+            height: root.height - tab-bar.height;
+            handle-swipe-left: true;
+            handle-swipe-right: true;
 
-    Text {
-        x: root.width - self.width - 8px;
-        y: root.height - self.height - 4px;
-        text: "v" + root.version;
-        font-size: 14px;
-        color: Theme.text-muted;
-    }
+            moved => {
+                root.dragging = true;
+                root.drag-offset = self.current-position.x - self.pressed-position.x;
+                // rubber band at the first and last page
+                if (root.current-page == 0 && root.drag-offset > 0) || (root.current-page == root.pages.length - 1 && root.drag-offset < 0) {
+                    root.drag-offset = root.drag-offset / 3;
+                }
+            }
+            swiped => {
+                if root.drag-offset < -self.width * 0.15 && root.current-page < root.pages.length - 1 {
+                    root.current-page += 1;
+                } else if root.drag-offset > self.width * 0.15 && root.current-page > 0 {
+                    root.current-page -= 1;
+                }
+                root.dragging = false;
+                root.drag-offset = 0px;
+            }
+            cancelled => {
+                root.dragging = false;
+                root.drag-offset = 0px;
+            }
 
-    // over the panes but without a TouchArea, so swiping and details keep working
-    if root.has-snapshot && root.connection-lost: Rectangle {
-        y: tab-bar.height;
-        height: root.height - tab-bar.height;
-        background: Theme.dim;
+            Rectangle {
+                clip: true;
 
-        banner := Rectangle {
-            y: parent.height - self.height;
-            height: Theme.touch;
-            background: Theme.alert;
+                strip := Rectangle {
+                    x: -root.current-page * pager.width + root.drag-offset;
+                    width: root.pages.length * pager.width;
+                    // no animation while the finger moves the strip
+                    animate x {
+                        duration: root.dragging ? 0ms : 250ms;
+                        easing: ease-out;
+                    }
 
-            Text {
-                text: root.problem;
-                font-size: Theme.font-body;
-                font-weight: 700;
-                color: Theme.text;
+                    for page[i] in root.pages: page-view := Flickable {
+                        x: i * pager.width;
+                        width: pager.width;
+                        height: pager.height;
+
+                        VerticalLayout {
+                            alignment: start;
+                            padding: Theme.gap;
+                            spacing: Theme.gap;
+
+                            for pane in page.panes: PaneCard {
+                                pane: pane;
+                                open-detail(line) => {
+                                    root.detail = line;
+                                    root.detail-open = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if !root.has-snapshot || root.pages.length == 0: Text {
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                text: root.has-snapshot ? @tr("No pages configured") : root.connection == ConnectionState.connecting ? @tr("Connecting to the server …") : root.problem;
+                font-size: Theme.font-title;
+                color: Theme.text-muted;
+                wrap: word-wrap;
             }
         }
-    }
 
-    if root.detail-open: detail := DetailOverlay {
-        line: root.detail;
-        close => {
-            root.detail-open = false;
+        Text {
+            x: root.width - self.width - 8px;
+            y: root.height - self.height - 4px;
+            text: "v" + root.version;
+            font-size: 14px;
+            color: Theme.text-muted;
         }
-    }
 
-    // above everything, so the waking touch reaches nothing underneath
-    if root.blanked: Rectangle {
-        background: black;
+        // over the panes but without a TouchArea, so swiping and details keep working
+        if root.has-snapshot && root.connection-lost: Rectangle {
+            y: tab-bar.height;
+            height: root.height - tab-bar.height;
+            background: Theme.dim;
 
-        TouchArea {
-            clicked => {
-                root.blanked = false;
+            banner := Rectangle {
+                y: parent.height - self.height;
+                height: Theme.touch;
+                background: Theme.alert;
+
+                Text {
+                    text: root.problem;
+                    font-size: Theme.font-body;
+                    font-weight: 700;
+                    color: Theme.text;
+                }
+            }
+        }
+
+        if root.detail-open: detail := DetailOverlay {
+            line: root.detail;
+            close => {
+                root.detail-open = false;
+            }
+        }
+
+        // above everything, so the waking touch reaches nothing underneath
+        if root.blanked: Rectangle {
+            background: black;
+
+            TouchArea {
+                clicked => {
+                    root.blanked = false;
+                }
             }
         }
     }

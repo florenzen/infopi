@@ -2,6 +2,7 @@ use std::error::Error;
 use std::path::PathBuf;
 
 use clap::Parser;
+use infokiosk_display::backlight::{self, Backlight, NoBacklight, SysfsBacklight};
 use infokiosk_display::connection::{self, Options};
 use infokiosk_display::state::ClientState;
 use infokiosk_display::ui::{MainWindow, Ui};
@@ -22,6 +23,31 @@ struct Args {
         default_value = "/var/lib/infokiosk/display-token"
     )]
     token_file: PathBuf,
+    /// sysfs backlight device to switch off while the screen is blank, or `auto` for the
+    /// first one in /sys/class/backlight; without it blanking only draws black
+    #[arg(long, env = "INFOKIOSK_BACKLIGHT")]
+    backlight: Option<String>,
+}
+
+fn open_backlight(choice: Option<&str>) -> Result<Box<dyn Backlight>, Box<dyn Error>> {
+    let device = match choice {
+        None => None,
+        Some("auto") => {
+            let found = SysfsBacklight::find(backlight::SYSFS_CLASS.as_ref())?;
+            if found.is_none() {
+                tracing::warn!("no backlight device in {}", backlight::SYSFS_CLASS);
+            }
+            found
+        }
+        Some(path) => Some(SysfsBacklight::open(path)?),
+    };
+    Ok(match device {
+        Some(device) => {
+            tracing::info!(device = %device.dir().display(), "backlight");
+            Box::new(device)
+        }
+        None => Box::new(NoBacklight),
+    })
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -36,7 +62,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "starting"
     );
 
-    let mut ui = Ui::new(MainWindow::new()?);
+    let ui = Ui::new(
+        MainWindow::new()?,
+        open_backlight(args.backlight.as_deref())?,
+    );
     let window = ui.window().clone_strong();
     window.window().set_fullscreen(true);
 

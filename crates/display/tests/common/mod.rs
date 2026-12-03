@@ -1,8 +1,11 @@
 #![allow(dead_code)]
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::time::Duration;
 
 use i_slint_backend_testing::{ElementHandle, TestingBackend, TestingBackendOptions};
+use infokiosk_display::backlight::Backlight;
 use infokiosk_display::state::{ClientState, Update};
 use infokiosk_display::ui::{MainWindow, Ui};
 use infokiosk_protocol::{
@@ -21,6 +24,24 @@ pub const HEIGHT: f32 = 720.;
 pub struct Kiosk {
     pub ui: Ui,
     pub state: ClientState,
+    pub backlight: Switches,
+}
+
+/// records each backlight switch, `true` for on
+#[derive(Debug, Clone, Default)]
+pub struct Switches(Rc<RefCell<Vec<bool>>>);
+
+impl Switches {
+    pub fn take(&self) -> Vec<bool> {
+        std::mem::take(&mut self.0.borrow_mut())
+    }
+}
+
+impl Backlight for Switches {
+    fn set_on(&mut self, on: bool) -> std::io::Result<()> {
+        self.0.borrow_mut().push(on);
+        Ok(())
+    }
 }
 
 impl Kiosk {
@@ -31,16 +52,18 @@ impl Kiosk {
             renderer_name: Some("software".into()),
         })))
         .expect("one backend per test thread");
-        let ui = Ui::new(MainWindow::new().unwrap());
+        let backlight = Switches::default();
+        let ui = Ui::new(MainWindow::new().unwrap(), Box::new(backlight.clone()));
         // so screenshots survive version bumps
         ui.window().set_version("0.0.0".into());
         ui.window()
             .window()
             .set_size(slint::LogicalSize::new(WIDTH, HEIGHT));
         ui.window().show().unwrap();
-        let mut kiosk = Self {
+        let kiosk = Self {
             ui,
             state: ClientState::default(),
+            backlight,
         };
         kiosk.ui.show(&kiosk.state);
         kiosk
@@ -98,6 +121,7 @@ impl Kiosk {
         ElementHandle::find_by_element_id(self.window(), id).count()
     }
 
+    /// ends with an exit event like a touch screen; the idle timer relies on it
     pub fn tap(&self, (x, y): (f32, f32)) {
         self.pointer(WindowEvent::PointerPressed {
             position: LogicalPosition::new(x, y),
@@ -108,6 +132,7 @@ impl Kiosk {
             position: LogicalPosition::new(x, y),
             button: PointerEventButton::Left,
         });
+        self.pointer(WindowEvent::PointerExited);
         settle();
     }
 
@@ -136,6 +161,7 @@ impl Kiosk {
             position: LogicalPosition::new(to.0, to.1),
             button: PointerEventButton::Left,
         });
+        self.pointer(WindowEvent::PointerExited);
         settle();
     }
 
