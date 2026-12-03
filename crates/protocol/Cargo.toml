@@ -1,10 +1,15 @@
 [package]
 name = "infokiosk-protocol"
-description = "Messages and view models shared by the infokiosk server and display client."
+description = "Types of the infokiosk display API, shared by the server, the display client and the web frontend."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
 
 [lints]
 workspace = true

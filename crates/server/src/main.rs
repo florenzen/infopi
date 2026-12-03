@@ -1,7 +1,7 @@
 fn main() {
     println!(
-        "infokiosk-server {} (display protocol v{})",
+        "infokiosk-server {} (display API v{})",
         env!("CARGO_PKG_VERSION"),
-        infokiosk_protocol::PROTOCOL_VERSION
+        infokiosk_protocol::API_VERSION
     );
 }

@@ -10,6 +10,9 @@ publish = false
 
 [workspace.dependencies]
 infokiosk-protocol = { path = "crates/protocol" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
 slint = { version = "=1.19.0", features = ["backend-linuxkms-noseat"] }
 slint-build = "=1.19.0"
 

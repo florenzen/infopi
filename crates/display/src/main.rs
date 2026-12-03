@@ -4,9 +4,9 @@ fn main() -> Result<(), slint::PlatformError> {
     let window = MainWindow::new()?;
     window.set_version(
         format!(
-            "{} (protocol v{})",
+            "{} (display API v{})",
             env!("CARGO_PKG_VERSION"),
-            infokiosk_protocol::PROTOCOL_VERSION
+            infokiosk_protocol::API_VERSION
         )
         .into(),
     );
