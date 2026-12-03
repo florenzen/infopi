@@ -75,3 +75,10 @@ repos:
         entry: slint-lsp format --inline
         language: system
         files: \.slint$
+      - id: fluent-lint
+        name: moz-fluent-lint
+        # takes directories only, file arguments are silently ignored
+        entry: moz-fluent-lint --config .fluent-lint.yaml crates
+        language: system
+        files: (\.ftl|^\.fluent-lint\.yaml)$
+        pass_filenames: false

@@ -1,0 +1,6 @@
+# moz-fluent-lint: syntax, typography and comment checks are on by default
+ID01:
+  enabled: true
+# VC01 wants every $variable explained in a comment
+VC:
+  disabled: true

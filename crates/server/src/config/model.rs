@@ -142,7 +142,12 @@ impl Config {
         if self.version != CURRENT_VERSION {
             errors.error("version", format!("must be {CURRENT_VERSION}"));
         }
-        errors.not_blank("general.time_zone".into(), &self.general.time_zone);
+        if jiff::tz::TimeZone::get(&self.general.time_zone).is_err() {
+            errors.error(
+                "general.time_zone",
+                "unknown time zone, expected an IANA name like Europe/Berlin",
+            );
+        }
         if !BLANK_TIMEOUT_RANGE.contains(&self.general.blank_timeout_seconds) {
             errors.error(
                 "general.blank_timeout_seconds",

@@ -34,6 +34,7 @@
         "esbenp.prettier-vscode",
         "redhat.vscode-yaml",
         "jkillian.custom-local-formatters",
+        "macabeus.vscode-fluent",
         "fnando.linter",
         "slint.slint",
         "nefrob.vscode-just-syntax"

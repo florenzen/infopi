@@ -137,7 +137,10 @@ fn reports_every_invalid_field() {
             "blank_timeout_seconds = 600",
             "blank_timeout_seconds = 100000",
         )
-        .replace("time_zone = \"Europe/Berlin\"", "time_zone = \" \"")
+        .replace(
+            "time_zone = \"Europe/Berlin\"",
+            "time_zone = \"Mars/Olympus\"",
+        )
         .replace("id = \"school\"", "id = \"home\"")
         .replace("title = \"Schule\"", "title = \"\"")
         .replace("id = \"0f0f0f0f0f0f\"", "id = \"a1b2c3d4e5f6\"")
