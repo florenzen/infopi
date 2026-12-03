@@ -89,3 +89,16 @@ fn formats_with_variables() {
         assert!(text.contains("1.2.3") && text.ends_with("v1"), "{text}");
     }
 }
+
+#[test]
+fn rate_limit_message_has_singular_and_plural() {
+    let format = |language, minutes: u64| {
+        let mut args = fluent_bundle::FluentArgs::new();
+        args.set("minutes", minutes);
+        text(language, "error-rate-limited", Some(&args))
+    };
+    assert!(format(Language::De, 1).contains("1 Minute "));
+    assert!(format(Language::De, 15).contains("15 Minuten "));
+    assert!(format(Language::En, 1).contains("1 minute."));
+    assert!(format(Language::En, 15).contains("15 minutes."));
+}

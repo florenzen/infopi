@@ -9,6 +9,7 @@
   --muted: #5c6b7a;
   --accent: #1f6fd1;
   --error: #b5462a;
+  --success: #2e7d4f;
   --border: #d5dce3;
   --radius: 0.75rem;
   --gap: 1rem;
@@ -25,6 +26,7 @@
     --muted: #9aa7b5;
     --accent: #5fa8ff;
     --error: #ff8a65;
+    --success: #6fcf97;
     --border: #3a4d62;
   }
 }
@@ -39,8 +41,13 @@ body {
   color: var(--text);
 }
 
+a {
+  color: var(--accent);
+}
+
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap);
@@ -63,7 +70,28 @@ header .brand span {
 
 header nav {
   display: flex;
+  align-items: center;
   gap: 0.25rem;
+}
+
+/* on phones the main navigation gets a row of its own */
+header nav.main {
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 0.5rem 1rem;
+}
+
+header nav.main a {
+  padding: 0.5rem 0;
+}
+
+header nav.main a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+header nav.main .user {
+  margin-left: auto;
 }
 
 /* touch targets of at least 44 px */
@@ -76,6 +104,23 @@ button {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+button.danger {
+  border-color: var(--error);
+  color: var(--error);
 }
 
 button[aria-pressed="true"] {
@@ -97,13 +142,103 @@ main {
   border-radius: var(--radius);
 }
 
-.card h1 {
+.card.narrow {
+  width: 100%;
+  max-width: 28rem;
+  justify-self: center;
+}
+
+.card h1,
+.card h2 {
   margin-top: 0;
   font-size: 1.25rem;
 }
 
-a {
-  color: var(--accent);
+form {
+  display: grid;
+  gap: var(--gap);
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+/* 16 px and more keeps iOS from zooming into the field */
+input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  font-weight: 400;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.field-error {
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.notice {
+  padding: 0.75rem;
+  border-left: 4px solid var(--accent);
+  background: var(--background);
+}
+
+.success {
+  color: var(--success);
+}
+
+.users {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.users li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.users li:last-child {
+  border-bottom: none;
+}
+
+.users .name {
+  font-weight: 600;
+}
+
+.users button {
+  margin-left: auto;
+}
+
+.badge {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  font-size: 0.75rem;
 }
 
 .muted {
@@ -111,6 +246,7 @@ a {
 }
 
 .error {
+  margin: 0;
   color: var(--error);
 }
 
@@ -123,5 +259,9 @@ a {
   main {
     max-width: 60rem;
     margin-inline: auto;
+  }
+
+  header nav.main {
+    width: auto;
   }
 }

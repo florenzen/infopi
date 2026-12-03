@@ -13,7 +13,7 @@ pub trait Assets: Send + Sync + 'static {
 }
 
 /// `trunk build` output. Release builds embed it, so the binary needs no other files;
-/// debug builds read it from disk and start without it, `just web` serves it in dev.
+/// debug builds read it from disk and start without it.
 #[derive(rust_embed::RustEmbed)]
 #[folder = "../web/dist"]
 // trunk's build lock file
@@ -67,7 +67,7 @@ async fn serve(State(assets): State<Arc<dyn Assets>>, uri: Uri) -> Response {
             .into_response(),
         None => (
             StatusCode::SERVICE_UNAVAILABLE,
-            "the web frontend is not built, run `just web` in dev",
+            "the web frontend is not built, run `just web-build` in dev",
         )
             .into_response(),
     }

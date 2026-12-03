@@ -35,7 +35,7 @@ thread_local! {
     static BUNDLES: [FluentBundle<FluentResource>; 2] = LANGUAGES.map(bundle);
 }
 
-/// Falls back to German, then to the key itself; debug builds panic instead, so tests catch it.
+/// falls back to German, then to the key itself; debug builds panic instead, so tests catch it
 pub fn text(language: Language, key: &str, args: Option<&FluentArgs>) -> String {
     BUNDLES.with(|bundles| {
         for bundle in [&bundles[language as usize], &bundles[Language::De as usize]] {

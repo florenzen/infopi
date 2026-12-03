@@ -8,16 +8,29 @@ data_dir := ".dev/data"
 server_url := "http://127.0.0.1:8081"
 display_args := "--server " + server_url + " --token-file " + data_dir + "/display-token"
 translations := "crates/display/ui/translations/*/LC_MESSAGES/infokiosk-display.po"
+# `just web` serves the app from there and proxies the API, so the server must accept its requests
+server_args := "serve --dev --data-dir " + data_dir + " --allowed-origin http://localhost:8080,http://127.0.0.1:8080"
 
 # run the server, with a self-signed certificate for the admin app on https://127.0.0.1:8443
-server:
+server: web-build
     mkdir -p {{ data_dir }}
-    cargo run -p infokiosk-server -- serve --dev --data-dir {{ data_dir }}
+    cargo run -p infokiosk-server -- {{ server_args }}
+
+# manage the dev server's admin users, like `just user add admin` or `just user list`
+user *args:
+    mkdir -p {{ data_dir }}
+    cargo run -q -p infokiosk-server -- user --data-dir {{ data_dir }} {{ args }}
 
 # serve the admin web app on http://127.0.0.1:8080, rebuilding on change; needs `just server` for the API
 [working-directory('crates/web')]
 web:
-    trunk serve
+    # not into dist/, which the server serves: trunk serve adds its live-reload script there
+    trunk serve --dist {{ justfile_directory() }}/target/trunk-serve
+
+# build the admin web app into crates/web/dist, which the server serves
+[working-directory('crates/web')]
+web-build:
+    trunk build
 
 # run the display client in the virtual desktop, reloading .slint files on change
 display:
@@ -27,11 +40,12 @@ display:
 dev:
     #!/usr/bin/env bash
     set -euo pipefail
+    (cd crates/web && trunk build)
     cargo build -p infokiosk-server
     SLINT_LIVE_PREVIEW=1 cargo build -p infokiosk-display --features live-preview
     trap 'kill 0' EXIT
     mkdir -p {{ data_dir }}
-    cargo run -q -p infokiosk-server -- serve --dev --data-dir {{ data_dir }} &
+    cargo run -q -p infokiosk-server -- {{ server_args }} &
     SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -q -p infokiosk-display --features live-preview -- {{ display_args }}
 
 # show what the display client receives, live
