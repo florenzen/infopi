@@ -1,0 +1,72 @@
+use std::convert::Infallible;
+use std::sync::Arc;
+
+use axum::extract::{Request, State};
+use axum::http::StatusCode;
+use axum::http::header::{AUTHORIZATION, WWW_AUTHENTICATE};
+use axum::middleware::{self, Next};
+use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+use axum::{Json, Router};
+use futures_util::stream::{self, Stream, StreamExt};
+use infokiosk_protocol::{DisplayEvent, Snapshot, paths};
+use tokio::sync::broadcast::error::RecvError;
+
+use crate::runtime::DisplayFeed;
+use crate::token::DisplayToken;
+
+pub fn router(feed: DisplayFeed, token: Arc<DisplayToken>) -> Router {
+    Router::new()
+        .route(paths::SNAPSHOT, get(snapshot))
+        .route(paths::EVENTS, get(events))
+        .layer(middleware::from_fn_with_state(token, require_token))
+        .with_state(feed)
+}
+
+async fn require_token(
+    State(token): State<Arc<DisplayToken>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let authorized = request
+        .headers()
+        .get(AUTHORIZATION)
+        .and_then(|value| value.as_bytes().strip_prefix(b"Bearer "))
+        .is_some_and(|presented| token.matches(presented));
+    if authorized {
+        next.run(request).await
+    } else {
+        (StatusCode::UNAUTHORIZED, [(WWW_AUTHENTICATE, "Bearer")]).into_response()
+    }
+}
+
+async fn snapshot(State(feed): State<DisplayFeed>) -> Json<Snapshot> {
+    Json(Snapshot::clone(&feed.snapshot()))
+}
+
+/// Starts with the full snapshot as `layout-changed`, so a client that only
+/// follows this stream cannot miss an update between snapshot and subscribe.
+async fn events(
+    State(feed): State<DisplayFeed>,
+) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
+    let receiver = feed.subscribe();
+    let first = DisplayEvent::LayoutChanged(Snapshot::clone(&feed.snapshot()));
+    let rest = stream::unfold((receiver, feed), |(mut receiver, feed)| async move {
+        let event = match receiver.recv().await {
+            Ok(event) => event,
+            // Too slow to keep up: skip ahead to the full state. Resubscribing drops
+            // the older buffered events, which would otherwise roll the client back.
+            Err(RecvError::Lagged(_)) => {
+                receiver = receiver.resubscribe();
+                DisplayEvent::LayoutChanged(Snapshot::clone(&feed.snapshot()))
+            }
+            Err(RecvError::Closed) => return None,
+        };
+        Some((event, (receiver, feed)))
+    });
+    let events = stream::once(async { first })
+        .chain(rest)
+        .map(|event| Ok(Event::default().event(event.name()).data(event.data())));
+    Sse::new(events).keep_alive(KeepAlive::default())
+}

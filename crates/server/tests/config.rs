@@ -24,12 +24,12 @@ title = "Home"
 
 [[pages.panes]]
 id = "a1b2c3d4e5f6"
-type = "weather"
-settings = { latitude = 52.52, longitude = 13.40 }
+type = "demo-http"
+settings = { url = "https://example.org/news.txt", interval_seconds = 600 }
 
 [[pages.panes]]
 id = "0f0f0f0f0f0f"
-type = "transit"
+type = "clock"
 enabled = false
 
 [[pages]]
@@ -84,9 +84,12 @@ fn loads_pages_and_panes_in_file_order() {
     assert!(!config.pages[1].enabled);
 
     let panes = &config.pages[0].panes;
-    assert_eq!(panes[0].pane_type, "weather");
+    assert_eq!(panes[0].pane_type, "demo-http");
     assert!(panes[0].enabled);
-    assert_eq!(panes[0].settings["latitude"].as_float(), Some(52.52));
+    assert_eq!(
+        panes[0].settings["url"].as_str(),
+        Some("https://example.org/news.txt")
+    );
     assert_eq!(panes[1].id, InstanceId("0f0f0f0f0f0f".into()));
     assert!(!panes[1].enabled);
     assert!(panes[1].settings.is_empty());
@@ -144,7 +147,7 @@ fn reports_every_invalid_field() {
         .replace("id = \"school\"", "id = \"home\"")
         .replace("title = \"Schule\"", "title = \"\"")
         .replace("id = \"0f0f0f0f0f0f\"", "id = \"a1b2c3d4e5f6\"")
-        .replace("type = \"weather\"", "type = \"Wetter\"");
+        .replace("type = \"demo-http\"", "type = \"Wetter\"");
     let dir = dir_with(&config);
 
     let error = ConfigStore::open(dir.path()).unwrap_err();
@@ -159,6 +162,47 @@ fn reports_every_invalid_field() {
             "pages[1].id",
             "pages[1].title",
         ]
+    );
+}
+
+#[test]
+fn pane_settings_are_checked_by_the_pane_type() {
+    let config = |pane: &str| {
+        format!(
+            "version = 1\n[general]\nlanguage = \"de\"\ntime_zone = \"UTC\"\nblank_timeout_seconds = 300\n[[pages]]\nid = \"home\"\ntitle = \"Home\"\n[[pages.panes]]\nid = \"p1\"\n{pane}\n"
+        )
+    };
+    let cases = [
+        ("type = \"radio\"", "pages[0].panes[0].type"),
+        ("type = \"demo-http\"", "pages[0].panes[0].settings.url"),
+        (
+            "type = \"demo-http\"\nsettings = { url = \"ftp://example.org\" }",
+            "pages[0].panes[0].settings.url",
+        ),
+        (
+            "type = \"demo-http\"\nsettings = { url = \"https://example.org\", interval_seconds = 0 }",
+            "pages[0].panes[0].settings.interval_seconds",
+        ),
+        (
+            "type = \"demo-http\"\nsettings = { url = \"https://example.org\", token = \"x\" }",
+            "pages[0].panes[0].settings.token",
+        ),
+        (
+            "type = \"clock\"\nsettings = { color = \"red\" }",
+            "pages[0].panes[0].settings.color",
+        ),
+        ("type = \"clock\"\ntitle = \" \"", "pages[0].panes[0].title"),
+    ];
+    for (pane, path) in cases {
+        let dir = dir_with(&config(pane));
+        let error = ConfigStore::open(dir.path()).unwrap_err();
+        assert_eq!(invalid_paths(error), [path], "{pane}");
+    }
+    let dir = dir_with(&config("type = \"clock\"\ntitle = \"Uhr im Flur\""));
+    let config = ConfigStore::open(dir.path()).unwrap().current();
+    assert_eq!(
+        config.pages[0].panes[0].title.as_deref(),
+        Some("Uhr im Flur")
     );
 }
 

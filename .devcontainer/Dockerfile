@@ -7,6 +7,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         pkg-config \
         python3-venv \
+        jq \
         libinput-dev \
         libudev-dev \
         libgbm-dev \

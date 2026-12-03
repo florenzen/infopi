@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 
 use fluent_bundle::concurrent::FluentBundle;
-use fluent_bundle::{FluentArgs, FluentResource};
+use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
 use infokiosk_protocol::Language;
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
@@ -86,9 +86,15 @@ impl Locale {
         key.to_owned()
     }
 
-    fn text_with(&self, key: &str, name: &'static str, value: impl Into<i64>) -> String {
+    /// shorthand for a message with one variable
+    pub fn text_with<'a>(
+        &self,
+        key: &str,
+        name: &'static str,
+        value: impl Into<FluentValue<'a>>,
+    ) -> String {
         let mut args = FluentArgs::new();
-        args.set(name, value.into());
+        args.set(name, value);
         self.text(key, Some(&args))
     }
 
@@ -107,13 +113,13 @@ impl Locale {
             self.text_with(
                 "weekday-short",
                 "weekday",
-                local.weekday().to_monday_one_offset(),
+                i64::from(local.weekday().to_monday_one_offset()),
             ),
         );
         args.set("day", local.day());
         args.set(
             "month",
-            self.text_with("month-long", "month", local.month()),
+            self.text_with("month-long", "month", i64::from(local.month())),
         );
         self.text("date-short", Some(&args))
     }
@@ -142,5 +148,18 @@ impl Locale {
             Ok(-1) => self.text("day-yesterday", None),
             _ => self.date(at),
         }
+    }
+
+    /// the time if `at` is today, otherwise prefixed with the day: "gestern, 14:05"
+    pub fn moment(&self, at: Timestamp, now: Timestamp) -> String {
+        let day = at.to_zoned_datetime(self.time_zone.clone()).date();
+        let today = now.to_zoned_datetime(self.time_zone.clone()).date();
+        if day == today {
+            return self.time(at);
+        }
+        let mut args = FluentArgs::new();
+        args.set("day", self.day(at, now));
+        args.set("time", self.time(at));
+        self.text("day-and-time", Some(&args))
     }
 }

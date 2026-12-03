@@ -46,3 +46,20 @@ month-long =
     }
 # $weekday and $month: already translated by weekday-short and month-long
 date-short = { $weekday }, { $day } { $month }
+
+day-and-time = { $day }, { $time }
+
+pane-clock = Clock
+pane-demo-http = Demo (HTTP)
+demo-http-url = URL
+demo-http-interval = Refresh interval (seconds)
+demo-http-token = Access token
+demo-http-detail = Line { $line } of { $count }
+
+status-loading = Loading …
+status-updated = As of { $time }
+
+error-network = Data source unreachable
+error-http-status = Data source reported error { $status }
+error-invalid-data = Unexpected data from the data source
+error-missing-secret = Credentials missing

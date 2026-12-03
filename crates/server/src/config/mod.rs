@@ -5,6 +5,7 @@ mod model;
 mod store;
 
 pub use edit::set_value;
+pub use fs::{create_private_dir, write_atomic};
 pub use migrate::CURRENT_VERSION;
 pub use model::{
     BLANK_TIMEOUT_RANGE, Config, FieldError, General, PageConfig, PaneInstance, Secrets, User,

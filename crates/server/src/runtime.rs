@@ -1,0 +1,518 @@
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+
+use infokiosk_protocol::{
+    DisplayEvent, DisplaySettings, InstanceId, Layout, Page, PaneStatus, PaneView, Snapshot,
+    TextLine,
+};
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
+use serde::{Deserialize, Serialize};
+use tokio::sync::{broadcast, mpsc, watch};
+use tokio::task::JoinHandle;
+use tokio::time::sleep;
+use tracing::{info, warn};
+
+use crate::config::{Config, PaneInstance, Secrets, create_private_dir, write_atomic};
+use crate::http::HttpClient;
+use crate::locale::Locale;
+use crate::pane::{self, FetchError, Instance, ViewContext};
+
+const CACHE_MODE: u32 = 0o600;
+const EVENT_BUFFER: usize = 64;
+
+#[derive(Debug, Clone)]
+pub struct Options {
+    pub cache_dir: PathBuf,
+    /// first retry after a failed fetch, doubling up to `max_backoff`
+    pub min_backoff: Duration,
+    pub max_backoff: Duration,
+}
+
+impl Options {
+    pub fn new(cache_dir: PathBuf) -> Self {
+        Self {
+            cache_dir,
+            min_backoff: Duration::from_secs(10),
+            max_backoff: Duration::from_secs(15 * 60),
+        }
+    }
+}
+
+/// what the display API serves; cheap to clone
+#[derive(Debug, Clone)]
+pub struct DisplayFeed {
+    snapshot: watch::Receiver<Arc<Snapshot>>,
+    events: broadcast::Sender<DisplayEvent>,
+}
+
+impl DisplayFeed {
+    pub fn snapshot(&self) -> Arc<Snapshot> {
+        self.snapshot.borrow().clone()
+    }
+
+    pub fn watch(&self) -> watch::Receiver<Arc<Snapshot>> {
+        self.snapshot.clone()
+    }
+
+    pub fn subscribe(&self) -> broadcast::Receiver<DisplayEvent> {
+        self.events.subscribe()
+    }
+}
+
+/// Runs one fetch task per enabled pane instance and keeps the display
+/// snapshot up to date. Dropping it stops all tasks.
+#[derive(Debug)]
+pub struct Runtime {
+    feed: DisplayFeed,
+    task: JoinHandle<()>,
+}
+
+impl Runtime {
+    pub fn start(
+        config: watch::Receiver<Arc<Config>>,
+        secrets: watch::Receiver<Arc<Secrets>>,
+        client: Arc<HttpClient>,
+        options: Options,
+    ) -> std::io::Result<Self> {
+        create_private_dir(&options.cache_dir)?;
+        let (updates_tx, updates) = mpsc::unbounded_channel();
+        let (events, _) = broadcast::channel(EVENT_BUFFER);
+        let mut actor = Actor {
+            config,
+            secrets,
+            client,
+            options,
+            tasks: HashMap::new(),
+            states: HashMap::new(),
+            updates_tx,
+            next_generation: 0,
+            snapshot: watch::Sender::new(Arc::new(Snapshot::new(
+                DisplaySettings {
+                    language: Default::default(),
+                    blank_timeout_seconds: 0,
+                },
+                Vec::new(),
+            ))),
+            events: events.clone(),
+        };
+        actor.reconcile();
+        actor
+            .snapshot
+            .send_replace(Arc::new(actor.render(Timestamp::now())));
+        let feed = DisplayFeed {
+            snapshot: actor.snapshot.subscribe(),
+            events,
+        };
+        let task = tokio::spawn(actor.run(updates));
+        Ok(Self { feed, task })
+    }
+
+    pub fn feed(&self) -> DisplayFeed {
+        self.feed.clone()
+    }
+}
+
+impl Drop for Runtime {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Fetched {
+    fetched_at: Timestamp,
+    data: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Default)]
+struct PaneState {
+    fetched: Option<Fetched>,
+    error: Option<FetchError>,
+}
+
+/// a restart is needed when any of these change
+#[derive(PartialEq)]
+struct TaskKey {
+    pane_type: String,
+    settings: toml::Table,
+    secrets: Option<toml::Table>,
+}
+
+struct Running {
+    key: TaskKey,
+    generation: u64,
+    instance: Arc<dyn Instance>,
+    handle: JoinHandle<()>,
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.handle.abort();
+    }
+}
+
+struct Update {
+    id: InstanceId,
+    generation: u64,
+    state: PaneState,
+}
+
+struct Actor {
+    config: watch::Receiver<Arc<Config>>,
+    secrets: watch::Receiver<Arc<Secrets>>,
+    client: Arc<HttpClient>,
+    options: Options,
+    tasks: HashMap<InstanceId, Running>,
+    states: HashMap<InstanceId, PaneState>,
+    updates_tx: mpsc::UnboundedSender<Update>,
+    // updates from an aborted task can still be queued; the generation tells them apart
+    next_generation: u64,
+    snapshot: watch::Sender<Arc<Snapshot>>,
+    events: broadcast::Sender<DisplayEvent>,
+}
+
+impl Actor {
+    async fn run(mut self, mut updates: mpsc::UnboundedReceiver<Update>) {
+        loop {
+            tokio::select! {
+                changed = self.config.changed() => {
+                    if changed.is_err() {
+                        return;
+                    }
+                    self.reconcile();
+                }
+                changed = self.secrets.changed() => {
+                    if changed.is_err() {
+                        return;
+                    }
+                    self.reconcile();
+                }
+                Some(update) = updates.recv() => {
+                    if self.tasks.get(&update.id).is_some_and(|r| r.generation == update.generation) {
+                        self.states.insert(update.id, update.state);
+                    }
+                }
+                () = sleep(until_next_minute(Timestamp::now())) => {}
+            }
+            self.publish(Timestamp::now());
+        }
+    }
+
+    fn enabled_panes(config: &Config) -> impl Iterator<Item = &PaneInstance> {
+        config
+            .pages
+            .iter()
+            .filter(|p| p.enabled)
+            .flat_map(|p| &p.panes)
+            .filter(|p| p.enabled)
+    }
+
+    /// starts, stops and restarts tasks to match config and secrets
+    fn reconcile(&mut self) {
+        let config = self.config.borrow_and_update().clone();
+        let secrets = self.secrets.borrow_and_update().clone();
+        let mut wanted = HashMap::new();
+        for pane in Self::enabled_panes(&config) {
+            let key = TaskKey {
+                pane_type: pane.pane_type.clone(),
+                settings: pane.settings.clone(),
+                secrets: secrets.0.get(&pane.id).cloned(),
+            };
+            wanted.insert(pane.id.clone(), key);
+        }
+
+        self.tasks
+            .retain(|id, running| wanted.get(id) == Some(&running.key));
+        self.states.retain(|id, _| self.tasks.contains_key(id));
+
+        for (id, key) in wanted {
+            if self.tasks.contains_key(&id) {
+                continue;
+            }
+            let Some(pane_type) = pane::find(&key.pane_type) else {
+                warn!(
+                    instance = id.0,
+                    pane_type = key.pane_type,
+                    "unknown pane type"
+                );
+                continue;
+            };
+            let empty = toml::Table::new();
+            let instance =
+                match pane_type.instance(&key.settings, key.secrets.as_ref().unwrap_or(&empty)) {
+                    Ok(instance) => instance,
+                    Err(error) => {
+                        warn!(instance = id.0, error, "invalid pane settings or secrets");
+                        continue;
+                    }
+                };
+            info!(instance = id.0, pane_type = key.pane_type, "starting pane");
+            let generation = self.next_generation;
+            self.next_generation += 1;
+            let cache = Cache {
+                path: self.options.cache_dir.join(format!("{}.json", id.0)),
+                pane_type: key.pane_type.clone(),
+                settings: key.settings.clone(),
+            };
+            let handle = tokio::spawn(fetch_loop(
+                id.clone(),
+                generation,
+                instance.clone(),
+                self.client.clone(),
+                cache,
+                self.updates_tx.clone(),
+                self.options.clone(),
+            ));
+            self.tasks.insert(
+                id,
+                Running {
+                    key,
+                    generation,
+                    instance,
+                    handle,
+                },
+            );
+        }
+    }
+
+    fn render(&self, now: Timestamp) -> Snapshot {
+        let config = self.config.borrow().clone();
+        let time_zone = TimeZone::get(&config.general.time_zone).unwrap_or(TimeZone::UTC);
+        let ctx = ViewContext {
+            locale: Locale::new(config.general.language, time_zone),
+            now,
+        };
+        let pages = config
+            .pages
+            .iter()
+            .filter(|page| page.enabled)
+            .map(|page| Page {
+                id: page.id.clone(),
+                title: page.title.clone(),
+                panes: page
+                    .panes
+                    .iter()
+                    .filter(|p| p.enabled)
+                    .map(|p| self.view(p, &ctx))
+                    .collect(),
+            })
+            .collect();
+        let settings = DisplaySettings {
+            language: config.general.language,
+            blank_timeout_seconds: config.general.blank_timeout_seconds,
+        };
+        Snapshot::new(settings, pages)
+    }
+
+    fn view(&self, pane: &PaneInstance, ctx: &ViewContext) -> PaneView {
+        let locale = &ctx.locale;
+        let title = pane.title.clone().unwrap_or_else(|| {
+            pane::find(&pane.pane_type)
+                .map_or(pane.pane_type.clone(), |t| locale.text(t.name(), None))
+        });
+        let state = self.states.get(&pane.id).cloned().unwrap_or_default();
+        let running = self.tasks.get(&pane.id);
+        let mut error_text = state.error.as_ref().map(|e| e.text(locale));
+
+        let layout = match (&state.fetched, running) {
+            (Some(fetched), Some(running)) => running
+                .instance
+                .view(&fetched.data, ctx)
+                .unwrap_or_else(|error| {
+                    warn!(
+                        instance = pane.id.0,
+                        error, "cached or fetched data does not fit the view"
+                    );
+                    error_text = Some(FetchError::InvalidData(error).text(locale));
+                    empty_layout()
+                }),
+            (None, Some(_)) if state.error.is_none() => Layout::Text {
+                lines: vec![TextLine {
+                    text: locale.text("status-loading", None),
+                    detail: None,
+                }],
+            },
+            _ => empty_layout(),
+        };
+
+        let schedule = running.map(|r| r.instance.schedule());
+        let stale_after = schedule.and_then(|s| s.stale_after);
+        // data fetched once, like the clock's, has no age worth showing
+        let refreshes = schedule.is_some_and(|s| s.refresh.is_some());
+        let stale = state.fetched.as_ref().is_some_and(|fetched| {
+            state.error.is_some()
+                || stale_after.is_some_and(|limit| {
+                    ctx.now.duration_since(fetched.fetched_at).unsigned_abs() > limit
+                })
+        });
+        let updated_at_text = state.fetched.as_ref().filter(|_| refreshes).map(|fetched| {
+            locale.text_with(
+                "status-updated",
+                "time",
+                locale.moment(fetched.fetched_at, ctx.now),
+            )
+        });
+
+        PaneView {
+            instance_id: pane.id.clone(),
+            title,
+            status: PaneStatus {
+                updated_at_text,
+                stale,
+                error_text,
+            },
+            layout,
+        }
+    }
+
+    /// re-renders everything and sends the smallest events that bring a client up to date
+    fn publish(&self, now: Timestamp) {
+        let new = self.render(now);
+        let old = self.snapshot.borrow().clone();
+        if *old == new {
+            return;
+        }
+        // send errors only mean that no client is connected
+        if structure_changed(&old, &new) || old.settings.language != new.settings.language {
+            let _ = self.events.send(DisplayEvent::LayoutChanged(new.clone()));
+        } else {
+            if old.settings != new.settings {
+                let _ = self
+                    .events
+                    .send(DisplayEvent::SettingsChanged(new.settings.clone()));
+            }
+            let old_panes = old.pages.iter().flat_map(|p| &p.panes);
+            let new_panes = new.pages.iter().flat_map(|p| &p.panes);
+            for (old_pane, new_pane) in old_panes.zip(new_panes) {
+                if old_pane != new_pane {
+                    let _ = self
+                        .events
+                        .send(DisplayEvent::PaneUpdated(new_pane.clone()));
+                }
+            }
+        }
+        self.snapshot.send_replace(Arc::new(new));
+    }
+}
+
+fn empty_layout() -> Layout {
+    Layout::Text { lines: Vec::new() }
+}
+
+/// pages, their titles, and which panes are where
+fn structure_changed(old: &Snapshot, new: &Snapshot) -> bool {
+    old.pages.len() != new.pages.len()
+        || old.pages.iter().zip(&new.pages).any(|(a, b)| {
+            a.id != b.id
+                || a.title != b.title
+                || a.panes.len() != b.panes.len()
+                || a.panes
+                    .iter()
+                    .zip(&b.panes)
+                    .any(|(x, y)| x.instance_id != y.instance_id)
+        })
+}
+
+/// re-rendering on the minute keeps the clock and relative times exact
+pub fn until_next_minute(now: Timestamp) -> Duration {
+    let into_minute = now.as_millisecond().rem_euclid(60_000);
+    Duration::from_millis(u64::try_from(60_000 - into_minute).unwrap_or(60_000))
+}
+
+/// the last successful fetch, valid only for the pane type and settings it was fetched with
+struct Cache {
+    path: PathBuf,
+    pane_type: String,
+    settings: toml::Table,
+}
+
+#[derive(Serialize, Deserialize)]
+struct CacheFile {
+    pane_type: String,
+    settings: toml::Table,
+    #[serde(flatten)]
+    fetched: Fetched,
+}
+
+impl Cache {
+    fn load(&self) -> Option<Fetched> {
+        let text = fs::read_to_string(&self.path).ok()?;
+        let file: CacheFile = serde_json::from_str(&text).ok()?;
+        (file.pane_type == self.pane_type && file.settings == self.settings).then_some(file.fetched)
+    }
+
+    fn store(&self, fetched: &Fetched) {
+        let file = CacheFile {
+            pane_type: self.pane_type.clone(),
+            settings: self.settings.clone(),
+            fetched: fetched.clone(),
+        };
+        let result = serde_json::to_vec(&file)
+            .map_err(std::io::Error::other)
+            .and_then(|json| write_atomic(&self.path, &json, CACHE_MODE));
+        if let Err(error) = result {
+            warn!(path = %self.path.display(), %error, "cannot write pane cache");
+        }
+    }
+}
+
+async fn fetch_loop(
+    id: InstanceId,
+    generation: u64,
+    instance: Arc<dyn Instance>,
+    client: Arc<HttpClient>,
+    cache: Cache,
+    updates: mpsc::UnboundedSender<Update>,
+    options: Options,
+) {
+    let send = |state: &PaneState| {
+        let _ = updates.send(Update {
+            id: id.clone(),
+            generation,
+            state: state.clone(),
+        });
+    };
+    let mut state = PaneState {
+        fetched: cache.load(),
+        error: None,
+    };
+    send(&state);
+
+    let schedule = instance.schedule();
+    let mut backoff = options.min_backoff;
+    loop {
+        match instance.fetch(&client).await {
+            Ok(data) => {
+                let fetched = Fetched {
+                    fetched_at: Timestamp::now(),
+                    data,
+                };
+                cache.store(&fetched);
+                state = PaneState {
+                    fetched: Some(fetched),
+                    error: None,
+                };
+                send(&state);
+                backoff = options.min_backoff;
+                match schedule.refresh {
+                    Some(refresh) => sleep(refresh).await,
+                    None => return,
+                }
+            }
+            Err(error) => {
+                warn!(instance = id.0, %error, "fetch failed");
+                state.error = Some(error);
+                send(&state);
+                let wait = schedule
+                    .refresh
+                    .map_or(backoff, |refresh| backoff.min(refresh));
+                sleep(wait).await;
+                backoff = (backoff * 2).min(options.max_backoff);
+            }
+        }
+    }
+}

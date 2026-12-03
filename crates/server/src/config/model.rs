@@ -46,9 +46,11 @@ pub struct PaneInstance {
     pub id: InstanceId,
     #[serde(rename = "type")]
     pub pane_type: String,
+    /// the pane type's name if not set
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     #[serde(default = "enabled")]
     pub enabled: bool,
-    /// checked by the pane type, not here
     #[serde(default)]
     pub settings: toml::Table,
 }
@@ -174,7 +176,20 @@ impl Config {
                 if !pane_ids.insert(&pane.id) {
                     errors.error(format!("{path}.id"), "duplicate pane instance ID");
                 }
-                errors.id(format!("{path}.type"), &pane.pane_type);
+                if let Some(title) = &pane.title {
+                    errors.not_blank(format!("{path}.title"), title);
+                }
+                match crate::pane::find(&pane.pane_type) {
+                    Some(pane_type) => {
+                        for (field, message) in pane_type.validate_settings(&pane.settings) {
+                            errors.error(join(&format!("{path}.settings"), &field), message);
+                        }
+                    }
+                    None if is_valid_id(&pane.pane_type) => {
+                        errors.error(format!("{path}.type"), "unknown pane type");
+                    }
+                    None => errors.id(format!("{path}.type"), &pane.pane_type),
+                }
             }
         }
         errors.finish()
@@ -208,6 +223,14 @@ impl Users {
             }
         }
         errors.finish()
+    }
+}
+
+fn join(path: &str, field: &str) -> String {
+    if field.is_empty() {
+        path.to_owned()
+    } else {
+        format!("{path}.{field}")
     }
 }
 

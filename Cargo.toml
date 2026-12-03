@@ -10,20 +10,31 @@ publish = false
 
 [workspace.dependencies]
 infokiosk-protocol = { path = "crates/protocol" }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-thiserror = "2.0.21"
+axum = "0.8.9"
+clap = { version = "4.6.10", features = ["derive", "env"] }
 fluent-bundle = "0.16.0"
 fluent-syntax = "0.12.0"
+futures-util = "0.3.34"
 getrandom = "0.4.3"
-jiff = "1.1.0"
+jiff = { version = "1.1.0", features = ["serde"] }
+listenfd = "1.0.2"
+reqwest = { version = "0.13.5", default-features = false, features = [
+  "rustls",
+] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+slint = { version = "=1.19.0", features = ["backend-linuxkms-noseat"] }
+slint-build = "=1.19.0"
+subtle = "2.6.1"
 tempfile = "3.27.0"
+thiserror = "2.0.21"
 tokio = "1.54.1"
 toml = "1.2.3"
 toml_edit = "0.25.21"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 unic-langid = "0.9.6"
-slint = { version = "=1.19.0", features = ["backend-linuxkms-noseat"] }
-slint-build = "=1.19.0"
+wiremock = "0.6.5"
 
 [workspace.lints.rust]
 unsafe_code = "deny"
