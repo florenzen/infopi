@@ -28,9 +28,9 @@ RUN python3 -m venv ${VIRTUAL_ENV} \
     && rm /tmp/requirements-dev.txt \
     && chown -R vscode:vscode ${VIRTUAL_ENV}
 
-# Zig comes from requirements-dev.txt; slint-lsp only serves as formatter, so no preview UI;
+# slint-lsp only serves as formatter, so no preview UI;
 # cargo's root-owned bookkeeping files would block cargo install as vscode later
-RUN cargo install --locked just@1.59.0 just-lsp@0.11.2 bacon@3.26.0 cargo-zigbuild@0.24.1 taplo-cli@0.10.0 \
+RUN cargo install --locked just@1.59.0 just-lsp@0.11.2 bacon@3.26.0 taplo-cli@0.10.0 \
     && cargo install --locked --no-default-features slint-lsp@1.19.0 \
     && rm -rf /usr/local/cargo/registry /usr/local/cargo/git \
         /usr/local/cargo/.package-cache* /usr/local/cargo/.global-cache \
