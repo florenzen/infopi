@@ -1,0 +1,7 @@
+# written on first start; the admin web app keeps comments and formatting when it saves
+version = 1
+
+[general]
+language = "de"
+time_zone = "Europe/Berlin"
+blank_timeout_seconds = 300

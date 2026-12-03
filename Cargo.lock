@@ -2271,7 +2271,14 @@ dependencies = [
 name = "infokiosk-server"
 version = "0.1.0"
 dependencies = [
+ "getrandom",
  "infokiosk-protocol",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml",
+ "toml_edit",
 ]
 
 [[package]]
