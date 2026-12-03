@@ -1,0 +1,10 @@
+app-title = Infokiosk
+app-subtitle = Administration
+nav-home = Home
+language = Language
+home-server = Server
+home-version = Version { $version }, display API v{ $api }
+status-loading = Loading …
+error-network = Server not reachable
+not-found-title = Page not found
+not-found-back = Back to the start page

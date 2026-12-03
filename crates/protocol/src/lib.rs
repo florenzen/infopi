@@ -1,3 +1,4 @@
+pub mod admin;
 mod events;
 mod sse;
 mod view;

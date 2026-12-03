@@ -1,6 +1,6 @@
 [package]
 name = "infokiosk-protocol"
-description = "Types of the infokiosk display API, shared by the server, the display client and the web frontend."
+description = "Types of the infokiosk display and admin APIs, shared by the server, the display client and the web frontend."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

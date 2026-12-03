@@ -14,7 +14,9 @@
   "portsAttributes": {
     "6080": { "label": "Desktop (noVNC)", "onAutoForward": "silent" },
     "8081": { "label": "Display API (dev)", "onAutoForward": "silent" },
-    "8099": { "label": "Demo data source", "onAutoForward": "silent" }
+    "8080": { "label": "Admin app (trunk serve)", "onAutoForward": "notify" },
+    "8099": { "label": "Demo data source", "onAutoForward": "silent" },
+    "8443": { "label": "Admin app (server, HTTPS)", "onAutoForward": "silent" }
   },
   "remoteUser": "vscode",
   "containerEnv": {
@@ -40,7 +42,9 @@
         "fnando.linter",
         "slint.slint",
         "mrorz.language-gettext",
-        "nefrob.vscode-just-syntax"
+        "nefrob.vscode-just-syntax",
+        "stylelint.vscode-stylelint",
+        "htmlhint.vscode-htmlhint"
       ]
     }
   },

@@ -1,0 +1,16 @@
+[build]
+target = "index.html"
+dist = "dist"
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8080
+
+[[proxy]]
+backend = "https://127.0.0.1:8443/api/"
+# the dev server's certificate is self-signed
+insecure = true
+
+# wasm-bindgen is left out: trunk then takes its version from Cargo.lock
+[tools]
+wasm_opt = "version_131"

@@ -1,5 +1,5 @@
-ARG VARIANT=bookworm
-FROM mcr.microsoft.com/devcontainers/rust:1-${VARIANT}
+ARG VARIANT=trixie
+FROM mcr.microsoft.com/devcontainers/rust:2-${VARIANT}
 
 # build libs for the Slint KMS backend, plus X11/Mesa/font runtime for the virtual desktop
 RUN apt-get update \
@@ -35,6 +35,8 @@ RUN python3 -m venv ${VIRTUAL_ENV} \
 RUN cargo install --locked just@1.59.0 just-lsp@0.11.2 bacon@3.26.0 taplo-cli@0.10.0 \
     && cargo install --locked --no-default-features slint-lsp@1.19.0 \
     && cargo install --locked slint-tr-extractor@1.19.0 \
+    && cargo install --locked trunk@0.22.2 leptosfmt@0.1.34 \
+    && rustup target add wasm32-unknown-unknown \
     && rm -rf /usr/local/cargo/registry /usr/local/cargo/git \
         /usr/local/cargo/.package-cache* /usr/local/cargo/.global-cache \
     && chown vscode:rustlang /usr/local/cargo/.crates.toml /usr/local/cargo/.crates2.json

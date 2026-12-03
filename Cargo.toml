@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/protocol", "crates/server", "crates/display"]
+members = ["crates/protocol", "crates/server", "crates/display", "crates/web"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,20 +11,34 @@ publish = false
 [workspace.dependencies]
 infokiosk-protocol = { path = "crates/protocol" }
 axum = "0.8.9"
+axum-server = { version = "0.9.2", features = ["tls-rustls"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
+console_error_panic_hook = "0.1.7"
 fluent-bundle = "0.16.0"
 fluent-syntax = "0.12.0"
 futures-util = "0.3.34"
 getrandom = "0.4.3"
+gloo-net = { version = "0.8.0", default-features = false, features = [
+  "http",
+  "json",
+] }
 i-slint-backend-testing = { version = "=1.19.0", features = [
   "renderer-software",
 ] }
 jiff = { version = "1.1.0", features = ["serde"] }
+leptos = { version = "0.8.23", features = ["csr"] }
+leptos_router = "0.8.17"
 listenfd = "1.0.2"
+mime_guess = "2.0.5"
 png = "0.18.1"
+rcgen = { version = "0.14.10", default-features = false, features = [
+  "aws_lc_rs",
+  "pem",
+] }
 reqwest = { version = "0.13.5", default-features = false, features = [
   "rustls",
 ] }
+rust-embed = { version = "8.14.0", features = ["include-exclude"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 slint = { version = "=1.19.0", features = ["backend-linuxkms-noseat"] }
@@ -38,6 +52,7 @@ toml_edit = "0.25.21"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 unic-langid = "0.9.6"
+web-sys = "0.3.107"
 wiremock = "0.6.5"
 
 [workspace.lints.rust]

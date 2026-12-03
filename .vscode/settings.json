@@ -1,5 +1,12 @@
 {
   "rust-analyzer.check.command": "clippy",
+  // also formats Leptos view! macros, then runs rustfmt with the same result as cargo fmt
+  "rust-analyzer.rustfmt.overrideCommand": [
+    "leptosfmt",
+    "--stdin",
+    "--rustfmt",
+    "--rustfmt-args=--edition=2024"
+  ],
   "python.defaultInterpreterPath": "/opt/venv/bin/python",
   "[rust]": {
     "editor.formatOnSave": true,
@@ -25,6 +32,17 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  "[css]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  // stylelint reports instead
+  "css.validate": false,
+  "stylelint.validate": ["css"],
   "[toml]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "tamasfe.even-better-toml"
