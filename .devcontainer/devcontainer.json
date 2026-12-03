@@ -12,7 +12,9 @@
   },
   "forwardPorts": [6080],
   "portsAttributes": {
-    "6080": { "label": "Desktop (noVNC)" }
+    "6080": { "label": "Desktop (noVNC)", "onAutoForward": "silent" },
+    "8081": { "label": "Display API (dev)", "onAutoForward": "silent" },
+    "8099": { "label": "Demo data source", "onAutoForward": "silent" }
   },
   "remoteUser": "vscode",
   "containerEnv": {
@@ -37,6 +39,7 @@
         "macabeus.vscode-fluent",
         "fnando.linter",
         "slint.slint",
+        "mrorz.language-gettext",
         "nefrob.vscode-just-syntax"
       ]
     }

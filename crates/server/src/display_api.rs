@@ -47,10 +47,13 @@ async fn snapshot(State(feed): State<DisplayFeed>) -> Json<Snapshot> {
 
 /// Starts with the full snapshot as `layout-changed`, so a client that only
 /// follows this stream cannot miss an update between snapshot and subscribe.
+/// Ends when the runtime stops, otherwise a graceful shutdown would wait for it forever.
 async fn events(
     State(feed): State<DisplayFeed>,
 ) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
     let receiver = feed.subscribe();
+    let mut snapshots = feed.watch();
+    let runtime_stopped = async move { while snapshots.changed().await.is_ok() {} };
     let first = DisplayEvent::LayoutChanged(Snapshot::clone(&feed.snapshot()));
     let rest = stream::unfold((receiver, feed), |(mut receiver, feed)| async move {
         let event = match receiver.recv().await {
@@ -67,6 +70,7 @@ async fn events(
     });
     let events = stream::once(async { first })
         .chain(rest)
+        .take_until(runtime_stopped)
         .map(|event| Ok(Event::default().event(event.name()).data(event.data())));
     Sse::new(events).keep_alive(KeepAlive::default())
 }

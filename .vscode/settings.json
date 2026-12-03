@@ -37,6 +37,10 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
   },
+  "[po]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
   "[dockerfile]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
@@ -50,6 +54,11 @@
       // --dump reformats a justfile read from stdin, same output as just --fmt
       "command": "just --justfile /dev/stdin --dump",
       "languages": ["just"]
+    },
+    {
+      // same as the po-fmt hook
+      "command": "msgcat --no-location -",
+      "languages": ["po"]
     }
   ],
   // only yamllint and hadolint here, clippy and markdownlint have their own extensions

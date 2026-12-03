@@ -13,6 +13,8 @@ repos:
         args: [--fix=lf]
       - id: check-merge-conflict
       - id: check-added-large-files
+        # the client's embedded fonts are just over the 500 kB limit
+        exclude: ^crates/display/ui/fonts/
       - id: requirements-txt-fixer
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
@@ -81,4 +83,15 @@ repos:
         entry: moz-fluent-lint --config .fluent-lint.yaml crates
         language: system
         files: (\.ftl|^\.fluent-lint\.yaml)$
+        pass_filenames: false
+      - id: po-fmt
+        name: msgcat (format .po)
+        entry: bash -c 'for po; do msgcat --no-location -o "$po" "$po"; done' --
+        language: system
+        files: \.po$
+      - id: tr-check
+        name: display translations complete
+        entry: just tr-check
+        language: system
+        files: (\.slint|\.po)$
         pass_filenames: false

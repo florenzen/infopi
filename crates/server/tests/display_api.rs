@@ -159,6 +159,26 @@ async fn streams_the_snapshot_then_updates() {
     assert_eq!(snapshot.pages[0].title, "Flur");
 }
 
+#[tokio::test]
+async fn the_stream_ends_when_the_runtime_stops() {
+    let mut kiosk = Kiosk::start(&config(&clock_pane("clock")));
+    let (base, token) = serve(&kiosk).await;
+    let mut response = reqwest::Client::new()
+        .get(format!("{base}{}", paths::EVENTS))
+        .bearer_auth(&token)
+        .send()
+        .await
+        .unwrap();
+    assert!(response.chunk().await.unwrap().is_some());
+
+    kiosk.runtime = None;
+
+    let end = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        while response.chunk().await.unwrap().is_some() {}
+    });
+    end.await.expect("the stream ends");
+}
+
 #[test]
 fn token_file_is_created_once_and_group_readable() {
     let dir = tempfile::TempDir::new().unwrap();

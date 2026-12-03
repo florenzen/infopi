@@ -16,8 +16,12 @@ fluent-bundle = "0.16.0"
 fluent-syntax = "0.12.0"
 futures-util = "0.3.34"
 getrandom = "0.4.3"
+i-slint-backend-testing = { version = "=1.19.0", features = [
+  "renderer-software",
+] }
 jiff = { version = "1.1.0", features = ["serde"] }
 listenfd = "1.0.2"
+png = "0.18.1"
 reqwest = { version = "0.13.5", default-features = false, features = [
   "rustls",
 ] }

@@ -1,9 +1,10 @@
 #![allow(dead_code, reason = "each test file uses a different part")]
 
+use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
 
-use infokiosk_protocol::{DisplayEvent, Layout, PaneView, Snapshot};
+use infokiosk_protocol::{DisplayEvent, Layout, PaneView, Snapshot, SseMessage, SseParser};
 use infokiosk_server::config::{CONFIG_FILE, ConfigStore, Secrets};
 use infokiosk_server::http::HttpClient;
 use infokiosk_server::runtime::{DisplayFeed, Options, Runtime};
@@ -122,42 +123,30 @@ pub fn pane_lines(snapshot: &Snapshot, id: &str) -> Option<Vec<String>> {
 /// minimal Server-Sent Events reader for the display API stream
 pub struct EventReader {
     response: reqwest::Response,
-    buffer: String,
+    parser: SseParser,
+    ready: VecDeque<SseMessage>,
 }
 
 impl EventReader {
     pub fn new(response: reqwest::Response) -> Self {
         Self {
             response,
-            buffer: String::new(),
+            parser: SseParser::default(),
+            ready: VecDeque::new(),
         }
     }
 
     pub async fn next(&mut self) -> DisplayEvent {
         loop {
-            if let Some(end) = self.buffer.find("\n\n") {
-                let block: String = self.buffer.drain(..end + 2).collect();
-                let mut name = None;
-                let mut data = String::new();
-                for line in block.lines() {
-                    if let Some(value) = line.strip_prefix("event:") {
-                        name = Some(value.trim_start().to_owned());
-                    } else if let Some(value) = line.strip_prefix("data:") {
-                        data.push_str(value.strip_prefix(' ').unwrap_or(value));
-                    }
-                }
-                // keep-alive comments have no event name
-                if let Some(name) = name {
-                    return DisplayEvent::parse(&name, &data).unwrap();
-                }
-                continue;
+            if let Some(message) = self.ready.pop_front() {
+                return DisplayEvent::parse(&message.event, &message.data).unwrap();
             }
             let chunk = timeout(WAIT, self.response.chunk())
                 .await
                 .expect("an event within the timeout")
                 .unwrap()
                 .expect("stream stays open");
-            self.buffer.push_str(std::str::from_utf8(&chunk).unwrap());
+            self.ready.extend(self.parser.feed(&chunk));
         }
     }
 

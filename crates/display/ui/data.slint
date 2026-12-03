@@ -1,0 +1,36 @@
+// mirrors the protocol's view model; filled from Rust in src/ui.rs
+
+export enum LayoutKind {
+    text,
+}
+
+export enum ConnectionState {
+    connecting,
+    connected,
+    lost,
+    incompatible,
+}
+
+export struct LineData {
+    text: string,
+    has-detail: bool,
+    detail-title: string,
+    detail-lines: [string],
+}
+
+export struct PaneData {
+    id: string,
+    title: string,
+    updated-at: string,
+    stale: bool,
+    error: string,
+    kind: LayoutKind,
+    // only used when kind is text
+    text-lines: [LineData],
+}
+
+export struct PageData {
+    id: string,
+    title: string,
+    panes: [PaneData],
+}

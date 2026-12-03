@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: infokiosk-display\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The server uses display API v{0}, this display needs v{1}"
+msgstr "Der Server nutzt Display-API v{0}, diese Anzeige braucht v{1}"
+
+msgid "Connection to the server lost"
+msgstr "Verbindung zum Server unterbrochen"
+
+msgid "No pages configured"
+msgstr "Keine Seiten eingerichtet"
+
+msgid "Connecting to the server …"
+msgstr "Verbinde mit dem Server …"
+
+msgid "{0}, outdated"
+msgstr "{0}, veraltet"
+
+msgid "Turn off screen"
+msgstr "Bildschirm aus"
+
+msgid "Close"
+msgstr "Schließen"

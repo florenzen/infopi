@@ -1,0 +1,134 @@
+import { Theme } from "theme.slint";
+import { LineData } from "data.slint";
+
+export component Tab inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked;
+
+    accessible-role: tab;
+    accessible-label: root.label;
+    min-width: 160px;
+
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+
+        Text {
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            text: root.label;
+            font-size: Theme.font-body;
+            font-weight: root.active ? 700 : 400;
+            color: root.active ? Theme.text : Theme.text-muted;
+        }
+    }
+
+    Rectangle {
+        y: parent.height - self.height;
+        height: 4px;
+        background: root.active ? Theme.accent : transparent;
+    }
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component BlankButton inherits Rectangle {
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: @tr("Turn off screen");
+    width: Theme.touch;
+
+    Path {
+        width: 40px;
+        height: 40px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: Theme.text;
+        stroke-width: 3px;
+        commands: "M 6.3 6.3 A 8 8 0 1 0 17.7 6.3 M 12 2 L 12 12";
+    }
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component DetailOverlay inherits Rectangle {
+    in property <LineData> line;
+    callback close;
+
+    background: #000000b0;
+
+    // a tap outside the card closes it
+    TouchArea {
+        clicked => {
+            root.close();
+        }
+    }
+
+    card := Rectangle {
+        width: 70%;
+        height: 70%;
+        background: Theme.surface-raised;
+        border-radius: 16px;
+
+        // swallows taps on the card so they don't close it
+        TouchArea { }
+
+        Flickable {
+            x: 32px;
+            y: 32px;
+            width: parent.width - 64px - close.width;
+            height: parent.height - 64px;
+
+            VerticalLayout {
+                alignment: start;
+                spacing: 12px;
+
+                Text {
+                    text: root.line.detail-title;
+                    font-size: Theme.font-title;
+                    font-weight: 700;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+
+                for text in root.line.detail-lines: Text {
+                    text: text;
+                    font-size: Theme.font-body;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        close := Rectangle {
+            x: parent.width - self.width - 8px;
+            y: 8px;
+            width: Theme.touch + 10px;
+            height: self.width;
+            accessible-role: button;
+            accessible-label: @tr("Close");
+
+            Text {
+                text: "×";
+                font-size: 56px;
+                color: Theme.text;
+            }
+
+            TouchArea {
+                clicked => {
+                    root.close();
+                }
+            }
+        }
+    }
+}

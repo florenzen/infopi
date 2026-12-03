@@ -2677,9 +2677,20 @@ dependencies = [
 name = "infokiosk-display"
 version = "0.1.0"
 dependencies = [
+ "axum",
+ "clap",
+ "futures-util",
+ "i-slint-backend-testing",
  "infokiosk-protocol",
+ "png",
+ "reqwest",
  "slint",
  "slint-build",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

@@ -1,7 +1,9 @@
 mod events;
+mod sse;
 mod view;
 
 pub use events::{DisplayEvent, EventError};
+pub use sse::{SseMessage, SseParser};
 pub use view::{
     Detail, DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus, PaneView,
     Snapshot, TextLine, VersionMismatch,

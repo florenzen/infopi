@@ -8,6 +8,7 @@ RUN apt-get update \
         pkg-config \
         python3-venv \
         jq \
+        gettext \
         libinput-dev \
         libudev-dev \
         libgbm-dev \
@@ -33,6 +34,7 @@ RUN python3 -m venv ${VIRTUAL_ENV} \
 # cargo's root-owned bookkeeping files would block cargo install as vscode later
 RUN cargo install --locked just@1.59.0 just-lsp@0.11.2 bacon@3.26.0 taplo-cli@0.10.0 \
     && cargo install --locked --no-default-features slint-lsp@1.19.0 \
+    && cargo install --locked slint-tr-extractor@1.19.0 \
     && rm -rf /usr/local/cargo/registry /usr/local/cargo/git \
         /usr/local/cargo/.package-cache* /usr/local/cargo/.global-cache \
     && chown vscode:rustlang /usr/local/cargo/.crates.toml /usr/local/cargo/.crates2.json

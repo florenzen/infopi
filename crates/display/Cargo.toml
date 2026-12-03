@@ -7,8 +7,22 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+clap.workspace = true
 infokiosk-protocol.workspace = true
+reqwest.workspace = true
 slint.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "macros", "rt", "sync", "time"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+futures-util.workspace = true
+i-slint-backend-testing.workspace = true
+png.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["net", "rt-multi-thread"] }
 
 [build-dependencies]
 slint-build.workspace = true

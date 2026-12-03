@@ -1,0 +1,129 @@
+import { Theme } from "theme.slint";
+import { LayoutKind, LineData, PaneData } from "data.slint";
+
+component TextRow inherits Rectangle {
+    in property <LineData> line;
+    callback open-detail(LineData);
+
+    accessible-role: text;
+    accessible-label: root.line.text;
+    min-height: root.line.has-detail ? Theme.touch : 48px;
+    border-radius: 8px;
+    background: !root.line.has-detail ? transparent : touch.pressed ? Theme.surface-pressed : Theme.surface-raised;
+
+    HorizontalLayout {
+        padding-left: root.line.has-detail ? 16px : 0px;
+        padding-right: 16px;
+        spacing: 12px;
+
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.line.text;
+            font-size: Theme.font-body;
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+
+        if root.line.has-detail: Text {
+            vertical-alignment: center;
+            text: "›";
+            font-size: 40px;
+            color: Theme.text-muted;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.line.has-detail;
+        clicked => {
+            root.open-detail(root.line);
+        }
+    }
+}
+
+component TextLayout {
+    in property <[LineData]> lines;
+    callback open-detail(LineData);
+
+    VerticalLayout {
+        spacing: 8px;
+        for line in root.lines: TextRow {
+            line: line;
+            open-detail(line) => {
+                root.open-detail(line);
+            }
+        }
+    }
+}
+
+component StaleMarker inherits Rectangle {
+    in property <string> updated-at;
+
+    background: Theme.warning;
+    border-radius: 8px;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+
+        Text {
+            text: @tr("{0}, outdated", root.updated-at);
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.on-warning;
+        }
+    }
+}
+
+export component PaneCard inherits Rectangle {
+    in property <PaneData> pane;
+    callback open-detail(LineData);
+
+    background: Theme.surface;
+    border-radius: Theme.radius;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            spacing: Theme.gap;
+
+            Text {
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                text: root.pane.title;
+                font-size: Theme.font-title;
+                font-weight: 700;
+                color: Theme.text;
+                overflow: elide;
+            }
+
+            if root.pane.stale: StaleMarker {
+                updated-at: root.pane.updated-at;
+            }
+            if !root.pane.stale && root.pane.updated-at != "": Text {
+                vertical-alignment: center;
+                text: root.pane.updated-at;
+                font-size: Theme.font-small;
+                color: Theme.text-muted;
+            }
+        }
+
+        if root.pane.error != "": Text {
+            text: root.pane.error;
+            font-size: Theme.font-small;
+            color: Theme.warning;
+            wrap: word-wrap;
+        }
+
+        if root.pane.kind == LayoutKind.text: TextLayout {
+            lines: root.pane.text-lines;
+            open-detail(line) => {
+                root.open-detail(line);
+            }
+        }
+    }
+}

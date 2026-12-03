@@ -62,8 +62,14 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let listener = tokio::net::TcpListener::from_std(listener)?;
     info!(addr = %listener.local_addr()?, "display API listening");
 
-    axum::serve(listener, display_api::router(runtime.feed(), token))
-        .with_graceful_shutdown(shutdown())
+    let router = display_api::router(runtime.feed(), token);
+    axum::serve(listener, router)
+        .with_graceful_shutdown(async move {
+            shutdown().await;
+            info!("stopping");
+            // ends the event streams, which graceful shutdown waits for
+            drop(runtime);
+        })
         .await?;
     info!("stopped");
     Ok(())
