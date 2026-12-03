@@ -1,28 +1,272 @@
-// placeholder until the display spike (step 2)
+// throwaway prototype of the display interactions (step 2), hard-coded data
+
+struct PageData {
+    title: string,
+    rows: int,
+}
+
+component Tab inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked;
+
+    min-width: 160px;
+
+    Text {
+        text: root.label;
+        font-size: 28px;
+        font-weight: root.active ? 700 : 400;
+        color: root.active ? #f2f4f7 : #9aa7b5;
+    }
+
+    Rectangle {
+        y: parent.height - self.height;
+        height: 4px;
+        background: root.active ? #5fa8ff : transparent;
+    }
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component RowItem inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    callback clicked;
+
+    height: 84px;
+    background: touch.pressed ? #2b3a4a : #243140;
+    border-radius: 8px;
+
+    VerticalLayout {
+        padding-left: 24px;
+        alignment: center;
+
+        Text {
+            text: root.title;
+            font-size: 28px;
+            color: #f2f4f7;
+        }
+
+        Text {
+            text: root.subtitle;
+            font-size: 20px;
+            color: #9aa7b5;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component PowerIcon inherits Path {
+    viewbox-width: 24;
+    viewbox-height: 24;
+    stroke: #f2f4f7;
+    stroke-width: 3px;
+    commands: "M 6.3 6.3 A 8 8 0 1 0 17.7 6.3 M 12 2 L 12 12";
+}
+
 export component MainWindow inherits Window {
     in property <string> version;
+    in-out property <int> current-page: 0;
+
+    property <[PageData]> pages: [
+        { title: @tr("Heute"), rows: 14 },
+        { title: @tr("Verkehr"), rows: 20 },
+        { title: @tr("Schule"), rows: 9 },
+    ];
+    property <length> drag-offset: 0px;
+    property <bool> dragging: false;
+    property <string> detail-title;
+    property <bool> detail-open: false;
+    property <bool> blanked: false;
 
     title: "Infokiosk";
     preferred-width: 1280px;
     preferred-height: 720px;
     background: #1d2733;
 
-    VerticalLayout {
-        alignment: center;
-        spacing: 12px;
+    tab-bar := Rectangle {
+        y: 0;
+        height: 84px;
+        background: #17202a;
 
-        Text {
-            text: @tr("Hallo, Infokiosk!");
-            color: #f2f4f7;
-            font-size: 48px;
-            horizontal-alignment: center;
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 8px;
+            for page[i] in root.pages: Tab {
+                label: page.title;
+                active: i == root.current-page;
+                clicked => {
+                    root.current-page = i;
+                }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+
+            Rectangle {
+                width: 84px;
+
+                PowerIcon {
+                    width: 40px;
+                    height: 40px;
+                }
+
+                TouchArea {
+                    clicked => {
+                        root.blanked = true;
+                    }
+                }
+            }
+        }
+    }
+
+    pager := SwipeGestureHandler {
+        y: tab-bar.height;
+        height: root.height - tab-bar.height;
+        handle-swipe-left: true;
+        handle-swipe-right: true;
+
+        moved => {
+            root.dragging = true;
+            root.drag-offset = self.current-position.x - self.pressed-position.x;
+            // rubber band at the first and last page
+            if (root.current-page == 0 && root.drag-offset > 0) || (root.current-page == root.pages.length - 1 && root.drag-offset < 0) {
+                root.drag-offset = root.drag-offset / 3;
+            }
+        }
+        swiped => {
+            if root.drag-offset < -self.width * 0.15 && root.current-page < root.pages.length - 1 {
+                root.current-page += 1;
+            } else if root.drag-offset > self.width * 0.15 && root.current-page > 0 {
+                root.current-page -= 1;
+            }
+            root.dragging = false;
+            root.drag-offset = 0px;
+        }
+        cancelled => {
+            root.dragging = false;
+            root.drag-offset = 0px;
         }
 
-        Text {
-            text: "v" + root.version;
-            color: #9aa7b5;
-            font-size: 20px;
-            horizontal-alignment: center;
+        Rectangle {
+            clip: true;
+
+            strip := Rectangle {
+                x: -root.current-page * pager.width + root.drag-offset;
+                width: root.pages.length * pager.width;
+                // no animation while the finger moves the strip
+                animate x {
+                    duration: root.dragging ? 0ms : 250ms;
+                    easing: ease-out;
+                }
+
+                for page[i] in root.pages: Flickable {
+                    x: i * pager.width;
+                    width: pager.width;
+                    height: pager.height;
+
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        for n in page.rows: RowItem {
+                            title: page.title + " – " + @tr("Eintrag {}", n + 1);
+                            subtitle: @tr("Antippen für Details");
+                            clicked => {
+                                root.detail-title = self.title;
+                                root.detail-open = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Text {
+        x: root.width - self.width - 8px;
+        y: root.height - self.height - 4px;
+        text: "v" + root.version;
+        font-size: 14px;
+        color: #5c6b7a;
+    }
+
+    if root.detail-open: Rectangle {
+        background: #000000b0;
+        // a tap outside the card closes it
+        TouchArea {
+            clicked => {
+                root.detail-open = false;
+            }
+        }
+
+        Rectangle {
+            width: 70%;
+            height: 60%;
+            background: #2b3a4a;
+            border-radius: 16px;
+            // swallows taps on the card so they don't close it
+            TouchArea { }
+
+            Text {
+                x: 32px;
+                y: 32px;
+                width: parent.width - 128px;
+                text: root.detail-title;
+                font-size: 32px;
+                font-weight: 700;
+                color: #f2f4f7;
+                wrap: word-wrap;
+            }
+
+            Text {
+                x: 32px;
+                y: 100px;
+                width: parent.width - 64px;
+                text: @tr("Hier stehen später die Details zu diesem Eintrag.");
+                font-size: 24px;
+                color: #c8d1da;
+                wrap: word-wrap;
+            }
+
+            Rectangle {
+                x: parent.width - self.width - 8px;
+                y: 8px;
+                width: 84px;
+                height: 84px;
+
+                Text {
+                    text: "×";
+                    font-size: 56px;
+                    color: #f2f4f7;
+                }
+
+                TouchArea {
+                    clicked => {
+                        root.detail-open = false;
+                    }
+                }
+            }
+        }
+    }
+
+    // above everything, so the waking touch reaches nothing underneath
+    if root.blanked: Rectangle {
+        background: black;
+
+        TouchArea {
+            clicked => {
+                root.blanked = false;
+            }
         }
     }
 }
