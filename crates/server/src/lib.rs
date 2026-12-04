@@ -1,5 +1,6 @@
 pub mod admin_api;
 pub mod admin_app;
+pub mod admin_config;
 pub mod auth;
 pub mod config;
 pub mod display_api;

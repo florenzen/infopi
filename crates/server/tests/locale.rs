@@ -81,6 +81,50 @@ fn every_message_exists_in_every_language_with_the_same_variables() {
     }
 }
 
+/// Keys of `Message::new("…")` and the `label`/`NAME` constants in the source; only
+/// formatting would notice a missing one, in a debug assertion.
+fn used_keys() -> BTreeSet<String> {
+    fn scan(dir: &std::path::Path, keys: &mut BTreeSet<String>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                scan(&path, keys);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let source = std::fs::read_to_string(&path).unwrap();
+                for marker in ["Message::new(\"", "label: \"", "NAME: &'static str = \""] {
+                    for (start, _) in source.match_indices(marker) {
+                        let rest = &source[start + marker.len()..];
+                        keys.insert(rest[..rest.find('"').unwrap()].to_owned());
+                    }
+                }
+            }
+        }
+    }
+    let mut keys = BTreeSet::new();
+    scan(
+        std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/src")),
+        &mut keys,
+    );
+    keys
+}
+
+#[test]
+fn every_key_in_the_source_exists() {
+    let keys = used_keys();
+    assert!(
+        keys.contains("config-required"),
+        "the scan finds keys: {keys:?}"
+    );
+    assert!(
+        keys.contains("demo-http-url"),
+        "the scan finds labels: {keys:?}"
+    );
+    let messages = messages(Language::De);
+    for key in keys {
+        assert!(messages.contains_key(&key), "missing message {key:?}");
+    }
+}
+
 #[test]
 fn formats_time_of_day_in_the_time_zone() {
     let at = ts("2026-07-01T12:05:00Z");

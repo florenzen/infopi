@@ -57,6 +57,11 @@ events:
 test:
     cargo test --workspace
 
+# run the browser tests against a server of their own, with a fresh data directory in target/
+e2e *args: web-build
+    cargo build -p infokiosk-server
+    npx playwright test {{ args }}
+
 # add new @tr strings of the display client to its translations, after changing .slint files
 tr-update:
     #!/usr/bin/env bash

@@ -12,11 +12,14 @@ use infokiosk_protocol::API_VERSION;
 use infokiosk_protocol::admin::{ErrorCode, LoginRequest, ServerInfo, paths};
 use infokiosk_server::admin_api::AdminState;
 use infokiosk_server::admin_app::{self, Options};
+use infokiosk_server::admin_config::ConfigAccess;
 use infokiosk_server::auth::SystemClock;
+use infokiosk_server::config::{ConfigStore, Secrets};
 use infokiosk_server::frontend::Assets;
 use infokiosk_server::tls;
 use infokiosk_server::users::UserStore;
 use reqwest::StatusCode;
+use tokio::sync::watch;
 
 const INDEX: &[u8] = b"<!DOCTYPE html><title>index</title>";
 const SCRIPT: &[u8] = b"console.log(1)";
@@ -48,7 +51,10 @@ async fn serves_the_api_over_https_with_the_dev_certificate() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let port = listener.local_addr().unwrap().port();
-    let state = AdminState::open(dir.path(), Arc::new(SystemClock)).unwrap();
+    let store = ConfigStore::open(dir.path()).unwrap();
+    let (secrets, _) = watch::channel(Arc::new(Secrets::default()));
+    let access = Arc::new(ConfigAccess::new(dir.path(), store, secrets));
+    let state = AdminState::open(dir.path(), Arc::new(SystemClock), access).unwrap();
     let router = admin_app::router(state, built(), Options::default());
     let server = axum_server::from_tcp_rustls(listener, config).unwrap();
     tokio::spawn(server.serve(router.into_make_service_with_connect_info::<SocketAddr>()));

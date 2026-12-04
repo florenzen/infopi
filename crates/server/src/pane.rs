@@ -10,7 +10,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::http::HttpClient;
-use crate::locale::Locale;
+use crate::locale::{Locale, Message};
 use crate::panes;
 
 pub struct ViewContext {
@@ -104,7 +104,7 @@ pub trait PaneType: Send + Sync + 'static {
     type Data: Serialize + DeserializeOwned + Send + Sync;
 
     /// checks across fields; single fields are checked against [`Self::FIELDS`] already
-    fn validate(_settings: &Self::Settings) -> Vec<(String, String)> {
+    fn validate(_settings: &Self::Settings) -> Vec<(String, Message)> {
         Vec::new()
     }
 
@@ -127,8 +127,8 @@ pub trait DynPaneType: Send + Sync {
     fn name(&self) -> &'static str;
     fn fields(&self) -> &'static [Field];
     /// `(field, message)` pairs
-    fn validate_settings(&self, settings: &toml::Table) -> Vec<(String, String)>;
-    fn validate_secrets(&self, secrets: &toml::Table) -> Vec<(String, String)>;
+    fn validate_settings(&self, settings: &toml::Table) -> Vec<(String, Message)>;
+    fn validate_secrets(&self, secrets: &toml::Table) -> Vec<(String, Message)>;
     fn instance(
         &self,
         settings: &toml::Table,
@@ -165,23 +165,23 @@ impl<T: PaneType> DynPaneType for Erased<T> {
         T::FIELDS
     }
 
-    fn validate_settings(&self, settings: &toml::Table) -> Vec<(String, String)> {
+    fn validate_settings(&self, settings: &toml::Table) -> Vec<(String, Message)> {
         let mut errors = check_fields(T::FIELDS, settings, false);
         if errors.is_empty() {
             match parse::<T::Settings>(settings) {
                 Ok(parsed) => errors.extend(T::validate(&parsed)),
-                Err(message) => errors.push((String::new(), message)),
+                Err(details) => errors.push((String::new(), invalid(details))),
             }
         }
         errors
     }
 
-    fn validate_secrets(&self, secrets: &toml::Table) -> Vec<(String, String)> {
+    fn validate_secrets(&self, secrets: &toml::Table) -> Vec<(String, Message)> {
         let mut errors = check_fields(T::FIELDS, secrets, true);
         if errors.is_empty()
-            && let Err(message) = parse::<T::Secrets>(secrets)
+            && let Err(details) = parse::<T::Secrets>(secrets)
         {
-            errors.push((String::new(), message));
+            errors.push((String::new(), invalid(details)));
         }
         errors
     }
@@ -239,19 +239,24 @@ fn parse<T: DeserializeOwned>(table: &toml::Table) -> Result<T, String> {
         .map_err(|e: toml::de::Error| e.message().to_owned())
 }
 
+/// the type's own check failed, with details only a developer understands
+fn invalid(details: String) -> Message {
+    Message::new("config-invalid").with("details", details)
+}
+
 /// `secrets` selects which half of the fields the table holds
-fn check_fields(fields: &[Field], table: &toml::Table, secrets: bool) -> Vec<(String, String)> {
+fn check_fields(fields: &[Field], table: &toml::Table, secrets: bool) -> Vec<(String, Message)> {
     let mut errors = Vec::new();
     for key in table.keys() {
         match fields.iter().find(|f| f.key == key) {
-            None => errors.push((key.clone(), "unknown setting".to_owned())),
+            None => errors.push((key.clone(), Message::new("config-unknown-setting"))),
             Some(f) if (f.kind == FieldKind::Secret) != secrets => {
-                let message = if secrets {
-                    "not a secret, belongs in config.toml"
+                let key_name = if secrets {
+                    "config-not-a-secret"
                 } else {
-                    "a secret, belongs in secrets.toml"
+                    "config-a-secret"
                 };
-                errors.push((key.clone(), message.to_owned()));
+                errors.push((key.clone(), Message::new(key_name)));
             }
             Some(_) => {}
         }
@@ -262,7 +267,7 @@ fn check_fields(fields: &[Field], table: &toml::Table, secrets: bool) -> Vec<(St
     {
         match table.get(field.key) {
             None if field.required && !secrets => {
-                errors.push((field.key.to_owned(), "required".to_owned()));
+                errors.push((field.key.to_owned(), Message::new("config-required")));
             }
             None => {}
             Some(value) => {
@@ -275,33 +280,33 @@ fn check_fields(fields: &[Field], table: &toml::Table, secrets: bool) -> Vec<(St
     errors
 }
 
-fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), String> {
+fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), Message> {
     match kind {
         FieldKind::Text | FieldKind::Secret => match value.as_str() {
             Some(text) if !text.trim().is_empty() => Ok(()),
-            Some(_) => Err("must not be empty".to_owned()),
-            None => Err("must be a string".to_owned()),
+            Some(_) => Err(Message::new("config-empty")),
+            None => Err(Message::new("config-not-text")),
         },
         FieldKind::Url => {
-            let text = value.as_str().ok_or("must be a string")?;
-            let url = reqwest::Url::parse(text).map_err(|e| format!("invalid URL: {e}"))?;
-            if matches!(url.scheme(), "http" | "https") {
-                Ok(())
-            } else {
-                Err("must be an http or https URL".to_owned())
+            let text = value.as_str().ok_or(Message::new("config-not-text"))?;
+            match reqwest::Url::parse(text) {
+                Ok(url) if matches!(url.scheme(), "http" | "https") => Ok(()),
+                _ => Err(Message::new("config-invalid-url")),
             }
         }
         FieldKind::Integer { min, max } => match value.as_integer() {
             Some(n) if (min..=max).contains(&n) => Ok(()),
-            _ => Err(format!("must be a whole number between {min} and {max}")),
+            _ => Err(Message::new("config-integer-range")
+                .with("min", min)
+                .with("max", max)),
         },
         FieldKind::Select(options) => match value.as_str() {
             Some(choice) if options.contains(&choice) => Ok(()),
-            _ => Err(format!("must be one of {}", options.join(", "))),
+            _ => Err(Message::new("config-select").with("options", options.join(", "))),
         },
         FieldKind::List => match value.as_array() {
             Some(items) if items.iter().all(toml::Value::is_str) => Ok(()),
-            _ => Err("must be a list of strings".to_owned()),
+            _ => Err(Message::new("config-not-list")),
         },
     }
 }

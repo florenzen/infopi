@@ -10,6 +10,7 @@ use std::time::Duration;
 use axum_server::tls_rustls::RustlsConfig;
 use clap::{Parser, Subcommand};
 use infokiosk_server::admin_api::AdminState;
+use infokiosk_server::admin_config::ConfigAccess;
 use infokiosk_server::auth::SystemClock;
 use infokiosk_server::config::{ConfigStore, load_secrets};
 use infokiosk_server::frontend::Embedded;
@@ -137,8 +138,7 @@ async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
     let tls = RustlsConfig::from_pem_file(&tls.cert, &tls.key).await?;
 
     let store = ConfigStore::open(&args.data_dir)?;
-    // the admin API sends secret changes through this channel
-    let (_secrets_tx, secrets) = watch::channel(Arc::new(load_secrets(&args.data_dir)?));
+    let (secrets_tx, secrets) = watch::channel(Arc::new(load_secrets(&args.data_dir)?));
     let token = Arc::new(DisplayToken::load_or_create(&args.data_dir)?);
     let client = Arc::new(HttpClient::new(PER_HOST_INTERVAL));
     let runtime = Runtime::start(
@@ -156,7 +156,8 @@ async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
     info!(addr = %admin_listener.local_addr()?, "admin app listening (HTTPS)");
 
     let display_router = display_api::router(runtime.feed(), token);
-    let admin_state = AdminState::open(&args.data_dir, Arc::new(SystemClock))?;
+    let config = Arc::new(ConfigAccess::new(&args.data_dir, store, secrets_tx));
+    let admin_state = AdminState::open(&args.data_dir, Arc::new(SystemClock), config)?;
     let admin_router = admin_app::router(
         admin_state,
         Arc::new(Embedded),

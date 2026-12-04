@@ -3,18 +3,21 @@ use leptos::prelude::*;
 use leptos_router::components::{A, Route, Router, Routes};
 use leptos_router::path;
 
-use crate::api;
 use crate::auth::{self, use_auth};
-use crate::errors::ErrorText;
+use crate::config;
 use crate::i18n::{self, LANGUAGES, use_i18n};
 use crate::login::Login;
+use crate::overview::Overview;
+use crate::pane_form::{AddPane, EditPane};
 use crate::password::ChangePassword;
+use crate::settings::Settings;
 use crate::users::Users;
 
 #[component]
 pub fn App() -> impl IntoView {
     i18n::provide();
     auth::provide();
+    config::provide();
     let i18n = use_i18n();
     // screen readers and hyphenation follow the page's language
     Effect::new(move || {
@@ -44,7 +47,10 @@ fn Shell() -> impl IntoView {
                 fallback=move || view! { <p class="muted">{move || i18n.t("status-loading")}</p> }
             >
                 <Routes fallback=NotFound>
-                    <Route path=path!("/") view=Home />
+                    <Route path=path!("/") view=Overview />
+                    <Route path=path!("/settings") view=Settings />
+                    <Route path=path!("/panes/:id") view=EditPane />
+                    <Route path=path!("/pages/:page/new") view=AddPane />
                     <Route path=path!("/login") view=Login />
                     <Route path=path!("/password") view=ChangePassword />
                     <Route path=path!("/users") view=Users />
@@ -75,7 +81,8 @@ fn Header() -> impl IntoView {
             <Show when=move || auth.session().is_some()>
                 <nav class="main" aria-label=move || i18n.t("nav-label")>
                     <Show when=navigation>
-                        <A href="/">{move || i18n.t("nav-home")}</A>
+                        <A href="/">{move || i18n.t("nav-pages")}</A>
+                        <A href="/settings">{move || i18n.t("nav-settings")}</A>
                         <A href="/users">{move || i18n.t("nav-users")}</A>
                         <A href="/password">{move || i18n.t("nav-password")}</A>
                     </Show>
@@ -99,44 +106,6 @@ fn LanguageButton(language: Language) -> impl IntoView {
         >
             {i18n::code(language).to_uppercase()}
         </button>
-    }
-}
-
-#[component]
-fn Home() -> impl IntoView {
-    let i18n = use_i18n();
-    let auth = use_auth();
-    let info = LocalResource::new(move || async move { auth.check(api::server_info().await) });
-    view! {
-        <section class="card">
-            <h1>{move || i18n.t("home-server")}</h1>
-            <Suspense fallback=move || {
-                view! { <p class="muted">{move || i18n.t("status-loading")}</p> }
-            }>
-                {move || {
-                    info.get()
-                        .map(|result| match result {
-                            Ok(info) => {
-                                view! {
-                                    <p>
-                                        {move || {
-                                            i18n.t_with(
-                                                "home-version",
-                                                [
-                                                    ("version", info.version.clone().into()),
-                                                    ("api", info.display_api_version.into()),
-                                                ],
-                                            )
-                                        }}
-                                    </p>
-                                }
-                                    .into_any()
-                            }
-                            Err(error) => view! { <ErrorText error /> }.into_any(),
-                        })
-                }}
-            </Suspense>
-        </section>
     }
 }
 

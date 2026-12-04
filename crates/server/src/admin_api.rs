@@ -2,22 +2,27 @@ use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;
 
-use axum::extract::{ConnectInfo, Path as UrlPath, Request, State};
-use axum::http::header::{RETRY_AFTER, SET_COOKIE};
+use axum::extract::{ConnectInfo, FromRequestParts, Path as UrlPath, Request, State};
+use axum::http::header::{ACCEPT_LANGUAGE, RETRY_AFTER, SET_COOKIE};
+use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use axum::{Extension, Json, Router};
-use infokiosk_protocol::API_VERSION;
 use infokiosk_protocol::admin::{
-    ApiError, ErrorCode, FieldError, LoginRequest, NewUser, PasswordChange, ServerInfo,
-    SessionInfo, UserSummary, paths,
+    AdminConfig, ApiError, ErrorCode, FieldError, FieldInfo, FieldKind, GeneralSettings,
+    LoginRequest, MovePage, MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo,
+    PasswordChange, ServerInfo, SessionInfo, UserSummary, paths,
 };
+use infokiosk_protocol::{API_VERSION, Language};
 use tokio::sync::Semaphore;
 
+use crate::admin_config::{ConfigAccess, EditError};
 use crate::auth::{Clock, LoginLimiter, Session, SessionId, SessionStore, clear_cookie};
 use crate::config::User;
+use crate::locale;
+use crate::pane;
 use crate::users::{UserError, UserStore, verify_password};
 
 /// at most this many password hashes at once, each takes 19 MiB and a CPU core for a while
@@ -30,11 +35,16 @@ pub struct AdminState {
     limiter: Arc<LoginLimiter>,
     hashing: Arc<Semaphore>,
     clock: Arc<dyn Clock>,
+    config: Arc<ConfigAccess>,
 }
 
 impl AdminState {
     /// removes expired sessions
-    pub fn open(data_dir: &Path, clock: Arc<dyn Clock>) -> std::io::Result<Self> {
+    pub fn open(
+        data_dir: &Path,
+        clock: Arc<dyn Clock>,
+        config: Arc<ConfigAccess>,
+    ) -> std::io::Result<Self> {
         let sessions = SessionStore::open(data_dir)?;
         let left = sessions.purge(clock.now())?;
         tracing::info!(sessions = left, "admin sessions loaded");
@@ -44,6 +54,7 @@ impl AdminState {
             limiter: Arc::default(),
             hashing: Arc::new(Semaphore::new(PARALLEL_HASHES)),
             clock,
+            config,
         })
     }
 
@@ -68,6 +79,28 @@ pub fn router(state: AdminState) -> Router {
     let relative = |path: &'static str| &path[paths::PREFIX.len()..];
     let full = Router::new()
         .route(relative(paths::INFO), get(info))
+        .route(relative(paths::PANE_TYPES), get(pane_types))
+        .route(relative(paths::TIME_ZONES), get(time_zones))
+        .route(relative(paths::CONFIG), get(config))
+        .route(relative(paths::GENERAL), put(set_general))
+        .route(relative(paths::PAGES), post(add_page))
+        .route(
+            &format!("{}/{{id}}", relative(paths::PAGES)),
+            put(update_page).delete(remove_page),
+        )
+        .route(
+            &format!("{}/{{id}}/move", relative(paths::PAGES)),
+            post(move_page),
+        )
+        .route(
+            &format!("{}/{{id}}/panes", relative(paths::PAGES)),
+            post(add_pane),
+        )
+        .route(
+            &relative_owned(&paths::pane("{id}")),
+            put(update_pane).delete(remove_pane),
+        )
+        .route(&relative_owned(&paths::pane_move("{id}")), post(move_pane))
         .route(relative(paths::USERS), get(list_users).post(add_user))
         .route(
             &format!("{}/{{name}}", relative(paths::USERS)),
@@ -388,4 +421,243 @@ async fn remove_user(
     state.users.remove(&name)?;
     tracing::info!(user = %name, by = %current.user.name, "user removed");
     Ok(StatusCode::NO_CONTENT)
+}
+
+fn relative_owned(path: &str) -> String {
+    path[paths::PREFIX.len()..].to_owned()
+}
+
+/// the language for texts in answers, as the frontend sends it; German if unknown
+struct RequestLanguage(Language);
+
+impl<S: Send + Sync> FromRequestParts<S> for RequestLanguage {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+        let first = parts
+            .headers
+            .get(ACCEPT_LANGUAGE)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.split(',').next())
+            .map(|tag| tag.trim().to_ascii_lowercase());
+        let language = match first.as_deref() {
+            Some(tag) if tag == "en" || tag.starts_with("en-") => Language::En,
+            _ => Language::De,
+        };
+        Ok(Self(language))
+    }
+}
+
+fn edit_failure(error: EditError, language: Language) -> Failure {
+    match error {
+        EditError::NoSuchPage => Failure::new(StatusCode::NOT_FOUND, ErrorCode::NoSuchPage),
+        EditError::NoSuchPane => Failure::new(StatusCode::NOT_FOUND, ErrorCode::NoSuchPane),
+        EditError::PageNotEmpty => Failure::new(StatusCode::CONFLICT, ErrorCode::PageNotEmpty),
+        EditError::Invalid(errors) => {
+            let mut failure = Failure::new(StatusCode::UNPROCESSABLE_ENTITY, ErrorCode::Invalid);
+            failure.error.fields = errors
+                .into_iter()
+                .map(|(field, message)| FieldError {
+                    field,
+                    code: ErrorCode::Invalid,
+                    message: message.text(language),
+                })
+                .collect();
+            failure
+        }
+        EditError::Storage(error) => internal(error),
+    }
+}
+
+type ConfigResult = Result<Json<AdminConfig>, Failure>;
+
+/// logs who changed what, then answers with the whole config
+fn changed(
+    result: Result<AdminConfig, EditError>,
+    current: &CurrentUser,
+    what: &str,
+    language: Language,
+) -> ConfigResult {
+    let config = result.map_err(|error| edit_failure(error, language))?;
+    tracing::info!(by = %current.user.name, what, "config changed");
+    Ok(Json(config))
+}
+
+async fn config(State(state): State<AdminState>) -> Json<AdminConfig> {
+    Json(state.config.config())
+}
+
+async fn set_general(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    Json(general): Json<GeneralSettings>,
+) -> ConfigResult {
+    changed(
+        state.config.set_general(general),
+        &current,
+        "general settings",
+        language,
+    )
+}
+
+async fn add_page(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    Json(input): Json<PageInput>,
+) -> ConfigResult {
+    changed(
+        state.config.add_page(input),
+        &current,
+        "page added",
+        language,
+    )
+}
+
+async fn update_page(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(id): UrlPath<String>,
+    Json(input): Json<PageInput>,
+) -> ConfigResult {
+    changed(
+        state.config.update_page(&id, input),
+        &current,
+        "page changed",
+        language,
+    )
+}
+
+async fn remove_page(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(id): UrlPath<String>,
+) -> ConfigResult {
+    changed(
+        state.config.remove_page(&id),
+        &current,
+        "page removed",
+        language,
+    )
+}
+
+async fn move_page(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(id): UrlPath<String>,
+    Json(target): Json<MovePage>,
+) -> ConfigResult {
+    changed(
+        state.config.move_page(&id, target.index),
+        &current,
+        "page moved",
+        language,
+    )
+}
+
+async fn add_pane(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(page): UrlPath<String>,
+    Json(new): Json<NewPane>,
+) -> ConfigResult {
+    changed(
+        state.config.add_pane(&page, new),
+        &current,
+        "pane added",
+        language,
+    )
+}
+
+async fn update_pane(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(id): UrlPath<String>,
+    Json(input): Json<PaneInput>,
+) -> ConfigResult {
+    changed(
+        state.config.update_pane(&id, input),
+        &current,
+        "pane changed",
+        language,
+    )
+}
+
+async fn remove_pane(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(id): UrlPath<String>,
+) -> ConfigResult {
+    changed(
+        state.config.remove_pane(&id),
+        &current,
+        "pane removed",
+        language,
+    )
+}
+
+async fn move_pane(
+    State(state): State<AdminState>,
+    Extension(current): Extension<CurrentUser>,
+    RequestLanguage(language): RequestLanguage,
+    UrlPath(id): UrlPath<String>,
+    Json(target): Json<MovePane>,
+) -> ConfigResult {
+    changed(
+        state.config.move_pane(&id, target),
+        &current,
+        "pane moved",
+        language,
+    )
+}
+
+async fn pane_types(RequestLanguage(language): RequestLanguage) -> Json<Vec<PaneTypeInfo>> {
+    let text = |key: &str| locale::text(language, key, None);
+    Json(
+        pane::PANE_TYPES
+            .iter()
+            .map(|pane_type| PaneTypeInfo {
+                id: pane_type.id().to_owned(),
+                name: text(pane_type.name()),
+                fields: pane_type
+                    .fields()
+                    .iter()
+                    .map(|field| FieldInfo {
+                        key: field.key.to_owned(),
+                        label: text(field.label),
+                        kind: match field.kind {
+                            pane::FieldKind::Text => FieldKind::Text,
+                            pane::FieldKind::Url => FieldKind::Url,
+                            pane::FieldKind::Integer { min, max } => {
+                                FieldKind::Integer { min, max }
+                            }
+                            pane::FieldKind::Select(options) => FieldKind::Select {
+                                options: options.iter().map(|&o| o.to_owned()).collect(),
+                            },
+                            pane::FieldKind::List => FieldKind::List,
+                            pane::FieldKind::Secret => FieldKind::Secret,
+                        },
+                        required: field.required,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    )
+}
+
+/// IANA names known to the system's time zone database, sorted
+async fn time_zones() -> Json<Vec<String>> {
+    let mut names: Vec<String> = jiff::tz::db()
+        .available()
+        .map(|name| name.as_str().to_owned())
+        .collect();
+    names.sort();
+    Json(names)
 }

@@ -1,16 +1,60 @@
 app-title = Infokiosk
 app-subtitle = Verwaltung
 language = Sprache
+save = Speichern
+cancel = Abbrechen
+add = Hinzufügen
+move-up = Nach oben
+move-down = Nach unten
+language-de = Deutsch
+language-en = English
 status-loading = Wird geladen …
 
 nav-label = Navigation
-nav-home = Start
+nav-pages = Seiten
+nav-settings = Einstellungen
 nav-users = Benutzer
 nav-password = Passwort
 nav-logout = Abmelden
 
 home-server = Server
 home-version = Version { $version }, Display-API v{ $api }
+
+overview-title = Seiten
+overview-no-pages = Noch keine Seiten. Die Anzeige bleibt leer, bis eine Seite mit einem Element angelegt ist.
+overview-disabled = ausgeblendet
+overview-edit-page = Bearbeiten
+overview-delete-page = Löschen
+overview-add-pane = Element hinzufügen
+overview-add-page = Seite hinzufügen
+page-title = Titel
+page-enabled = Auf der Anzeige zeigen
+
+settings-title = Einstellungen
+settings-language = Sprache der Anzeige
+settings-time-zone = Zeitzone
+settings-time-zone-hint = Zum Suchen tippen, etwa „Berlin“.
+settings-blank-timeout = Bildschirm abschalten nach (Sekunden)
+settings-blank-timeout-hint = Wenn so lange niemand den Bildschirm berührt hat.
+settings-saved = Gespeichert. Die Anzeige übernimmt die Änderung sofort.
+
+pane-add-title = Element hinzufügen
+pane-type = Art
+pane-choose-type = Art wählen …
+pane-unknown-type = Die Art dieses Elements kennt der Server nicht.
+pane-new-title = Neues Element
+pane-edit-title = Element
+pane-title = Titel
+pane-title-hint = Optional, sonst der Name der Art.
+pane-enabled = Auf der Anzeige zeigen
+pane-page = Seite
+pane-list-hint = Ein Eintrag pro Zeile.
+pane-secret-set = (gesetzt, verborgen)
+pane-secret-keep = Bleibt unverändert, wenn das Feld leer bleibt.
+pane-secret-unset = Nicht gesetzt.
+pane-secret-clear = Gespeicherten Wert entfernen
+pane-delete = Löschen
+pane-delete-confirm = Dieses Element löschen?
 
 login-title = Anmelden
 login-username = Benutzername
@@ -63,6 +107,9 @@ error-invalid-user-name = Nur Kleinbuchstaben, Ziffern und Bindestriche, höchst
 error-user-exists = Diesen Benutzer gibt es schon
 error-no-such-user = Diesen Benutzer gibt es nicht
 error-last-user = Der letzte Benutzer kann nicht entfernt werden
+error-page-not-empty = Nur leere Seiten können gelöscht werden
+error-no-such-page = Diese Seite gibt es nicht (mehr)
+error-no-such-pane = Dieses Element gibt es nicht (mehr)
 error-internal = Interner Serverfehler, Details im Server-Log
 error-unknown = Unbekannter Fehler
 

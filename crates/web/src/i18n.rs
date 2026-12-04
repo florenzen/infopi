@@ -72,6 +72,8 @@ impl I18n {
     }
 
     pub fn set(&self, language: Language) {
+        // before the signal, so requests it triggers already use the new language
+        crate::api::set_language(language);
         self.language.set(language);
         if let Some(storage) = local_storage() {
             let _ = storage.set_item(STORAGE_KEY, code(language));
@@ -83,6 +85,7 @@ pub fn provide() {
     let language = stored_language()
         .or_else(browser_language)
         .unwrap_or_default();
+    crate::api::set_language(language);
     provide_context(I18n {
         language: RwSignal::new(language),
     });

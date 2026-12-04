@@ -2,15 +2,59 @@ app-title = Infokiosk
 app-subtitle = Administration
 language = Language
 status-loading = Loading …
+save = Save
+cancel = Cancel
+add = Add
+move-up = Move up
+move-down = Move down
+language-de = Deutsch
+language-en = English
 
 nav-label = Navigation
-nav-home = Home
+nav-pages = Pages
+nav-settings = Settings
 nav-users = Users
 nav-password = Password
 nav-logout = Log out
 
 home-server = Server
 home-version = Version { $version }, display API v{ $api }
+
+overview-title = Pages
+overview-no-pages = No pages yet. The display shows nothing until a page with a pane is added.
+overview-disabled = hidden
+overview-edit-page = Edit
+overview-delete-page = Delete
+overview-add-pane = Add a pane
+overview-add-page = Add a page
+page-title = Title
+page-enabled = Shown on the display
+
+settings-title = Settings
+settings-language = Language of the display
+settings-time-zone = Time zone
+settings-time-zone-hint = Type to search, like “Berlin”.
+settings-blank-timeout = Blank the screen after (seconds)
+settings-blank-timeout-hint = When nobody touched the screen for this long.
+settings-saved = Saved. The display shows the change right away.
+
+pane-add-title = Add a pane
+pane-type = Type
+pane-choose-type = Choose a type …
+pane-unknown-type = This pane’s type is not known to the server.
+pane-new-title = New pane
+pane-edit-title = Pane
+pane-title = Title
+pane-title-hint = Optional, the type’s name otherwise.
+pane-enabled = Shown on the display
+pane-page = Page
+pane-list-hint = One entry per line.
+pane-secret-set = (set, hidden)
+pane-secret-keep = Stays as it is when left empty.
+pane-secret-unset = Not set.
+pane-secret-clear = Remove the stored value
+pane-delete = Delete
+pane-delete-confirm = Delete this pane?
 
 login-title = Log in
 login-username = User name
@@ -63,6 +107,9 @@ error-invalid-user-name = Only lowercase letters, digits and hyphens, at most 32
 error-user-exists = This user exists already
 error-no-such-user = There is no such user
 error-last-user = The last user cannot be removed
+error-page-not-empty = Only empty pages can be deleted
+error-no-such-page = This page does not exist (anymore)
+error-no-such-pane = This pane does not exist (anymore)
 error-internal = Internal server error, details in the server log
 error-unknown = Unknown error
 

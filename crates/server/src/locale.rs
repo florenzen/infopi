@@ -55,6 +55,57 @@ fn bundle(language: Language) -> FluentBundle<FluentResource> {
     bundle
 }
 
+/// see [`Locale::text`]
+pub fn text(language: Language, key: &str, args: Option<&FluentArgs>) -> String {
+    for language in [language, FALLBACK] {
+        let bundle = BUNDLES.get(language);
+        if let Some(pattern) = bundle.get_message(key).and_then(|m| m.value()) {
+            let mut errors = Vec::new();
+            let text = bundle.format_pattern(pattern, args, &mut errors);
+            debug_assert!(errors.is_empty(), "{key}: {errors:?}");
+            return text.into_owned();
+        }
+    }
+    debug_assert!(false, "missing message {key}");
+    key.to_owned()
+}
+
+/// A text to translate later, when the language is known, like a validation error
+/// shown in the admin app. Displays in English, for logs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Message {
+    pub key: &'static str,
+    pub args: Vec<(&'static str, String)>,
+}
+
+impl Message {
+    pub fn new(key: &'static str) -> Self {
+        Self {
+            key,
+            args: Vec::new(),
+        }
+    }
+
+    pub fn with(mut self, name: &'static str, value: impl ToString) -> Self {
+        self.args.push((name, value.to_string()));
+        self
+    }
+
+    pub fn text(&self, language: Language) -> String {
+        let mut args = FluentArgs::new();
+        for (name, value) in &self.args {
+            args.set(*name, value.as_str());
+        }
+        text(language, self.key, Some(&args))
+    }
+}
+
+impl std::fmt::Display for Message {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.text(Language::En))
+    }
+}
+
 /// language and time zone of one rendering, for all user-visible text
 #[derive(Debug, Clone, PartialEq)]
 pub struct Locale {
@@ -73,17 +124,7 @@ impl Locale {
     /// Falls back to German, then to the key itself, so a missing translation
     /// shows up on screen instead of failing the whole view.
     pub fn text(&self, key: &str, args: Option<&FluentArgs>) -> String {
-        for language in [self.language, FALLBACK] {
-            let bundle = BUNDLES.get(language);
-            if let Some(pattern) = bundle.get_message(key).and_then(|m| m.value()) {
-                let mut errors = Vec::new();
-                let text = bundle.format_pattern(pattern, args, &mut errors);
-                debug_assert!(errors.is_empty(), "{key}: {errors:?}");
-                return text.into_owned();
-            }
-        }
-        debug_assert!(false, "missing message {key}");
-        key.to_owned()
+        text(self.language, key, args)
     }
 
     /// shorthand for a message with one variable

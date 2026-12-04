@@ -1,10 +1,25 @@
+use std::cell::Cell;
+
 use gloo_net::http::{Request, RequestBuilder, Response};
+use infokiosk_protocol::Language;
 use infokiosk_protocol::admin::{
-    ApiError, ErrorCode, LoginRequest, NewUser, PasswordChange, ServerInfo, SessionInfo,
-    UserSummary, paths,
+    AdminConfig, ApiError, ErrorCode, FieldError, GeneralSettings, LoginRequest, MovePage,
+    MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo, PasswordChange, ServerInfo,
+    SessionInfo, UserSummary, paths,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+
+use crate::i18n;
+
+thread_local! {
+    /// sent as Accept-Language, so the server's texts (field labels, validation errors) match the UI
+    static LANGUAGE: Cell<Language> = const { Cell::new(Language::De) };
+}
+
+pub fn set_language(language: Language) {
+    LANGUAGE.with(|cell| cell.set(language));
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -24,18 +39,20 @@ impl Error {
 
     /// the error of one form field
     pub fn field(&self, field: &str) -> Option<ErrorCode> {
+        self.field_error(field).map(|error| error.code)
+    }
+
+    pub fn field_error(&self, field: &str) -> Option<&FieldError> {
         match self {
             Self::Network => None,
-            Self::Api(error) => error
-                .fields
-                .iter()
-                .find(|error| error.field == field)
-                .map(|error| error.code),
+            Self::Api(error) => error.fields.iter().find(|error| error.field == field),
         }
     }
 }
 
 async fn send(request: RequestBuilder, body: Option<impl Serialize>) -> Result<Response, Error> {
+    let language = i18n::code(LANGUAGE.with(Cell::get));
+    let request = request.header("Accept-Language", language);
     let response = match body {
         Some(body) => {
             request
@@ -107,4 +124,56 @@ pub async fn add_user(name: String, password: String) -> Result<UserSummary, Err
 pub async fn remove_user(name: String) -> Result<(), Error> {
     send(Request::delete(&paths::user(&name)), None::<()>).await?;
     Ok(())
+}
+
+pub async fn config() -> Result<AdminConfig, Error> {
+    json(Request::get(paths::CONFIG), None::<()>).await
+}
+
+pub async fn pane_types() -> Result<Vec<PaneTypeInfo>, Error> {
+    json(Request::get(paths::PANE_TYPES), None::<()>).await
+}
+
+pub async fn time_zones() -> Result<Vec<String>, Error> {
+    json(Request::get(paths::TIME_ZONES), None::<()>).await
+}
+
+pub async fn set_general(general: GeneralSettings) -> Result<AdminConfig, Error> {
+    json(Request::put(paths::GENERAL), Some(general)).await
+}
+
+pub async fn add_page(input: PageInput) -> Result<AdminConfig, Error> {
+    json(Request::post(paths::PAGES), Some(input)).await
+}
+
+pub async fn update_page(id: String, input: PageInput) -> Result<AdminConfig, Error> {
+    json(Request::put(&paths::page(&id)), Some(input)).await
+}
+
+pub async fn remove_page(id: String) -> Result<AdminConfig, Error> {
+    json(Request::delete(&paths::page(&id)), None::<()>).await
+}
+
+pub async fn move_page(id: String, index: usize) -> Result<AdminConfig, Error> {
+    json(
+        Request::post(&paths::page_move(&id)),
+        Some(MovePage { index }),
+    )
+    .await
+}
+
+pub async fn add_pane(page: String, new: NewPane) -> Result<AdminConfig, Error> {
+    json(Request::post(&paths::page_panes(&page)), Some(new)).await
+}
+
+pub async fn update_pane(id: String, input: PaneInput) -> Result<AdminConfig, Error> {
+    json(Request::put(&paths::pane(&id)), Some(input)).await
+}
+
+pub async fn remove_pane(id: String) -> Result<AdminConfig, Error> {
+    json(Request::delete(&paths::pane(&id)), None::<()>).await
+}
+
+pub async fn move_pane(id: String, target: MovePane) -> Result<AdminConfig, Error> {
+    json(Request::post(&paths::pane_move(&id)), Some(target)).await
 }

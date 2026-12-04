@@ -44,9 +44,11 @@
         "mrorz.language-gettext",
         "nefrob.vscode-just-syntax",
         "stylelint.vscode-stylelint",
-        "htmlhint.vscode-htmlhint"
+        "htmlhint.vscode-htmlhint",
+        "dbaeumer.vscode-eslint",
+        "ms-playwright.playwright"
       ]
     }
   },
-  "postCreateCommand": "npm install -g npm@12.2.3 && npm install && pre-commit install --install-hooks"
+  "postCreateCommand": "npm install -g npm@12.2.3 && npm install && npx playwright install --with-deps chromium && pre-commit install --install-hooks"
 }

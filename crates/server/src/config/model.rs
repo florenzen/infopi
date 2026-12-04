@@ -5,8 +5,9 @@ use infokiosk_protocol::{InstanceId, Language, PageId};
 use serde::{Deserialize, Serialize};
 
 use super::migrate::CURRENT_VERSION;
+use crate::locale::Message;
 
-pub const BLANK_TIMEOUT_RANGE: std::ops::RangeInclusive<u32> = 10..=86_400;
+pub use infokiosk_protocol::admin::BLANK_TIMEOUT_RANGE;
 
 // deny_unknown_fields everywhere: a typo in a hand-edited file is an error, not a silent default
 
@@ -85,7 +86,7 @@ pub struct User {
 pub struct FieldError {
     /// like `pages[1].panes[0].id`
     pub path: String,
-    pub message: String,
+    pub message: Message,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -107,25 +108,22 @@ impl fmt::Display for ValidationErrors {
 struct Collector(Vec<FieldError>);
 
 impl Collector {
-    fn error(&mut self, path: impl Into<String>, message: impl Into<String>) {
+    fn error(&mut self, path: impl Into<String>, message: Message) {
         self.0.push(FieldError {
             path: path.into(),
-            message: message.into(),
+            message,
         });
     }
 
     fn id(&mut self, path: String, id: &str) {
         if !is_valid_id(id) {
-            self.error(
-                path,
-                "must be 1–32 characters: a–z, 0–9 and -, not starting with -",
-            );
+            self.error(path, Message::new("config-invalid-id"));
         }
     }
 
     fn not_blank(&mut self, path: String, value: &str) {
         if value.trim().is_empty() {
-            self.error(path, "must not be empty");
+            self.error(path, Message::new("config-empty"));
         }
     }
 
@@ -142,22 +140,23 @@ impl Config {
     pub fn validate(&self) -> Result<(), ValidationErrors> {
         let mut errors = Collector::default();
         if self.version != CURRENT_VERSION {
-            errors.error("version", format!("must be {CURRENT_VERSION}"));
+            errors.error(
+                "version",
+                Message::new("config-version").with("version", CURRENT_VERSION),
+            );
         }
         if jiff::tz::TimeZone::get(&self.general.time_zone).is_err() {
             errors.error(
                 "general.time_zone",
-                "unknown time zone, expected an IANA name like Europe/Berlin",
+                Message::new("config-unknown-time-zone"),
             );
         }
         if !BLANK_TIMEOUT_RANGE.contains(&self.general.blank_timeout_seconds) {
             errors.error(
                 "general.blank_timeout_seconds",
-                format!(
-                    "must be between {} and {}",
-                    BLANK_TIMEOUT_RANGE.start(),
-                    BLANK_TIMEOUT_RANGE.end()
-                ),
+                Message::new("config-integer-range")
+                    .with("min", BLANK_TIMEOUT_RANGE.start())
+                    .with("max", BLANK_TIMEOUT_RANGE.end()),
             );
         }
 
@@ -166,7 +165,10 @@ impl Config {
         for (p, page) in self.pages.iter().enumerate() {
             errors.id(format!("pages[{p}].id"), &page.id.0);
             if !page_ids.insert(&page.id) {
-                errors.error(format!("pages[{p}].id"), "duplicate page ID");
+                errors.error(
+                    format!("pages[{p}].id"),
+                    Message::new("config-duplicate-page-id"),
+                );
             }
             errors.not_blank(format!("pages[{p}].title"), &page.title);
             for (i, pane) in page.panes.iter().enumerate() {
@@ -174,7 +176,10 @@ impl Config {
                 errors.id(format!("{path}.id"), &pane.id.0);
                 // unique across pages: secrets and cache files are keyed by instance ID alone
                 if !pane_ids.insert(&pane.id) {
-                    errors.error(format!("{path}.id"), "duplicate pane instance ID");
+                    errors.error(
+                        format!("{path}.id"),
+                        Message::new("config-duplicate-pane-id"),
+                    );
                 }
                 if let Some(title) = &pane.title {
                     errors.not_blank(format!("{path}.title"), title);
@@ -186,7 +191,10 @@ impl Config {
                         }
                     }
                     None if is_valid_id(&pane.pane_type) => {
-                        errors.error(format!("{path}.type"), "unknown pane type");
+                        errors.error(
+                            format!("{path}.type"),
+                            Message::new("config-unknown-pane-type"),
+                        );
                     }
                     None => errors.id(format!("{path}.type"), &pane.pane_type),
                 }
@@ -213,12 +221,15 @@ impl Users {
         for (u, user) in self.users.iter().enumerate() {
             errors.id(format!("users[{u}].name"), &user.name);
             if !names.insert(&user.name) {
-                errors.error(format!("users[{u}].name"), "duplicate user name");
+                errors.error(
+                    format!("users[{u}].name"),
+                    Message::new("config-duplicate-user"),
+                );
             }
             if !user.password_hash.starts_with("$argon2id$") {
                 errors.error(
                     format!("users[{u}].password_hash"),
-                    "must be an argon2id hash",
+                    Message::new("config-not-argon2"),
                 );
             }
         }

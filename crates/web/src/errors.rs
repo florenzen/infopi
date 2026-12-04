@@ -31,6 +31,9 @@ pub fn code_text(i18n: I18n, code: ErrorCode, retry_after_seconds: Option<u64>) 
         ErrorCode::UserExists => i18n.t("error-user-exists"),
         ErrorCode::NoSuchUser => i18n.t("error-no-such-user"),
         ErrorCode::LastUser => i18n.t("error-last-user"),
+        ErrorCode::PageNotEmpty => i18n.t("error-page-not-empty"),
+        ErrorCode::NoSuchPage => i18n.t("error-no-such-page"),
+        ErrorCode::NoSuchPane => i18n.t("error-no-such-pane"),
         ErrorCode::Internal => i18n.t("error-internal"),
         ErrorCode::Unknown => i18n.t("error-unknown"),
     }
@@ -54,22 +57,58 @@ pub fn ErrorText(error: api::Error) -> impl IntoView {
     }
 }
 
-/// A form's error: field errors go next to their fields, the rest here. Shows nothing
-/// for errors that only name fields.
+/// A form's error. Field errors go next to their fields; here only a hint to them,
+/// and the errors that belong to no single field.
 #[component]
 pub fn FormError(#[prop(into)] error: Signal<Option<api::Error>>) -> impl IntoView {
     let i18n = use_i18n();
     move || {
-        error.get().and_then(|error| {
-            let has_fields = matches!(&error, api::Error::Api(e) if !e.fields.is_empty());
-            (!has_fields).then(|| {
-                view! {
-                    <p class="error" role="alert">
-                        {error_text(i18n, &error)}
-                    </p>
-                }
-            })
+        error.get().map(|error| {
+            let unplaced: Vec<String> = match &error {
+                api::Error::Api(e) => e
+                    .fields
+                    .iter()
+                    .filter(|field| field.field.is_empty())
+                    .map(|field| field.message.clone())
+                    .collect(),
+                api::Error::Network => Vec::new(),
+            };
+            view! {
+                <p class="error" role="alert">
+                    {error_text(i18n, &error)}
+                    {unplaced
+                        .into_iter()
+                        .map(|text| {
+                            view! {
+                                " "
+                                {text}
+                            }
+                        })
+                        .collect_view()}
+                </p>
+            }
         })
+    }
+}
+
+/// a field's error as the server sent it, already in the UI language
+#[component]
+pub fn ServerFieldError(
+    #[prop(into)] error: Signal<Option<api::Error>>,
+    #[prop(into)] field: String,
+) -> impl IntoView {
+    let i18n = use_i18n();
+    move || {
+        error
+            .get()
+            .and_then(|error| error.field_error(&field).cloned())
+            .map(|field| {
+                let text = match field.code {
+                    ErrorCode::Invalid => field.message,
+                    code => code_text(i18n, code, None),
+                };
+                view! { <span class="field-error">{text}</span> }
+            })
     }
 }
 
