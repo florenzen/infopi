@@ -25,5 +25,17 @@ msgstr "{0}, veraltet"
 msgid "Turn off screen"
 msgstr "Bildschirm aus"
 
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Next week"
+msgstr "Nächste Woche"
+
+msgid "Previous week"
+msgstr "Vorige Woche"
+
+msgid "Today"
+msgstr "Heute"
+
 msgid "Close"
 msgstr "Schließen"

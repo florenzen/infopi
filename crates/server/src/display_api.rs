@@ -1,16 +1,16 @@
 use std::convert::Infallible;
 use std::sync::Arc;
 
-use axum::extract::{Request, State};
+use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
 use axum::http::header::{AUTHORIZATION, WWW_AUTHENTICATE};
 use axum::middleware::{self, Next};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::stream::{self, Stream, StreamExt};
-use infokiosk_protocol::{DisplayEvent, Snapshot, paths};
+use infokiosk_protocol::{DisplayEvent, InstanceId, Snapshot, paths};
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::runtime::DisplayFeed;
@@ -20,6 +20,7 @@ pub fn router(feed: DisplayFeed, token: Arc<DisplayToken>) -> Router {
     Router::new()
         .route(paths::SNAPSHOT, get(snapshot))
         .route(paths::EVENTS, get(events))
+        .route(paths::PANE_REFRESH, post(refresh))
         .layer(middleware::from_fn_with_state(token, require_token))
         .with_state(feed)
 }
@@ -38,6 +39,15 @@ async fn require_token(
         next.run(request).await
     } else {
         (StatusCode::UNAUTHORIZED, [(WWW_AUTHENTICATE, "Bearer")]).into_response()
+    }
+}
+
+/// answers before the fetch; its result comes as a `pane-updated` event
+async fn refresh(State(feed): State<DisplayFeed>, Path(id): Path<String>) -> StatusCode {
+    if feed.refresh(&InstanceId(id)) {
+        StatusCode::ACCEPTED
+    } else {
+        StatusCode::NOT_FOUND
     }
 }
 

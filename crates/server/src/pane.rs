@@ -62,6 +62,9 @@ pub enum FetchError {
     InvalidData(String),
     #[error("missing secret {0}")]
     MissingSecret(&'static str),
+    /// a refused login, or no permission for the data
+    #[error("refused: {0}")]
+    Refused(String),
 }
 
 impl FetchError {
@@ -72,6 +75,7 @@ impl FetchError {
             Self::Status(status) => locale.text_with("error-http-status", "status", *status),
             Self::InvalidData(_) => locale.text("error-invalid-data", None),
             Self::MissingSecret(_) => locale.text("error-missing-secret", None),
+            Self::Refused(_) => locale.text("error-refused", None),
         }
     }
 }
@@ -315,6 +319,7 @@ fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), Message> {
 pub static PANE_TYPES: &[&dyn DynPaneType] = &[
     &Erased::<panes::clock::Clock>::NEW,
     &Erased::<panes::demo_http::DemoHttp>::NEW,
+    &Erased::<panes::webuntis::WebUntis>::NEW,
 ];
 
 pub fn find(id: &str) -> Option<&'static dyn DynPaneType> {

@@ -70,6 +70,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     window.window().set_fullscreen(true);
 
     let (updates, mut received) = mpsc::unbounded_channel();
+    let (refreshes, refresh_requests) = mpsc::unbounded_channel();
+    window.on_refresh_pane(move |id| {
+        let _ = refreshes.send(id.to_string());
+    });
     let options = Options::new(args.server, args.token_file);
     // Slint owns the main thread, the connection gets its own runtime
     std::thread::Builder::new()
@@ -79,7 +83,12 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .enable_all()
                 .build()
                 .expect("the Tokio runtime starts")
-                .block_on(connection::run(options, updates));
+                .block_on(async {
+                    tokio::join!(
+                        connection::run(options.clone(), updates),
+                        connection::send_refreshes(options, refresh_requests),
+                    )
+                });
         })?;
 
     slint::spawn_local(async move {

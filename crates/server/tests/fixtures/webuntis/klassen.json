@@ -1,0 +1,138 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "result": [
+    {
+      "id": 505,
+      "name": "5a",
+      "longName": "5a",
+      "active": true
+    },
+    {
+      "id": 508,
+      "name": "5m1",
+      "longName": "5m1",
+      "active": true
+    },
+    {
+      "id": 511,
+      "name": "6a",
+      "longName": "6a",
+      "active": true
+    },
+    {
+      "id": 514,
+      "name": "6m1",
+      "longName": "6m1",
+      "active": true
+    },
+    {
+      "id": 517,
+      "name": "7a",
+      "longName": "7a",
+      "active": true
+    },
+    {
+      "id": 520,
+      "name": "7k",
+      "longName": "7k",
+      "active": true
+    },
+    {
+      "id": 523,
+      "name": "7m1",
+      "longName": "7m1",
+      "active": true
+    },
+    {
+      "id": 526,
+      "name": "7m2",
+      "longName": "7m2",
+      "active": true
+    },
+    {
+      "id": 529,
+      "name": "8a",
+      "longName": "8a",
+      "active": true
+    },
+    {
+      "id": 532,
+      "name": "8m1",
+      "longName": "8m1",
+      "active": true
+    },
+    {
+      "id": 535,
+      "name": "8m2",
+      "longName": "8m2",
+      "active": true
+    },
+    {
+      "id": 538,
+      "name": "8m3",
+      "longName": "8m3",
+      "active": true
+    },
+    {
+      "id": 541,
+      "name": "9a",
+      "longName": "9a",
+      "active": true
+    },
+    {
+      "id": 544,
+      "name": "9b",
+      "longName": "9b",
+      "active": true
+    },
+    {
+      "id": 547,
+      "name": "9m1",
+      "longName": "9m1",
+      "active": true
+    },
+    {
+      "id": 550,
+      "name": "9m2",
+      "longName": "9m2",
+      "active": true
+    },
+    {
+      "id": 553,
+      "name": "10a",
+      "longName": "10a",
+      "active": true
+    },
+    {
+      "id": 556,
+      "name": "10b",
+      "longName": "10b",
+      "active": true
+    },
+    {
+      "id": 559,
+      "name": "10m1",
+      "longName": "10m1",
+      "active": true
+    },
+    {
+      "id": 562,
+      "name": "10m2",
+      "longName": "10m2",
+      "active": true
+    },
+    {
+      "id": 565,
+      "name": "12",
+      "longName": "12",
+      "active": true
+    },
+    {
+      "id": 568,
+      "name": "13",
+      "longName": "13",
+      "active": true
+    }
+  ]
+}

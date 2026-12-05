@@ -1,0 +1,426 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "result": [
+    {
+      "id": 5,
+      "name": "Ferien1",
+      "longName": "11.10.2021-11.10.2021",
+      "startDate": 20211011,
+      "endDate": 20211022
+    },
+    {
+      "id": 10,
+      "name": "Ferien2",
+      "longName": "24.12.2021-24.12.2021",
+      "startDate": 20211224,
+      "endDate": 20211231
+    },
+    {
+      "id": 15,
+      "name": "Ferien3",
+      "longName": "29.1.2022-29.1.2022",
+      "startDate": 20220129,
+      "endDate": 20220129
+    },
+    {
+      "id": 20,
+      "name": "Ferien4",
+      "longName": "1.2.2022-1.2.2022",
+      "startDate": 20220201,
+      "endDate": 20220206
+    },
+    {
+      "id": 25,
+      "name": "Ferien5",
+      "longName": "7.3.2022-7.3.2022",
+      "startDate": 20220307,
+      "endDate": 20220308
+    },
+    {
+      "id": 30,
+      "name": "Ferien7",
+      "longName": "11.4.2022-11.4.2022",
+      "startDate": 20220411,
+      "endDate": 20220424
+    },
+    {
+      "id": 35,
+      "name": "Ferien6",
+      "longName": "27.5.2022-27.5.2022",
+      "startDate": 20220526,
+      "endDate": 20220527
+    },
+    {
+      "id": 40,
+      "name": "Ferien8",
+      "longName": "7.6.2022-7.6.2022",
+      "startDate": 20220606,
+      "endDate": 20220607
+    },
+    {
+      "id": 45,
+      "name": "8.3.",
+      "longName": "8.3.2022",
+      "startDate": 20220308,
+      "endDate": 20220308
+    },
+    {
+      "id": 50,
+      "name": "26.5.",
+      "longName": "26.5.2022",
+      "startDate": 20220526,
+      "endDate": 20220526
+    },
+    {
+      "id": 55,
+      "name": "6.6.",
+      "longName": "6.6.2022",
+      "startDate": 20220606,
+      "endDate": 20220606
+    },
+    {
+      "id": 58,
+      "name": "Herbstferien",
+      "longName": "Herbstferien",
+      "startDate": 20221024,
+      "endDate": 20221105
+    },
+    {
+      "id": 63,
+      "name": "Weihnachtsferien",
+      "longName": "Weihnachtsferien",
+      "startDate": 20221222,
+      "endDate": 20230102
+    },
+    {
+      "id": 68,
+      "name": "Winterferien",
+      "longName": "Winterferien",
+      "startDate": 20230130,
+      "endDate": 20230204
+    },
+    {
+      "id": 73,
+      "name": "Osterferien",
+      "longName": "Osterferien",
+      "startDate": 20230403,
+      "endDate": 20230414
+    },
+    {
+      "id": 78,
+      "name": "Brückentag",
+      "longName": "Brückentag",
+      "startDate": 20230518,
+      "endDate": 20230519
+    },
+    {
+      "id": 83,
+      "name": "Pfingstferien",
+      "longName": "Pfingstferien",
+      "startDate": 20230530,
+      "endDate": 20230530
+    },
+    {
+      "id": 88,
+      "name": "Tag der deutschen Ei",
+      "longName": "3.10.2022",
+      "startDate": 20221003,
+      "endDate": 20221003
+    },
+    {
+      "id": 93,
+      "name": "Frauentag",
+      "longName": "8.3.2023",
+      "startDate": 20230308,
+      "endDate": 20230308
+    },
+    {
+      "id": 98,
+      "name": "1. Mai",
+      "longName": "1.5.2023",
+      "startDate": 20230501,
+      "endDate": 20230501
+    },
+    {
+      "id": 103,
+      "name": "Himmelfahrt",
+      "longName": "18.5.2023",
+      "startDate": 20230518,
+      "endDate": 20230518
+    },
+    {
+      "id": 106,
+      "name": "unterrichtsfrei",
+      "longName": "5.9.2023-5.9.2023",
+      "startDate": 20230905,
+      "endDate": 20230905
+    },
+    {
+      "id": 111,
+      "name": "Brückentag / Tag der",
+      "longName": "2.10.2023-2.10.2023",
+      "startDate": 20231002,
+      "endDate": 20231003
+    },
+    {
+      "id": 116,
+      "name": "Herbstferien",
+      "longName": "23.10.2023-23.10.2023",
+      "startDate": 20231023,
+      "endDate": 20231103
+    },
+    {
+      "id": 121,
+      "name": "Weihnachtsferien",
+      "longName": "25.12.2023-25.12.2023",
+      "startDate": 20231225,
+      "endDate": 20240105
+    },
+    {
+      "id": 126,
+      "name": "Winterferien",
+      "longName": "5.2.2024-5.2.2024",
+      "startDate": 20240205,
+      "endDate": 20240209
+    },
+    {
+      "id": 131,
+      "name": "Frauentag",
+      "longName": "8.3.2024-8.3.2024",
+      "startDate": 20240308,
+      "endDate": 20240308
+    },
+    {
+      "id": 136,
+      "name": "Osterferien",
+      "longName": "25.3.2024-25.3.2024",
+      "startDate": 20240325,
+      "endDate": 20240404
+    },
+    {
+      "id": 141,
+      "name": "1. Mai",
+      "longName": "1.5.2024-1.5.2024",
+      "startDate": 20240501,
+      "endDate": 20240501
+    },
+    {
+      "id": 142,
+      "name": "Brückentag_1",
+      "longName": "Brückentag_1",
+      "startDate": 20240510,
+      "endDate": 20240510
+    },
+    {
+      "id": 147,
+      "name": "9.5.",
+      "longName": "9.5.2024",
+      "startDate": 20240509,
+      "endDate": 20240509
+    },
+    {
+      "id": 153,
+      "name": "Brückentag",
+      "longName": "4.10.2024-4.10.2024",
+      "startDate": 20241004,
+      "endDate": 20241004
+    },
+    {
+      "id": 158,
+      "name": "Herbstferien",
+      "longName": "Herbstferien",
+      "startDate": 20241021,
+      "endDate": 20241101
+    },
+    {
+      "id": 163,
+      "name": "Weihnachtsferien",
+      "longName": "Weihnachtsferien",
+      "startDate": 20241223,
+      "endDate": 20250101
+    },
+    {
+      "id": 168,
+      "name": "Winterferien",
+      "longName": "Winterferien",
+      "startDate": 20250203,
+      "endDate": 20250207
+    },
+    {
+      "id": 173,
+      "name": "Osterferien",
+      "longName": "Osterferien",
+      "startDate": 20250414,
+      "endDate": 20250425
+    },
+    {
+      "id": 178,
+      "name": "Brückentag_1",
+      "longName": "Brückentag",
+      "startDate": 20250502,
+      "endDate": 20250502
+    },
+    {
+      "id": 183,
+      "name": "Pfingstferien",
+      "longName": "Pfingstferien",
+      "startDate": 20250609,
+      "endDate": 20250610
+    },
+    {
+      "id": 188,
+      "name": "3.10.",
+      "longName": "Tag der deutschen Einheit",
+      "startDate": 20241003,
+      "endDate": 20241003
+    },
+    {
+      "id": 193,
+      "name": "1.5.",
+      "longName": "1.5.2025",
+      "startDate": 20250501,
+      "endDate": 20250501
+    },
+    {
+      "id": 198,
+      "name": "29.5.",
+      "longName": "29.5.2025",
+      "startDate": 20250529,
+      "endDate": 20250529
+    },
+    {
+      "id": 203,
+      "name": "30.5.",
+      "longName": "30.5.2025",
+      "startDate": 20250530,
+      "endDate": 20250530
+    },
+    {
+      "id": 206,
+      "name": "Herbstferien",
+      "longName": "Herbstferien",
+      "startDate": 20251020,
+      "endDate": 20251031
+    },
+    {
+      "id": 209,
+      "name": "Weihnachtsferien",
+      "longName": "Weihnachtsferien",
+      "startDate": 20251222,
+      "endDate": 20260102
+    },
+    {
+      "id": 212,
+      "name": "Winterferien",
+      "longName": "Winterferien",
+      "startDate": 20260202,
+      "endDate": 20260206
+    },
+    {
+      "id": 215,
+      "name": "Osterferien",
+      "longName": "Osterferien",
+      "startDate": 20260330,
+      "endDate": 20260410
+    },
+    {
+      "id": 218,
+      "name": "1. Mai",
+      "longName": "1. Mai",
+      "startDate": 20260501,
+      "endDate": 20260501
+    },
+    {
+      "id": 221,
+      "name": "Christi Himmelfahrt",
+      "longName": "Christi Himmelfahrt",
+      "startDate": 20260515,
+      "endDate": 20260515
+    },
+    {
+      "id": 224,
+      "name": "Pfingstferien",
+      "longName": "Pfingstferien",
+      "startDate": 20260526,
+      "endDate": 20260526
+    },
+    {
+      "id": 227,
+      "name": "3.10.",
+      "longName": "3.10.2025",
+      "startDate": 20251003,
+      "endDate": 20251003
+    },
+    {
+      "id": 230,
+      "name": "14.5.",
+      "longName": "14.5.2026",
+      "startDate": 20260514,
+      "endDate": 20260514
+    },
+    {
+      "id": 232,
+      "name": "Ferien1",
+      "longName": "Herbstferien",
+      "startDate": 20261019,
+      "endDate": 20261101
+    },
+    {
+      "id": 235,
+      "name": "Ferien2",
+      "longName": "Weihnachtsferien",
+      "startDate": 20261223,
+      "endDate": 20270103
+    },
+    {
+      "id": 238,
+      "name": "Ferien3",
+      "longName": "Winterferien",
+      "startDate": 20270130,
+      "endDate": 20270207
+    },
+    {
+      "id": 241,
+      "name": "Ferien4",
+      "longName": "Osterferien",
+      "startDate": 20270320,
+      "endDate": 20270404
+    },
+    {
+      "id": 244,
+      "name": "Ferien5",
+      "longName": "Brückentag",
+      "startDate": 20270507,
+      "endDate": 20270507
+    },
+    {
+      "id": 247,
+      "name": "Ferien6",
+      "longName": "Pfingstferien",
+      "startDate": 20270518,
+      "endDate": 20270519
+    },
+    {
+      "id": 250,
+      "name": "8.3.",
+      "longName": "Frauentag",
+      "startDate": 20270308,
+      "endDate": 20270308
+    },
+    {
+      "id": 253,
+      "name": "6.5.",
+      "longName": "Christi Himmelfahrt",
+      "startDate": 20270506,
+      "endDate": 20270506
+    },
+    {
+      "id": 256,
+      "name": "17.5.",
+      "longName": "Pfingstmontag",
+      "startDate": 20270517,
+      "endDate": 20270517
+    }
+  ]
+}

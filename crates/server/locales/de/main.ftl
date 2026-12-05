@@ -56,6 +56,23 @@ demo-http-interval = Abfrageintervall (Sekunden)
 demo-http-token = Zugangstoken
 demo-http-detail = Zeile { $line } von { $count }
 
+pane-webuntis = Stundenplan (WebUntis)
+webuntis-server = Server, etwa https://schule.webuntis.com
+webuntis-school = Schulname (wie in der WebUntis-Adresse nach school=)
+webuntis-username = Benutzername
+webuntis-password = Passwort
+webuntis-class = Klasse (leer: die Klasse des Benutzers)
+webuntis-lesson = Unterricht
+webuntis-period = { $first }. Stunde
+webuntis-periods = { $first }.–{ $last }. Stunde
+webuntis-room = Raum { $room }
+webuntis-room-changed = Raum { $room } statt { $original }
+webuntis-teacher = Lehrkraft { $teacher }
+webuntis-teacher-changed = Lehrkraft { $teacher } statt { $original }
+webuntis-classes = Klassen: { $classes }
+webuntis-cancelled = Entfällt
+webuntis-changed = Geändert
+
 status-loading = Wird geladen …
 status-updated = Stand: { $time }
 
@@ -63,6 +80,7 @@ error-network = Datenquelle nicht erreichbar
 error-http-status = Datenquelle meldet Fehler { $status }
 error-invalid-data = Unerwartete Daten von der Datenquelle
 error-missing-secret = Zugangsdaten fehlen
+error-refused = Die Datenquelle hat die Anfrage abgelehnt (Zugangsdaten oder Berechtigung)
 
 config-invalid-id = 1–32 Zeichen: a–z, 0–9 und -, nicht mit - am Anfang
 config-empty = Darf nicht leer sein

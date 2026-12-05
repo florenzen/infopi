@@ -32,6 +32,17 @@ impl HttpClient {
 
     /// waits for the host's next free slot
     pub async fn get(&self, url: Url) -> RequestBuilder {
+        self.wait(&url).await;
+        self.client.get(url)
+    }
+
+    /// waits for the host's next free slot
+    pub async fn post(&self, url: Url) -> RequestBuilder {
+        self.wait(&url).await;
+        self.client.post(url)
+    }
+
+    async fn wait(&self, url: &Url) {
         let host = url.host_str().unwrap_or_default().to_owned();
         let slot = {
             let mut next = self.next_slot.lock().expect("no panics while locked");
@@ -41,6 +52,5 @@ impl HttpClient {
             slot
         };
         sleep_until(slot).await;
-        self.client.get(url)
     }
 }

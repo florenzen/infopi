@@ -1,0 +1,306 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "result": [
+    {
+      "day": 2,
+      "timeUnits": [
+        {
+          "name": "0",
+          "startTime": 710,
+          "endTime": 755
+        },
+        {
+          "name": "1",
+          "startTime": 800,
+          "endTime": 845
+        },
+        {
+          "name": "2",
+          "startTime": 850,
+          "endTime": 935
+        },
+        {
+          "name": "3",
+          "startTime": 955,
+          "endTime": 1040
+        },
+        {
+          "name": "4",
+          "startTime": 1045,
+          "endTime": 1130
+        },
+        {
+          "name": "5",
+          "startTime": 1150,
+          "endTime": 1235
+        },
+        {
+          "name": "6",
+          "startTime": 1240,
+          "endTime": 1325
+        },
+        {
+          "name": "7",
+          "startTime": 1335,
+          "endTime": 1420
+        },
+        {
+          "name": "8",
+          "startTime": 1425,
+          "endTime": 1510
+        },
+        {
+          "name": "9",
+          "startTime": 1525,
+          "endTime": 1610
+        },
+        {
+          "name": "10",
+          "startTime": 1615,
+          "endTime": 1700
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "timeUnits": [
+        {
+          "name": "0",
+          "startTime": 710,
+          "endTime": 755
+        },
+        {
+          "name": "1",
+          "startTime": 800,
+          "endTime": 845
+        },
+        {
+          "name": "2",
+          "startTime": 850,
+          "endTime": 935
+        },
+        {
+          "name": "3",
+          "startTime": 955,
+          "endTime": 1040
+        },
+        {
+          "name": "4",
+          "startTime": 1045,
+          "endTime": 1130
+        },
+        {
+          "name": "5",
+          "startTime": 1150,
+          "endTime": 1235
+        },
+        {
+          "name": "6",
+          "startTime": 1240,
+          "endTime": 1325
+        },
+        {
+          "name": "7",
+          "startTime": 1335,
+          "endTime": 1420
+        },
+        {
+          "name": "8",
+          "startTime": 1425,
+          "endTime": 1510
+        },
+        {
+          "name": "9",
+          "startTime": 1525,
+          "endTime": 1610
+        },
+        {
+          "name": "10",
+          "startTime": 1615,
+          "endTime": 1700
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "timeUnits": [
+        {
+          "name": "0",
+          "startTime": 710,
+          "endTime": 755
+        },
+        {
+          "name": "1",
+          "startTime": 800,
+          "endTime": 845
+        },
+        {
+          "name": "2",
+          "startTime": 850,
+          "endTime": 935
+        },
+        {
+          "name": "3",
+          "startTime": 955,
+          "endTime": 1040
+        },
+        {
+          "name": "4",
+          "startTime": 1045,
+          "endTime": 1130
+        },
+        {
+          "name": "5",
+          "startTime": 1150,
+          "endTime": 1235
+        },
+        {
+          "name": "6",
+          "startTime": 1240,
+          "endTime": 1325
+        },
+        {
+          "name": "7",
+          "startTime": 1335,
+          "endTime": 1420
+        },
+        {
+          "name": "8",
+          "startTime": 1425,
+          "endTime": 1510
+        },
+        {
+          "name": "9",
+          "startTime": 1525,
+          "endTime": 1610
+        },
+        {
+          "name": "10",
+          "startTime": 1615,
+          "endTime": 1700
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "timeUnits": [
+        {
+          "name": "0",
+          "startTime": 710,
+          "endTime": 755
+        },
+        {
+          "name": "1",
+          "startTime": 800,
+          "endTime": 845
+        },
+        {
+          "name": "2",
+          "startTime": 850,
+          "endTime": 935
+        },
+        {
+          "name": "3",
+          "startTime": 955,
+          "endTime": 1040
+        },
+        {
+          "name": "4",
+          "startTime": 1045,
+          "endTime": 1130
+        },
+        {
+          "name": "5",
+          "startTime": 1150,
+          "endTime": 1235
+        },
+        {
+          "name": "6",
+          "startTime": 1240,
+          "endTime": 1325
+        },
+        {
+          "name": "7",
+          "startTime": 1335,
+          "endTime": 1420
+        },
+        {
+          "name": "8",
+          "startTime": 1425,
+          "endTime": 1510
+        },
+        {
+          "name": "9",
+          "startTime": 1525,
+          "endTime": 1610
+        },
+        {
+          "name": "10",
+          "startTime": 1615,
+          "endTime": 1700
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "timeUnits": [
+        {
+          "name": "0",
+          "startTime": 710,
+          "endTime": 755
+        },
+        {
+          "name": "1",
+          "startTime": 800,
+          "endTime": 845
+        },
+        {
+          "name": "2",
+          "startTime": 850,
+          "endTime": 935
+        },
+        {
+          "name": "3",
+          "startTime": 955,
+          "endTime": 1040
+        },
+        {
+          "name": "4",
+          "startTime": 1045,
+          "endTime": 1130
+        },
+        {
+          "name": "5",
+          "startTime": 1150,
+          "endTime": 1235
+        },
+        {
+          "name": "6",
+          "startTime": 1240,
+          "endTime": 1325
+        },
+        {
+          "name": "7",
+          "startTime": 1335,
+          "endTime": 1420
+        },
+        {
+          "name": "8",
+          "startTime": 1425,
+          "endTime": 1510
+        },
+        {
+          "name": "9",
+          "startTime": 1525,
+          "endTime": 1610
+        },
+        {
+          "name": "10",
+          "startTime": 1615,
+          "endTime": 1700
+        }
+      ]
+    }
+  ]
+}

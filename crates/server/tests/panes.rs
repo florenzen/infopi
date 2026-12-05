@@ -52,7 +52,9 @@ fn clock_shows_local_time_and_date() {
         }
     );
 
-    let Layout::Text { lines } = Clock::view(&Default::default(), &(), &ctx(Language::En));
+    let Layout::Text { lines } = Clock::view(&Default::default(), &(), &ctx(Language::En)) else {
+        panic!("not text");
+    };
     assert_eq!(lines[1].text, "Mon, 2 March");
 }
 
@@ -66,7 +68,9 @@ fn demo_http_lines_have_details() {
         lines: vec!["one".into(), "two".into()],
     };
 
-    let Layout::Text { lines } = DemoHttp::view(&settings, &data, &ctx(Language::De));
+    let Layout::Text { lines } = DemoHttp::view(&settings, &data, &ctx(Language::De)) else {
+        panic!("not text");
+    };
 
     assert_eq!(lines.len(), 2);
     assert_eq!(

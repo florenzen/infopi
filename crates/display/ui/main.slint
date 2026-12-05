@@ -1,10 +1,16 @@
 import { Theme } from "theme.slint";
 import {
     ConnectionState,
+    DayData,
     LayoutKind,
+    LessonData,
+    LessonState,
     LineData,
     PageData,
     PaneData,
+    PeriodData,
+    TimetableData,
+    WeekData,
 } from "data.slint";
 import { PaneCard } from "pane.slint";
 import { BlankButton, DetailOverlay, Tab } from "widgets.slint";
@@ -12,7 +18,18 @@ import { BlankButton, DetailOverlay, Tab } from "widgets.slint";
 import "fonts/NotoSans-Regular.ttf";
 import "fonts/NotoSans-Bold.ttf";
 
-export { ConnectionState, LayoutKind, LineData, PageData, PaneData }
+export {
+    ConnectionState,
+    DayData,
+    LayoutKind,
+    LessonData,
+    LessonState,
+    LineData,
+    PageData,
+    PaneData,
+    PeriodData,
+    TimetableData,
+}
 export component MainWindow inherits Window {
     in property <string> version;
     in property <[PageData]> pages;
@@ -26,6 +43,7 @@ export component MainWindow inherits Window {
     in property <int> blank-timeout-seconds: 0;
     out property <bool> blanked: false;
     callback blanked-changed(bool);
+    callback refresh-pane(string);
 
     property <LineData> detail;
     property <length> drag-offset: 0px;
@@ -152,6 +170,9 @@ export component MainWindow inherits Window {
                                 open-detail(line) => {
                                     root.detail = line;
                                     root.detail-open = true;
+                                }
+                                refresh => {
+                                    root.refresh-pane(pane.id);
                                 }
                             }
                         }

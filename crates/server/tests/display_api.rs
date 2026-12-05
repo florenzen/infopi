@@ -3,6 +3,7 @@ mod common;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use common::{EventReader, Kiosk, clock_pane, config, demo_pane, lines};
 use infokiosk_protocol::{DisplayEvent, Snapshot, paths};
@@ -200,4 +201,62 @@ fn token_file_is_created_once_and_group_readable() {
     fs::remove_file(&file).unwrap();
     let rotated = DisplayToken::load_or_create(dir.path()).unwrap();
     assert!(!rotated.matches(text.trim().as_bytes()));
+}
+
+#[tokio::test]
+async fn a_refresh_fetches_right_away_but_not_too_often() {
+    let source = MockServer::start().await;
+    Mock::given(path("/news.txt"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("one"))
+        .mount(&source)
+        .await;
+    let panes =
+        demo_pane("news", &format!("{}/news.txt", source.uri()), 3600) + &clock_pane("clock");
+    // the second fetch cannot come sooner than the minimum interval after the first
+    let started = Instant::now();
+    let kiosk = Kiosk::start(&config(&panes));
+    let (base, token) = serve(&kiosk).await;
+    let snapshot = kiosk
+        .wait_for("the first fetch", |s| {
+            s.pages[0].panes[0].status.updated_at_text.is_some()
+        })
+        .await;
+    let status = &snapshot.pages[0].panes[0].status;
+    assert!(status.refreshable && !status.refreshing);
+    assert!(!snapshot.pages[0].panes[1].status.refreshable);
+    let fetches = || async { source.received_requests().await.unwrap().len() };
+    assert_eq!(fetches().await, 1);
+
+    let client = reqwest::Client::new();
+    let refresh = |id: &str| {
+        client
+            .post(format!("{base}{}", paths::pane_refresh(id)))
+            .bearer_auth(&token)
+            .send()
+    };
+    assert_eq!(
+        refresh("news").await.unwrap().status(),
+        StatusCode::ACCEPTED
+    );
+    let deadline = Instant::now() + common::WAIT;
+    while fetches().await < 2 {
+        assert!(Instant::now() < deadline, "no second fetch");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(started.elapsed() >= Duration::from_millis(300));
+
+    assert_eq!(
+        refresh("clock").await.unwrap().status(),
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        refresh("radio").await.unwrap().status(),
+        StatusCode::NOT_FOUND
+    );
+    let anonymous = client
+        .post(format!("{base}{}", paths::pane_refresh("news")))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(anonymous.status(), StatusCode::UNAUTHORIZED);
 }

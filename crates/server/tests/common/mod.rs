@@ -70,6 +70,7 @@ impl Kiosk {
         let mut options = Options::new(self.dir.path().join("cache"));
         options.min_backoff = Duration::from_millis(50);
         options.max_backoff = Duration::from_millis(200);
+        options.min_refresh_interval = Duration::from_millis(300);
         self.runtime = Some(
             Runtime::start(
                 self.store.subscribe(),
@@ -113,6 +114,7 @@ pub fn pane<'a>(snapshot: &'a Snapshot, id: &str) -> Option<&'a PaneView> {
 pub fn lines(pane: &PaneView) -> Vec<&str> {
     match &pane.layout {
         Layout::Text { lines } => lines.iter().map(|l| l.text.as_str()).collect(),
+        Layout::Timetable(_) => panic!("{} is a timetable", pane.instance_id.0),
     }
 }
 

@@ -1,7 +1,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use infokiosk_protocol::{API_VERSION, Language, Layout, Page, PaneView, TextLine};
+use infokiosk_protocol::{
+    API_VERSION, Detail, Language, Layout, Page, PaneView, TextLine, Timetable, TimetableLesson,
+    TimetableWeek,
+};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::backlight::Backlight;
@@ -198,8 +201,17 @@ fn page_data(page: &Page, panes: Rc<VecModel<PaneData>>) -> PageData {
 
 fn pane_data(pane: &PaneView) -> PaneData {
     // each layout kind fills its own field and leaves the others empty
-    let (kind, text_lines) = match &pane.layout {
-        Layout::Text { lines } => (LayoutKind::Text, model(lines.iter().map(line_data))),
+    let (kind, text_lines, timetable) = match &pane.layout {
+        Layout::Text { lines } => (
+            LayoutKind::Text,
+            model(lines.iter().map(line_data)),
+            TimetableData::default(),
+        ),
+        Layout::Timetable(table) => (
+            LayoutKind::Timetable,
+            ModelRc::default(),
+            timetable_data(table),
+        ),
     };
     PaneData {
         id: pane.instance_id.0.as_str().into(),
@@ -211,25 +223,77 @@ fn pane_data(pane: &PaneView) -> PaneData {
             .unwrap_or_default()
             .into(),
         stale: pane.status.stale,
+        refreshable: pane.status.refreshable,
+        refreshing: pane.status.refreshing,
         error: pane.status.error_text.as_deref().unwrap_or_default().into(),
         kind,
         text_lines,
+        timetable,
     }
 }
 
 fn line_data(line: &TextLine) -> LineData {
-    let (detail_title, detail_lines) = match &line.detail {
-        Some(detail) => (
-            detail.title.as_str().into(),
-            model(detail.lines.iter().map(|l| SharedString::from(l.as_str()))),
-        ),
-        None => (SharedString::default(), ModelRc::default()),
-    };
+    match &line.detail {
+        Some(detail) => LineData {
+            text: line.text.as_str().into(),
+            ..detail_data(detail)
+        },
+        None => LineData {
+            text: line.text.as_str().into(),
+            ..LineData::default()
+        },
+    }
+}
+
+fn detail_data(detail: &Detail) -> LineData {
     LineData {
-        text: line.text.as_str().into(),
-        has_detail: line.detail.is_some(),
-        detail_title,
-        detail_lines,
+        text: SharedString::default(),
+        has_detail: true,
+        detail_title: detail.title.as_str().into(),
+        detail_lines: model(detail.lines.iter().map(|l| SharedString::from(l.as_str()))),
+    }
+}
+
+fn timetable_data(table: &Timetable) -> TimetableData {
+    TimetableData {
+        weeks: model(table.weeks.iter().map(week_data)),
+        current: i32::try_from(table.current).unwrap_or(0),
+    }
+}
+
+fn week_data(table: &TimetableWeek) -> WeekData {
+    WeekData {
+        days: model(table.days.iter().map(|day| DayData {
+            label: day.label.as_str().into(),
+            today: day.today,
+            note: day.note.as_deref().unwrap_or_default().into(),
+        })),
+        periods: model(table.periods.iter().map(|period| PeriodData {
+            label: period.label.as_str().into(),
+            time: period.time.as_str().into(),
+        })),
+        lessons: model(table.lessons.iter().map(lesson_data)),
+    }
+}
+
+fn lesson_data(lesson: &TimetableLesson) -> LessonData {
+    let int = |n: u32| i32::try_from(n).unwrap_or(i32::MAX);
+    LessonData {
+        day: int(lesson.day),
+        period: int(lesson.period),
+        span: int(lesson.span),
+        lane: int(lesson.lane),
+        lanes: int(lesson.lanes).max(1),
+        subject: lesson.subject.as_str().into(),
+        teacher: lesson.teacher.as_str().into(),
+        room: lesson.room.as_str().into(),
+        state: match lesson.state {
+            infokiosk_protocol::LessonState::Regular => LessonState::Regular,
+            infokiosk_protocol::LessonState::Changed => LessonState::Changed,
+            infokiosk_protocol::LessonState::Cancelled => LessonState::Cancelled,
+        },
+        note: lesson.note,
+        detail: detail_data(&lesson.detail),
     }
 }
 

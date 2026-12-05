@@ -1,0 +1,1619 @@
+{
+  "data": {
+    "result": {
+      "data": {
+        "elements": [
+          {
+            "type": 2,
+            "id": 466,
+            "name": "T13"
+          },
+          {
+            "type": 2,
+            "id": 27,
+            "name": "T1"
+          },
+          {
+            "type": 2,
+            "id": 347,
+            "name": "T12"
+          },
+          {
+            "type": 2,
+            "id": 557,
+            "name": "T17"
+          },
+          {
+            "type": 2,
+            "id": 310,
+            "name": "T10"
+          },
+          {
+            "type": 2,
+            "id": 72,
+            "name": "T5"
+          },
+          {
+            "type": 2,
+            "id": 145,
+            "name": "T6"
+          },
+          {
+            "type": 2,
+            "id": 551,
+            "name": "T16"
+          },
+          {
+            "type": 2,
+            "id": 295,
+            "name": "T9"
+          },
+          {
+            "type": 2,
+            "id": 290,
+            "name": "T8"
+          },
+          {
+            "type": 2,
+            "id": 52,
+            "name": "T4"
+          },
+          {
+            "type": 2,
+            "id": 317,
+            "name": "T11"
+          },
+          {
+            "type": 2,
+            "id": 47,
+            "name": "T3"
+          },
+          {
+            "type": 2,
+            "id": 545,
+            "name": "T15"
+          },
+          {
+            "type": 2,
+            "id": 508,
+            "name": "T14"
+          },
+          {
+            "type": 2,
+            "id": 37,
+            "name": "T2"
+          },
+          {
+            "type": 2,
+            "id": 270,
+            "name": "T7"
+          }
+        ],
+        "elementPeriods": {
+          "538": [
+            {
+              "id": 1793817,
+              "date": 20261201,
+              "startTime": 1335,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 145,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 75,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1811766,
+              "date": 20261204,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 37,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 47,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 213,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 175,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1811769,
+              "date": 20261204,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 37,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 47,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 213,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 175,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1817560,
+              "date": 20261203,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 290,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 233,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 135,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1822381,
+              "date": 20261201,
+              "startTime": 1150,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 317,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 238,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 210,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1822384,
+              "date": 20261201,
+              "startTime": 1240,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 317,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 238,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 210,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1834317,
+              "date": 20261202,
+              "startTime": 1150,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 243,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1834320,
+              "date": 20261202,
+              "startTime": 1240,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 243,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1834323,
+              "date": 20261203,
+              "startTime": 1150,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 243,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1834326,
+              "date": 20261203,
+              "startTime": 1240,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 243,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1845028,
+              "date": 20261201,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 551,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 253,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1845031,
+              "date": 20261201,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 551,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 253,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1969196,
+              "date": 20261202,
+              "startTime": 1335,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 551,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 253,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 45,
+                  "orgId": 170
+                }
+              ]
+            },
+            {
+              "id": 1845034,
+              "date": 20261202,
+              "startTime": 1425,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 551,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 253,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 45,
+                  "orgId": 170
+                }
+              ]
+            },
+            {
+              "id": 1853045,
+              "date": 20261202,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 295,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 263,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1853048,
+              "date": 20261202,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 295,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 263,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1853051,
+              "date": 20261203,
+              "startTime": 1335,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 295,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 263,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1853054,
+              "date": 20261204,
+              "startTime": 1240,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 295,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 263,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1862265,
+              "date": 20261203,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 52,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 276,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1862268,
+              "date": 20261204,
+              "startTime": 1150,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 52,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 276,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1969327,
+              "date": 20261204,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 466,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 296,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 195,
+                  "orgId": 170
+                }
+              ]
+            },
+            {
+              "id": 1951845,
+              "date": 20261204,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 466,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 296,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 195,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1873708,
+              "date": 20261202,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 508,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 298,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 50,
+                  "orgId": 30
+                }
+              ]
+            },
+            {
+              "id": 1873711,
+              "date": 20261202,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 508,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 298,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 50,
+                  "orgId": 30
+                }
+              ]
+            },
+            {
+              "id": 1873714,
+              "date": 20261203,
+              "startTime": 1335,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 508,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 298,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 30,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1873717,
+              "date": 20261204,
+              "startTime": 1240,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 508,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 298,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 110,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1889957,
+              "date": 20261130,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 308,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1889960,
+              "date": 20261130,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 308,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1889963,
+              "date": 20261201,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 308,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1889966,
+              "date": 20261203,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 308,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1889969,
+              "date": 20261203,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 308,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1894468,
+              "date": 20261130,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 545,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 313,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1894471,
+              "date": 20261130,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 545,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 313,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 70,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1902652,
+              "date": 20261130,
+              "startTime": 1150,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 47,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 333,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 180,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1904964,
+              "date": 20261202,
+              "startTime": 1335,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 310,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 342,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1952445,
+              "date": 20261204,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 310,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 342,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1969336,
+              "date": 20261204,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 310,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 342,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 195
+                }
+              ]
+            },
+            {
+              "id": 1908532,
+              "date": 20261203,
+              "startTime": 1425,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 529,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 347,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 352,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 95,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1908535,
+              "date": 20261203,
+              "startTime": 1525,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 529,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 347,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 352,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 95,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1913611,
+              "date": 20261201,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 270,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 407,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 10,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1913614,
+              "date": 20261202,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 270,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 407,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 10,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1913617,
+              "date": 20261202,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 270,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 407,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 10,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1916227,
+              "date": 20261201,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 557,
+                  "orgId": 290
+                },
+                {
+                  "type": 3,
+                  "id": 417,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 5,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1916230,
+              "date": 20261202,
+              "startTime": 800,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 290,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 417,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 5,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1916233,
+              "date": 20261202,
+              "startTime": 850,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 290,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 417,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 5,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1927378,
+              "date": 20261130,
+              "startTime": 710,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 544,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 547,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 550,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 27,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 780,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1927777,
+              "date": 20261203,
+              "startTime": 1425,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 517,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 520,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 523,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 526,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 529,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 52,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 796,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 30,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1927780,
+              "date": 20261203,
+              "startTime": 1525,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 517,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 520,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 523,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 526,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 529,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 532,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 535,
+                  "orgId": 0
+                },
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 52,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 796,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 30,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1969173,
+              "date": 20261202,
+              "startTime": 1045,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 72,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 808,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            },
+            {
+              "id": 1969176,
+              "date": 20261202,
+              "startTime": 955,
+              "elements": [
+                {
+                  "type": 1,
+                  "id": 538,
+                  "orgId": 0
+                },
+                {
+                  "type": 2,
+                  "id": 145,
+                  "orgId": 0
+                },
+                {
+                  "type": 3,
+                  "id": 808,
+                  "orgId": 0
+                },
+                {
+                  "type": 4,
+                  "id": 170,
+                  "orgId": 0
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

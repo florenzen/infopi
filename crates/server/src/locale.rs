@@ -3,8 +3,8 @@ use std::sync::LazyLock;
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
 use infokiosk_protocol::Language;
-use jiff::Timestamp;
 use jiff::tz::TimeZone;
+use jiff::{Timestamp, civil};
 
 pub const LANGUAGES: [Language; 2] = [Language::De, Language::En];
 pub const FALLBACK: Language = Language::De;
@@ -145,9 +145,18 @@ impl Locale {
         format!("{:02}:{:02}", local.hour(), local.minute())
     }
 
+    /// like [`Self::time`], for a time of day without a time zone
+    pub fn clock_time(time: civil::Time) -> String {
+        format!("{:02}:{:02}", time.hour(), time.minute())
+    }
+
     /// like "Mo., 3. März"
     pub fn date(&self, at: Timestamp) -> String {
-        let local = at.to_zoned_datetime(self.time_zone.clone());
+        self.calendar_date(at.to_zoned_datetime(self.time_zone.clone()).date())
+    }
+
+    /// like [`Self::date`], for a day without a time zone
+    pub fn calendar_date(&self, local: civil::Date) -> String {
         let mut args = FluentArgs::new();
         args.set(
             "weekday",

@@ -2,6 +2,13 @@
 
 export enum LayoutKind {
     text,
+    timetable,
+}
+
+export enum LessonState {
+    regular,
+    changed,
+    cancelled,
 }
 
 export enum ConnectionState {
@@ -18,15 +25,57 @@ export struct LineData {
     detail-lines: [string],
 }
 
+export struct DayData {
+    label: string,
+    today: bool,
+    note: string,
+}
+
+export struct PeriodData {
+    label: string,
+    time: string,
+}
+
+// placed by indexes into the days and periods, see the protocol's TimetableLesson
+export struct LessonData {
+    day: int,
+    period: int,
+    span: int,
+    lane: int,
+    lanes: int,
+    subject: string,
+    teacher: string,
+    room: string,
+    state: LessonState,
+    note: bool,
+    detail: LineData,
+}
+
+export struct WeekData {
+    days: [DayData],
+    periods: [PeriodData],
+    lessons: [LessonData],
+}
+
+export struct TimetableData {
+    weeks: [WeekData],
+    // the week to show, and to return to
+    current: int,
+}
+
 export struct PaneData {
     id: string,
     title: string,
     updated-at: string,
     stale: bool,
     error: string,
+    refreshable: bool,
+    refreshing: bool,
     kind: LayoutKind,
     // only used when kind is text
     text-lines: [LineData],
+    // only used when kind is timetable
+    timetable: TimetableData,
 }
 
 export struct PageData {

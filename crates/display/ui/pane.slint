@@ -1,5 +1,7 @@
 import { Theme } from "theme.slint";
 import { LayoutKind, LineData, PaneData } from "data.slint";
+import { TimetableLayout } from "timetable.slint";
+import { RefreshButton, TodayButton, WeekButton } from "widgets.slint";
 
 component TextRow inherits Rectangle {
     in property <LineData> line;
@@ -69,6 +71,7 @@ component StaleMarker inherits Rectangle {
         padding-bottom: 6px;
 
         Text {
+            vertical-alignment: center;
             text: @tr("{0}, outdated", root.updated-at);
             font-size: Theme.font-small;
             font-weight: 700;
@@ -80,13 +83,51 @@ component StaleMarker inherits Rectangle {
 export component PaneCard inherits Rectangle {
     in property <PaneData> pane;
     callback open-detail(LineData);
+    callback refresh;
+
+    // from the tap until the server reports a finished fetch; it may wait a while first
+    property <bool> requested: false;
+    property <string> updated-at: root.pane.updated-at;
+    property <bool> refreshing: root.pane.refreshing;
+    // the timetable week shown, set by the arrows; the timer brings it back to the current week
+    property <int> week: root.pane.timetable.current;
+    property <bool> timetable: root.pane.kind == LayoutKind.timetable;
+
+    changed updated-at => {
+        root.requested = false;
+    }
+    changed refreshing => {
+        if !self.refreshing {
+            root.requested = false;
+        }
+    }
+
+    // in case the server never answers
+    Timer {
+        interval: 60s;
+        running: root.requested;
+        triggered => {
+            root.requested = false;
+        }
+    }
+
+    back := Timer {
+        interval: 120s;
+        running: root.week != root.pane.timetable.current;
+        triggered => {
+            root.week = root.pane.timetable.current;
+        }
+    }
 
     background: Theme.surface;
     border-radius: Theme.radius;
 
     VerticalLayout {
-        padding: 20px;
-        spacing: 12px;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 8px;
 
         HorizontalLayout {
             spacing: Theme.gap;
@@ -101,6 +142,32 @@ export component PaneCard inherits Rectangle {
                 overflow: elide;
             }
 
+            if root.timetable: HorizontalLayout {
+                WeekButton {
+                    enabled: root.week > 0;
+                    clicked => {
+                        root.week -= 1;
+                        back.restart();
+                    }
+                }
+
+                TodayButton {
+                    enabled: root.week != root.pane.timetable.current;
+                    clicked => {
+                        root.week = root.pane.timetable.current;
+                    }
+                }
+
+                WeekButton {
+                    forward: true;
+                    enabled: root.week < root.pane.timetable.weeks.length - 1;
+                    clicked => {
+                        root.week += 1;
+                        back.restart();
+                    }
+                }
+            }
+
             if root.pane.stale: StaleMarker {
                 updated-at: root.pane.updated-at;
             }
@@ -109,6 +176,14 @@ export component PaneCard inherits Rectangle {
                 text: root.pane.updated-at;
                 font-size: Theme.font-small;
                 color: Theme.text-muted;
+            }
+
+            if root.pane.refreshable: RefreshButton {
+                busy: root.requested || root.pane.refreshing;
+                clicked => {
+                    root.requested = true;
+                    root.refresh();
+                }
             }
         }
 
@@ -121,6 +196,14 @@ export component PaneCard inherits Rectangle {
 
         if root.pane.kind == LayoutKind.text: TextLayout {
             lines: root.pane.text-lines;
+            open-detail(line) => {
+                root.open-detail(line);
+            }
+        }
+
+        if root.timetable: TimetableLayout {
+            table: root.pane.timetable;
+            shown: root.week;
             open-detail(line) => {
                 root.open-detail(line);
             }

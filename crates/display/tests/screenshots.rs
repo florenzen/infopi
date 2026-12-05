@@ -6,7 +6,11 @@ use std::path::{Path, PathBuf};
 
 use common::{Kiosk, snapshot};
 use infokiosk_display::state::Update;
-use infokiosk_protocol::{DisplayEvent, Language};
+use infokiosk_protocol::{
+    Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, LessonState, Page, PageId,
+    PaneStatus, PaneView, Snapshot, Timetable, TimetableDay, TimetableLesson, TimetablePeriod,
+    TimetableWeek,
+};
 use slint::ComponentHandle;
 
 /// a channel may differ this much, for anti-aliasing differences
@@ -164,4 +168,183 @@ fn connection_lost() {
 fn connecting() {
     let kiosk = Kiosk::new();
     check(&kiosk, "connecting-de");
+}
+
+fn lesson(day: u32, period: u32, span: u32, subject: &str, room: &str) -> TimetableLesson {
+    TimetableLesson {
+        day,
+        period,
+        span,
+        lane: 0,
+        lanes: 1,
+        subject: subject.into(),
+        teacher: String::new(),
+        room: room.into(),
+        state: LessonState::Regular,
+        note: false,
+        detail: Detail {
+            title: subject.into(),
+            lines: vec![format!("Raum {room}")],
+        },
+    }
+}
+
+/// a week with what Untis shows: double periods, groups side by side, changes and notes
+fn timetable() -> Snapshot {
+    let days = [
+        "Mo., 30. November",
+        "Di., 1. Dezember",
+        "Mi., 2. Dezember",
+        "Do., 3. Dezember",
+    ]
+    .into_iter()
+    .map(|label| TimetableDay {
+        label: label.into(),
+        today: label.starts_with("Mi."),
+        note: None,
+    })
+    .chain([TimetableDay {
+        label: "Fr., 4. Dezember".into(),
+        today: false,
+        note: Some("Weihnachtsferien".into()),
+    }])
+    .collect();
+    let periods = [
+        "08:00", "08:50", "09:55", "10:45", "11:50", "12:40", "13:35", "14:25", "15:15",
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(i, time)| TimetablePeriod {
+        label: (i + 1).to_string(),
+        time: time.into(),
+    })
+    .collect();
+    let previous_days = vec![TimetableDay {
+        label: "Mo., 23. November".into(),
+        today: false,
+        note: None,
+    }];
+    let previous_periods = vec![TimetablePeriod {
+        label: "1".into(),
+        time: "08:00".into(),
+    }];
+    let parallel = |lane, subject, room, state| TimetableLesson {
+        lane,
+        lanes: 3,
+        state,
+        ..lesson(2, 2, 2, subject, room)
+    };
+    let lessons = vec![
+        TimetableLesson {
+            note: true,
+            detail: Detail {
+                title: "Mathematik".into(),
+                lines: vec![
+                    "Mo., 30. November, 1.–2. Stunde (08:00–09:35)".into(),
+                    "Raum 212 (Klassenraum)".into(),
+                    "2. Klassenarbeit: Terme und Gleichungen".into(),
+                ],
+            },
+            teacher: "T1".into(),
+            ..lesson(0, 0, 2, "ma", "212")
+        },
+        TimetableLesson {
+            teacher: "T4".into(),
+            ..lesson(0, 2, 2, "d", "212")
+        },
+        lesson(0, 4, 1, "bio", "108"),
+        TimetableLesson {
+            lanes: 2,
+            ..lesson(0, 5, 2, "sp-j", "TH1")
+        },
+        TimetableLesson {
+            lane: 1,
+            lanes: 2,
+            ..lesson(0, 5, 2, "sp-m", "TH2")
+        },
+        lesson(1, 0, 2, "e", "212"),
+        lesson(1, 2, 1, "ge", "212"),
+        TimetableLesson {
+            state: LessonState::Cancelled,
+            ..lesson(1, 3, 2, "ph", "Ph1")
+        },
+        lesson(2, 0, 2, "ku", "Ku-W"),
+        parallel(0, "V", "212", LessonState::Changed),
+        parallel(1, "f", "212", LessonState::Cancelled),
+        parallel(2, "l", "13", LessonState::Changed),
+        lesson(2, 4, 2, "mu", "Mu1"),
+        lesson(3, 0, 1, "powi", "212"),
+        TimetableLesson {
+            note: true,
+            ..lesson(3, 1, 2, "ch", "Ch2")
+        },
+        lesson(3, 3, 1, "eth", "212"),
+        lesson(3, 6, 2, "rob", "Inf"),
+    ];
+    Snapshot::new(
+        DisplaySettings {
+            language: Language::De,
+            blank_timeout_seconds: 600,
+        },
+        vec![Page {
+            id: PageId("school".into()),
+            title: "Schule".into(),
+            panes: vec![PaneView {
+                instance_id: InstanceId("timetable".into()),
+                title: "Stundenplan 8m3".into(),
+                status: PaneStatus {
+                    updated_at_text: Some("Stand: 09:45".into()),
+                    stale: false,
+                    error_text: None,
+                    refreshable: true,
+                    refreshing: false,
+                },
+                layout: Layout::Timetable(Timetable {
+                    weeks: vec![
+                        TimetableWeek {
+                            days: previous_days,
+                            periods: previous_periods,
+                            lessons: vec![lesson(0, 0, 2, "sp-j", "TH-R")],
+                        },
+                        TimetableWeek {
+                            days,
+                            periods,
+                            lessons,
+                        },
+                    ],
+                    current: 1,
+                }),
+            }],
+        }],
+    )
+}
+
+#[test]
+fn timetable_layout() {
+    let kiosk = Kiosk::with_snapshot(timetable());
+    check(&kiosk, "timetable");
+
+    kiosk.tap_on("ma T1 · 212");
+    assert!(kiosk.window().get_detail_open());
+    check(&kiosk, "timetable-detail");
+}
+
+#[test]
+fn timetable_weeks() {
+    let kiosk = Kiosk::with_snapshot(timetable());
+    kiosk.tap_on("Vorige Woche");
+    assert!(kiosk.has("Mo., 23. November"));
+    assert!(!kiosk.has("Mo., 30. November"));
+
+    kiosk.tap_on("Nächste Woche");
+    assert!(kiosk.has("Mo., 30. November"));
+
+    kiosk.tap_on("Vorige Woche");
+    kiosk.tap_on("Heute");
+    assert!(kiosk.has("Mo., 30. November"));
+
+    // back to the current week by itself after a while
+    kiosk.tap_on("Vorige Woche");
+    common::wait(std::time::Duration::from_secs(121));
+    assert!(kiosk.has("Mo., 30. November"));
 }

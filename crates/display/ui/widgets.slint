@@ -61,6 +61,91 @@ export component BlankButton inherits Rectangle {
     }
 }
 
+export component RefreshButton inherits Rectangle {
+    in property <bool> busy;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: @tr("Refresh");
+    width: Theme.touch;
+    height: Theme.header;
+    border-radius: self.height / 2;
+    background: touch.pressed ? Theme.surface-pressed : transparent;
+
+    icon := Path {
+        width: 34px;
+        height: 34px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.busy ? Theme.text-muted : Theme.text;
+        stroke-width: 2.5px;
+        commands: "M 23 4 L 23 10 L 17 10 M 20.49 15 A 9 9 0 1 1 18.37 5.64 L 23 10";
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        // a full turn per second while busy
+        transform-rotation: root.busy ? mod(animation-tick() / 1s, 1) * 360deg : 0deg;
+    }
+
+    touch := TouchArea {
+        enabled: !root.busy;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component WeekButton inherits Rectangle {
+    in property <bool> forward;
+    in property <bool> enabled;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: root.forward ? @tr("Next week") : @tr("Previous week");
+    width: 64px;
+    height: Theme.header;
+    border-radius: 8px;
+    background: touch.pressed ? Theme.surface-pressed : transparent;
+
+    Text {
+        text: root.forward ? "›" : "‹";
+        font-size: 44px;
+        color: root.enabled ? Theme.text : Theme.surface-pressed;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component TodayButton inherits Rectangle {
+    in property <bool> enabled;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: label.text;
+    height: Theme.header;
+    min-width: label.preferred-width + 32px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: root.enabled ? Theme.text-muted : Theme.surface-pressed;
+    background: touch.pressed ? Theme.surface-pressed : transparent;
+
+    label := Text {
+        text: @tr("Today");
+        font-size: Theme.font-small;
+        color: root.enabled ? Theme.text : Theme.surface-pressed;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
 export component DetailOverlay inherits Rectangle {
     in property <LineData> line;
     callback close;

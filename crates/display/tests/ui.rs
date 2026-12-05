@@ -203,3 +203,26 @@ fn version_mismatch_is_shown() {
         "the more telling reason stays"
     );
 }
+
+#[test]
+fn the_refresh_button_asks_for_its_pane_once_until_the_server_answers() {
+    let mut snapshot = snapshot();
+    let news = &mut snapshot.pages[0].panes[1];
+    news.status.refreshable = true;
+    let mut updated = news.clone();
+    let mut kiosk = Kiosk::with_snapshot(snapshot);
+    let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    kiosk.window().on_refresh_pane({
+        let asked = asked.clone();
+        move |id| asked.borrow_mut().push(id.to_string())
+    });
+    // exactly one button: the clock on the same page has none
+    kiosk.tap_on("Aktualisieren");
+    kiosk.tap_on("Aktualisieren");
+    assert_eq!(*asked.borrow(), ["news"]);
+
+    updated.status.updated_at_text = Some("Stand: 14:10".into());
+    kiosk.event(DisplayEvent::PaneUpdated(updated));
+    kiosk.tap_on("Aktualisieren");
+    assert_eq!(*asked.borrow(), ["news", "news"]);
+}

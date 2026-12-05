@@ -256,6 +256,7 @@ pub fn snapshot() -> Snapshot {
             updated_at_text: Some("Stand: 14:05".into()),
             stale: false,
             error_text: None,
+            ..PaneStatus::default()
         },
         ..pane(
             "news",
@@ -275,6 +276,7 @@ pub fn snapshot() -> Snapshot {
             updated_at_text: Some("Stand: 13:58".into()),
             stale: true,
             error_text: Some("Datenquelle nicht erreichbar".into()),
+            ..PaneStatus::default()
         },
         ..pane(
             "transit",
@@ -287,6 +289,7 @@ pub fn snapshot() -> Snapshot {
             updated_at_text: None,
             stale: false,
             error_text: Some("Datenquelle meldet Fehler 503".into()),
+            ..PaneStatus::default()
         },
         ..pane("school", "Stundenplan", vec![])
     };

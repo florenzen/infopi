@@ -1,6 +1,7 @@
 use infokiosk_protocol::{
     API_VERSION, Detail, DisplayEvent, DisplaySettings, EventError, InstanceId, Language, Layout,
-    Page, PageId, PaneStatus, PaneView, Snapshot, TextLine, VersionMismatch,
+    LessonState, Page, PageId, PaneStatus, PaneView, Snapshot, TextLine, Timetable, TimetableDay,
+    TimetableLesson, TimetablePeriod, TimetableWeek, VersionMismatch,
 };
 use serde_json::json;
 
@@ -19,6 +20,8 @@ fn pane() -> PaneView {
             updated_at_text: Some("Stand: 14:05".into()),
             stale: true,
             error_text: Some("Zeitüberschreitung".into()),
+            refreshable: true,
+            refreshing: true,
         },
         layout: Layout::Text {
             lines: vec![
@@ -133,7 +136,13 @@ fn wire_format() {
             "panes": [{
                 "instance_id": "clock-1",
                 "title": "Uhr",
-                "status": { "updated_at_text": null, "stale": false, "error_text": null },
+                "status": {
+                    "updated_at_text": null,
+                    "stale": false,
+                    "error_text": null,
+                    "refreshable": false,
+                    "refreshing": false,
+                },
                 "layout": { "kind": "text", "lines": [{ "text": "14:05", "detail": null }] },
             }],
         }],
@@ -146,6 +155,7 @@ fn paths_carry_the_version() {
     let prefix = format!("/api/v{API_VERSION}/display/");
     assert!(infokiosk_protocol::paths::SNAPSHOT.starts_with(&prefix));
     assert!(infokiosk_protocol::paths::EVENTS.starts_with(&prefix));
+    assert!(infokiosk_protocol::paths::PANE_REFRESH.starts_with(&prefix));
 }
 
 #[test]
@@ -207,4 +217,70 @@ fn unknown_layout_kind_is_an_error() {
     let mut value = serde_json::to_value(pane()).unwrap();
     value["layout"]["kind"] = json!("hologram");
     assert!(serde_json::from_value::<PaneView>(value).is_err());
+}
+
+#[test]
+fn pane_status_without_refresh_fields_is_not_refreshable() {
+    let status: PaneStatus =
+        serde_json::from_str(r#"{"updated_at_text": null, "stale": false, "error_text": null}"#)
+            .unwrap();
+    assert_eq!(status, PaneStatus::default());
+}
+
+#[test]
+fn pane_refresh_path_has_the_id() {
+    assert_eq!(
+        infokiosk_protocol::paths::pane_refresh("news"),
+        "/api/v1/display/panes/news/refresh"
+    );
+}
+
+#[test]
+fn timetable_wire_format() {
+    let layout = Layout::Timetable(Timetable {
+        weeks: vec![TimetableWeek {
+            days: vec![TimetableDay {
+                label: "Mo., 30. November".into(),
+                today: true,
+                note: None,
+            }],
+            periods: vec![TimetablePeriod {
+                label: "1".into(),
+                time: "08:00".into(),
+            }],
+            lessons: vec![TimetableLesson {
+                day: 0,
+                period: 0,
+                span: 2,
+                lane: 1,
+                lanes: 2,
+                subject: "ma".into(),
+                teacher: "Sf".into(),
+                room: "212".into(),
+                state: LessonState::Cancelled,
+                note: true,
+                detail: Detail {
+                    title: "Mathematik".into(),
+                    lines: vec!["Entfällt".into()],
+                },
+            }],
+        }],
+        current: 0,
+    });
+    let expected = json!({
+        "kind": "timetable",
+        "weeks": [{
+            "days": [{ "label": "Mo., 30. November", "today": true, "note": null }],
+            "periods": [{ "label": "1", "time": "08:00" }],
+            "lessons": [{
+                "day": 0, "period": 0, "span": 2, "lane": 1, "lanes": 2,
+                "subject": "ma", "teacher": "Sf", "room": "212", "state": "cancelled",
+                "note": true,
+                "detail": { "title": "Mathematik", "lines": ["Entfällt"] },
+            }],
+        }],
+        "current": 0,
+    });
+    assert_eq!(serde_json::to_value(&layout).unwrap(), expected);
+    assert_eq!(round_trip(&layout), layout);
 }

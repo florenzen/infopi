@@ -1,0 +1,3055 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "result": [
+    {
+      "id": 1793817,
+      "date": 20261201,
+      "startTime": 1335,
+      "endTime": 1420,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 75,
+          "name": "Eth",
+          "longname": "Ethik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1793820,
+      "date": 20261208,
+      "startTime": 1335,
+      "endTime": 1420,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 75,
+          "name": "Eth",
+          "longname": "Ethik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1811766,
+      "date": 20261204,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 213,
+          "name": "Rob",
+          "longname": "Robotik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 175,
+          "name": "213",
+          "longname": "Physik / Robotik"
+        }
+      ],
+      "sg": "Rob_8m3",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1811769,
+      "date": 20261204,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 213,
+          "name": "Rob",
+          "longname": "Robotik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 175,
+          "name": "213",
+          "longname": "Physik / Robotik"
+        }
+      ],
+      "sg": "Rob_8m3",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1811772,
+      "date": 20261211,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 213,
+          "name": "Rob",
+          "longname": "Robotik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 175,
+          "name": "213",
+          "longname": "Physik / Robotik"
+        }
+      ],
+      "sg": "Rob_8m3",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1811775,
+      "date": 20261211,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 213,
+          "name": "Rob",
+          "longname": "Robotik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 175,
+          "name": "213",
+          "longname": "Physik / Robotik"
+        }
+      ],
+      "sg": "Rob_8m3",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1817560,
+      "date": 20261203,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 233,
+          "name": "bi",
+          "longname": "Biologie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 135,
+          "name": "Bi-1",
+          "longname": "Biologieraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1817563,
+      "date": 20261210,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 233,
+          "name": "bi",
+          "longname": "Biologie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 135,
+          "name": "Bi-1",
+          "longname": "Biologieraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1822381,
+      "date": 20261201,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 238,
+          "name": "ch",
+          "longname": "Chemie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 210,
+          "name": "305",
+          "longname": "Chemie"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1822384,
+      "date": 20261201,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 238,
+          "name": "ch",
+          "longname": "Chemie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 210,
+          "name": "305",
+          "longname": "Chemie"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1822387,
+      "date": 20261208,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 238,
+          "name": "ch",
+          "longname": "Chemie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 210,
+          "name": "305",
+          "longname": "Chemie"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1822390,
+      "date": 20261208,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 238,
+          "name": "ch",
+          "longname": "Chemie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 210,
+          "name": "305",
+          "longname": "Chemie"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834317,
+      "date": 20261202,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834320,
+      "date": 20261202,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834323,
+      "date": 20261203,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834326,
+      "date": 20261203,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834329,
+      "date": 20261209,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834332,
+      "date": 20261209,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834335,
+      "date": 20261210,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1834338,
+      "date": 20261210,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 243,
+          "name": "de",
+          "longname": "Deutsch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1845028,
+      "date": 20261201,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "info": "2. Englisch Klassenarbeit",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1845031,
+      "date": 20261201,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "info": "2. Englisch Klassenarbeit",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1969196,
+      "date": 20261202,
+      "startTime": 1335,
+      "endTime": 1420,
+      "code": "irregular",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 45,
+          "name": "12",
+          "longname": "Klassenraum 12",
+          "orgid": 170,
+          "orgname": "212"
+        }
+      ],
+      "info": "Bring scissors!",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1845034,
+      "date": 20261202,
+      "startTime": 1425,
+      "endTime": 1510,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 45,
+          "name": "12",
+          "longname": "Klassenraum 12",
+          "orgid": 170,
+          "orgname": "212"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1845037,
+      "date": 20261208,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1845040,
+      "date": 20261208,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1845043,
+      "date": 20261209,
+      "startTime": 1425,
+      "endTime": 1510,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 253,
+          "name": "e",
+          "longname": "Englisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853045,
+      "date": 20261202,
+      "startTime": 955,
+      "endTime": 1040,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "substText": "Vertretung betrifft nur Französisch-Teilgruppe",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853048,
+      "date": 20261202,
+      "startTime": 1045,
+      "endTime": 1130,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853051,
+      "date": 20261203,
+      "startTime": 1335,
+      "endTime": 1420,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "substText": "Schüler:innen, die in der 8./9. Stunde Unterricht haben, halten sich nun im Foyer auf.",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853054,
+      "date": 20261204,
+      "startTime": 1240,
+      "endTime": 1325,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853057,
+      "date": 20261209,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853060,
+      "date": 20261209,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853063,
+      "date": 20261210,
+      "startTime": 1335,
+      "endTime": 1420,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1853066,
+      "date": 20261211,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 263,
+          "name": "f",
+          "longname": "Französisch"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1862265,
+      "date": 20261203,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 276,
+          "name": "geo",
+          "longname": "Geographie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1862268,
+      "date": 20261204,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 276,
+          "name": "geo",
+          "longname": "Geographie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1862271,
+      "date": 20261210,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 276,
+          "name": "geo",
+          "longname": "Geographie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1862274,
+      "date": 20261211,
+      "startTime": 1150,
+      "endTime": 1235,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 276,
+          "name": "geo",
+          "longname": "Geographie"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1969327,
+      "date": 20261204,
+      "startTime": 800,
+      "endTime": 845,
+      "code": "irregular",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 296,
+          "name": "ku",
+          "longname": "Kunst"
+        }
+      ],
+      "ro": [
+        {
+          "id": 195,
+          "name": "Ku-W",
+          "longname": "Kunst - Werkraum",
+          "orgid": 170,
+          "orgname": "212"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1951845,
+      "date": 20261204,
+      "startTime": 850,
+      "endTime": 935,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 296,
+          "name": "ku",
+          "longname": "Kunst"
+        }
+      ],
+      "ro": [
+        {
+          "id": 195,
+          "name": "Ku-W",
+          "longname": "Kunst - Werkraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1951848,
+      "date": 20261211,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 296,
+          "name": "ku",
+          "longname": "Kunst"
+        }
+      ],
+      "ro": [
+        {
+          "id": 195,
+          "name": "Ku-W",
+          "longname": "Kunst - Werkraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873708,
+      "date": 20261202,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 50,
+          "name": "13",
+          "longname": "Klassenraum 13",
+          "orgid": 30,
+          "orgname": "09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873711,
+      "date": 20261202,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 50,
+          "name": "13",
+          "longname": "Klassenraum 13",
+          "orgid": 30,
+          "orgname": "09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873714,
+      "date": 20261203,
+      "startTime": 1335,
+      "endTime": 1420,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873717,
+      "date": 20261204,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 110,
+          "name": "111",
+          "longname": "Klassenraum 111"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873720,
+      "date": 20261209,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873723,
+      "date": 20261209,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873726,
+      "date": 20261210,
+      "startTime": 1335,
+      "endTime": 1420,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1873729,
+      "date": 20261211,
+      "startTime": 1240,
+      "endTime": 1325,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 298,
+          "name": "l",
+          "longname": "Latein"
+        }
+      ],
+      "ro": [
+        {
+          "id": 110,
+          "name": "111",
+          "longname": "Klassenraum 111"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889957,
+      "date": 20261130,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "info": "2. Klassenarbeit: Terme und Gleichungen\n\n\n--> Der Taschenrechner ist erlaubt!",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889960,
+      "date": 20261130,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "info": "2. Klassenarbeit: Terme und Gleichungen\n\n\n--> Der Taschenrechner ist erlaubt!",
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889963,
+      "date": 20261201,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889966,
+      "date": 20261203,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889969,
+      "date": 20261203,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889972,
+      "date": 20261207,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889975,
+      "date": 20261207,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889978,
+      "date": 20261208,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889981,
+      "date": 20261210,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1889984,
+      "date": 20261210,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 308,
+          "name": "ma",
+          "longname": "Mathematik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1894468,
+      "date": 20261130,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 313,
+          "name": "mu",
+          "longname": "Musik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1894471,
+      "date": 20261130,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 313,
+          "name": "mu",
+          "longname": "Musik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 70,
+          "name": "Mu-R",
+          "longname": "Musikraum 1"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1894474,
+      "date": 20261207,
+      "startTime": 955,
+      "endTime": 1040,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 313,
+          "name": "mu",
+          "longname": "Musik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1894477,
+      "date": 20261207,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 313,
+          "name": "mu",
+          "longname": "Musik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 70,
+          "name": "Mu-R",
+          "longname": "Musikraum 1"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1902652,
+      "date": 20261130,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 333,
+          "name": "ph",
+          "longname": "Physik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 180,
+          "name": "Ph-HS",
+          "longname": "Physik-Hörsaal"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1902655,
+      "date": 20261207,
+      "startTime": 1150,
+      "endTime": 1235,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 333,
+          "name": "ph",
+          "longname": "Physik"
+        }
+      ],
+      "ro": [
+        {
+          "id": 180,
+          "name": "Ph-HS",
+          "longname": "Physik-Hörsaal"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1904964,
+      "date": 20261202,
+      "startTime": 1335,
+      "endTime": 1420,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 342,
+          "name": "powi",
+          "longname": "PoWi"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1952445,
+      "date": 20261204,
+      "startTime": 800,
+      "endTime": 845,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 342,
+          "name": "powi",
+          "longname": "PoWi"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1969336,
+      "date": 20261204,
+      "startTime": 850,
+      "endTime": 935,
+      "code": "irregular",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 342,
+          "name": "powi",
+          "longname": "PoWi"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum",
+          "orgid": 195,
+          "orgname": "Ku-W"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1904970,
+      "date": 20261209,
+      "startTime": 1335,
+      "endTime": 1420,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 342,
+          "name": "powi",
+          "longname": "PoWi"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1952448,
+      "date": 20261211,
+      "startTime": 800,
+      "endTime": 845,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 342,
+          "name": "powi",
+          "longname": "PoWi"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1969190,
+      "date": 20261211,
+      "startTime": 1150,
+      "endTime": 1235,
+      "code": "irregular",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 342,
+          "name": "powi",
+          "longname": "PoWi"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1908532,
+      "date": 20261203,
+      "startTime": 1425,
+      "endTime": 1510,
+      "kl": [
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 352,
+          "name": "rel",
+          "longname": "Religion"
+        }
+      ],
+      "ro": [
+        {
+          "id": 95,
+          "name": "108",
+          "longname": "Klassenraum 108"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1908535,
+      "date": 20261203,
+      "startTime": 1525,
+      "endTime": 1610,
+      "kl": [
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 352,
+          "name": "rel",
+          "longname": "Religion"
+        }
+      ],
+      "ro": [
+        {
+          "id": 95,
+          "name": "108",
+          "longname": "Klassenraum 108"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1908538,
+      "date": 20261210,
+      "startTime": 1425,
+      "endTime": 1510,
+      "kl": [
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 352,
+          "name": "rel",
+          "longname": "Religion"
+        }
+      ],
+      "ro": [
+        {
+          "id": 95,
+          "name": "108",
+          "longname": "Klassenraum 108"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1908541,
+      "date": 20261210,
+      "startTime": 1525,
+      "endTime": 1610,
+      "kl": [
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 352,
+          "name": "rel",
+          "longname": "Religion"
+        }
+      ],
+      "ro": [
+        {
+          "id": 95,
+          "name": "108",
+          "longname": "Klassenraum 108"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1913611,
+      "date": 20261201,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 407,
+          "name": "sp-j",
+          "longname": "Sport Jungen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 10,
+          "name": "TH-R",
+          "longname": "Turnhalle Rotten"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1913614,
+      "date": 20261202,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 407,
+          "name": "sp-j",
+          "longname": "Sport Jungen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 10,
+          "name": "TH-R",
+          "longname": "Turnhalle Rotten"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1913617,
+      "date": 20261202,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 407,
+          "name": "sp-j",
+          "longname": "Sport Jungen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 10,
+          "name": "TH-R",
+          "longname": "Turnhalle Rotten"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1913620,
+      "date": 20261208,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 407,
+          "name": "sp-j",
+          "longname": "Sport Jungen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 10,
+          "name": "TH-R",
+          "longname": "Turnhalle Rotten"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1913623,
+      "date": 20261209,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 407,
+          "name": "sp-j",
+          "longname": "Sport Jungen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 10,
+          "name": "TH-R",
+          "longname": "Turnhalle Rotten"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1913626,
+      "date": 20261209,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 407,
+          "name": "sp-j",
+          "longname": "Sport Jungen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 10,
+          "name": "TH-R",
+          "longname": "Turnhalle Rotten"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1916227,
+      "date": 20261201,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        },
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        }
+      ],
+      "su": [
+        {
+          "id": 417,
+          "name": "sp-m",
+          "longname": "Sport Mädchen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 5,
+          "name": "Th-E",
+          "longname": "Turnhalle Eckener"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1916230,
+      "date": 20261202,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 417,
+          "name": "sp-m",
+          "longname": "Sport Mädchen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 5,
+          "name": "Th-E",
+          "longname": "Turnhalle Eckener"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1916233,
+      "date": 20261202,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 417,
+          "name": "sp-m",
+          "longname": "Sport Mädchen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 5,
+          "name": "Th-E",
+          "longname": "Turnhalle Eckener"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1916236,
+      "date": 20261208,
+      "startTime": 1045,
+      "endTime": 1130,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 417,
+          "name": "sp-m",
+          "longname": "Sport Mädchen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 5,
+          "name": "Th-E",
+          "longname": "Turnhalle Eckener"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1916239,
+      "date": 20261209,
+      "startTime": 800,
+      "endTime": 845,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 417,
+          "name": "sp-m",
+          "longname": "Sport Mädchen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 5,
+          "name": "Th-E",
+          "longname": "Turnhalle Eckener"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1916242,
+      "date": 20261209,
+      "startTime": 850,
+      "endTime": 935,
+      "kl": [
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 417,
+          "name": "sp-m",
+          "longname": "Sport Mädchen"
+        }
+      ],
+      "ro": [
+        {
+          "id": 5,
+          "name": "Th-E",
+          "longname": "Turnhalle Eckener"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1927378,
+      "date": 20261130,
+      "startTime": 710,
+      "endTime": 755,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        },
+        {
+          "id": 544,
+          "name": "9b",
+          "longname": "9b"
+        },
+        {
+          "id": 547,
+          "name": "9m1",
+          "longname": "9m1"
+        },
+        {
+          "id": 550,
+          "name": "9m2",
+          "longname": "9m2"
+        }
+      ],
+      "su": [
+        {
+          "id": 780,
+          "name": "LRS",
+          "longname": "LRS"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1927381,
+      "date": 20261207,
+      "startTime": 710,
+      "endTime": 755,
+      "kl": [
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        },
+        {
+          "id": 544,
+          "name": "9b",
+          "longname": "9b"
+        },
+        {
+          "id": 547,
+          "name": "9m1",
+          "longname": "9m1"
+        },
+        {
+          "id": 550,
+          "name": "9m2",
+          "longname": "9m2"
+        }
+      ],
+      "su": [
+        {
+          "id": 780,
+          "name": "LRS",
+          "longname": "LRS"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1927777,
+      "date": 20261203,
+      "startTime": 1425,
+      "endTime": 1510,
+      "kl": [
+        {
+          "id": 517,
+          "name": "7a",
+          "longname": "7a"
+        },
+        {
+          "id": 520,
+          "name": "7k",
+          "longname": "7k"
+        },
+        {
+          "id": 523,
+          "name": "7m1",
+          "longname": "7m1"
+        },
+        {
+          "id": 526,
+          "name": "7m2",
+          "longname": "7m2"
+        },
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 796,
+          "name": "DAZ",
+          "longname": "DAZ"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1927780,
+      "date": 20261203,
+      "startTime": 1525,
+      "endTime": 1610,
+      "kl": [
+        {
+          "id": 517,
+          "name": "7a",
+          "longname": "7a"
+        },
+        {
+          "id": 520,
+          "name": "7k",
+          "longname": "7k"
+        },
+        {
+          "id": 523,
+          "name": "7m1",
+          "longname": "7m1"
+        },
+        {
+          "id": 526,
+          "name": "7m2",
+          "longname": "7m2"
+        },
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 796,
+          "name": "DAZ",
+          "longname": "DAZ"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1927783,
+      "date": 20261210,
+      "startTime": 1425,
+      "endTime": 1510,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 517,
+          "name": "7a",
+          "longname": "7a"
+        },
+        {
+          "id": 520,
+          "name": "7k",
+          "longname": "7k"
+        },
+        {
+          "id": 523,
+          "name": "7m1",
+          "longname": "7m1"
+        },
+        {
+          "id": 526,
+          "name": "7m2",
+          "longname": "7m2"
+        },
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 796,
+          "name": "DAZ",
+          "longname": "DAZ"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1927786,
+      "date": 20261210,
+      "startTime": 1525,
+      "endTime": 1610,
+      "code": "cancelled",
+      "kl": [
+        {
+          "id": 517,
+          "name": "7a",
+          "longname": "7a"
+        },
+        {
+          "id": 520,
+          "name": "7k",
+          "longname": "7k"
+        },
+        {
+          "id": 523,
+          "name": "7m1",
+          "longname": "7m1"
+        },
+        {
+          "id": 526,
+          "name": "7m2",
+          "longname": "7m2"
+        },
+        {
+          "id": 529,
+          "name": "8a",
+          "longname": "8a"
+        },
+        {
+          "id": 532,
+          "name": "8m1",
+          "longname": "8m1"
+        },
+        {
+          "id": 535,
+          "name": "8m2",
+          "longname": "8m2"
+        },
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 796,
+          "name": "DAZ",
+          "longname": "DAZ"
+        }
+      ],
+      "ro": [
+        {
+          "id": 30,
+          "name": "09",
+          "longname": "Klassenraum 09"
+        }
+      ],
+      "activityType": "Unterricht"
+    },
+    {
+      "id": 1969173,
+      "date": 20261202,
+      "startTime": 1045,
+      "endTime": 1130,
+      "code": "irregular",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 808,
+          "name": "V",
+          "longname": "Vertretungsstunde"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ]
+    },
+    {
+      "id": 1969176,
+      "date": 20261202,
+      "startTime": 955,
+      "endTime": 1040,
+      "code": "irregular",
+      "kl": [
+        {
+          "id": 538,
+          "name": "8m3",
+          "longname": "8m3"
+        }
+      ],
+      "su": [
+        {
+          "id": 808,
+          "name": "V",
+          "longname": "Vertretungsstunde"
+        }
+      ],
+      "ro": [
+        {
+          "id": 170,
+          "name": "212",
+          "longname": "Klassenraum"
+        }
+      ],
+      "lstext": "Vertretung betrifft nur Französisch-Teilgruppe",
+      "substText": "Vertretung betrifft nur Französisch-Teilgruppe"
+    }
+  ]
+}

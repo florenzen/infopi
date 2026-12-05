@@ -11,9 +11,9 @@ use infokiosk_protocol::{
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
-use tokio::sync::{broadcast, mpsc, watch};
+use tokio::sync::{Notify, broadcast, mpsc, watch};
 use tokio::task::JoinHandle;
-use tokio::time::sleep;
+use tokio::time::{Instant, sleep, sleep_until};
 use tracing::{info, warn};
 
 use crate::config::{Config, PaneInstance, Secrets, create_private_dir, write_atomic};
@@ -30,6 +30,9 @@ pub struct Options {
     /// first retry after a failed fetch, doubling up to `max_backoff`
     pub min_backoff: Duration,
     pub max_backoff: Duration,
+    /// a refresh asked for sooner after the last fetch waits until then, so tapping
+    /// the button repeatedly does not hammer the data source
+    pub min_refresh_interval: Duration,
 }
 
 impl Options {
@@ -38,6 +41,7 @@ impl Options {
             cache_dir,
             min_backoff: Duration::from_secs(10),
             max_backoff: Duration::from_secs(15 * 60),
+            min_refresh_interval: Duration::from_secs(30),
         }
     }
 }
@@ -47,6 +51,7 @@ impl Options {
 pub struct DisplayFeed {
     snapshot: watch::Receiver<Arc<Snapshot>>,
     events: broadcast::Sender<DisplayEvent>,
+    refresh: mpsc::UnboundedSender<InstanceId>,
 }
 
 impl DisplayFeed {
@@ -60,6 +65,17 @@ impl DisplayFeed {
 
     pub fn subscribe(&self) -> broadcast::Receiver<DisplayEvent> {
         self.events.subscribe()
+    }
+
+    /// `false` when no shown pane with this ID can be refreshed
+    pub fn refresh(&self, id: &InstanceId) -> bool {
+        let refreshable = self
+            .snapshot()
+            .pages
+            .iter()
+            .flat_map(|page| &page.panes)
+            .any(|pane| &pane.instance_id == id && pane.status.refreshable);
+        refreshable && self.refresh.send(id.clone()).is_ok()
     }
 }
 
@@ -80,6 +96,7 @@ impl Runtime {
     ) -> std::io::Result<Self> {
         create_private_dir(&options.cache_dir)?;
         let (updates_tx, updates) = mpsc::unbounded_channel();
+        let (refresh, refreshes) = mpsc::unbounded_channel();
         let (events, _) = broadcast::channel(EVENT_BUFFER);
         let mut actor = Actor {
             config,
@@ -106,8 +123,9 @@ impl Runtime {
         let feed = DisplayFeed {
             snapshot: actor.snapshot.subscribe(),
             events,
+            refresh,
         };
-        let task = tokio::spawn(actor.run(updates));
+        let task = tokio::spawn(actor.run(updates, refreshes));
         Ok(Self { feed, task })
     }
 
@@ -132,6 +150,7 @@ struct Fetched {
 struct PaneState {
     fetched: Option<Fetched>,
     error: Option<FetchError>,
+    fetching: bool,
 }
 
 /// a restart is needed when any of these change
@@ -146,6 +165,7 @@ struct Running {
     key: TaskKey,
     generation: u64,
     instance: Arc<dyn Instance>,
+    refresh: Arc<Notify>,
     handle: JoinHandle<()>,
 }
 
@@ -176,7 +196,11 @@ struct Actor {
 }
 
 impl Actor {
-    async fn run(mut self, mut updates: mpsc::UnboundedReceiver<Update>) {
+    async fn run(
+        mut self,
+        mut updates: mpsc::UnboundedReceiver<Update>,
+        mut refreshes: mpsc::UnboundedReceiver<InstanceId>,
+    ) {
         loop {
             tokio::select! {
                 changed = self.config.changed() => {
@@ -195,6 +219,13 @@ impl Actor {
                     if self.tasks.get(&update.id).is_some_and(|r| r.generation == update.generation) {
                         self.states.insert(update.id, update.state);
                     }
+                }
+                Some(id) = refreshes.recv() => {
+                    if let Some(running) = self.tasks.get(&id) {
+                        // only a waiting task hears it, one that is fetching right now ignores it
+                        running.refresh.notify_waiters();
+                    }
+                    continue;
                 }
                 () = sleep(until_next_minute(Timestamp::now())) => {}
             }
@@ -258,6 +289,7 @@ impl Actor {
                 pane_type: key.pane_type.clone(),
                 settings: key.settings.clone(),
             };
+            let refresh = Arc::new(Notify::new());
             let handle = tokio::spawn(fetch_loop(
                 id.clone(),
                 generation,
@@ -266,6 +298,7 @@ impl Actor {
                 cache,
                 self.updates_tx.clone(),
                 self.options.clone(),
+                refresh.clone(),
             ));
             self.tasks.insert(
                 id,
@@ -273,6 +306,7 @@ impl Actor {
                     key,
                     generation,
                     instance,
+                    refresh,
                     handle,
                 },
             );
@@ -364,6 +398,8 @@ impl Actor {
                 updated_at_text,
                 stale,
                 error_text,
+                refreshable: refreshes,
+                refreshing: state.fetching && refreshes,
             },
             layout,
         }
@@ -460,6 +496,7 @@ impl Cache {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn fetch_loop(
     id: InstanceId,
     generation: u64,
@@ -468,6 +505,7 @@ async fn fetch_loop(
     cache: Cache,
     updates: mpsc::UnboundedSender<Update>,
     options: Options,
+    refresh: Arc<Notify>,
 ) {
     let send = |state: &PaneState| {
         let _ = updates.send(Update {
@@ -479,13 +517,24 @@ async fn fetch_loop(
     let mut state = PaneState {
         fetched: cache.load(),
         error: None,
+        fetching: true,
     };
     send(&state);
 
     let schedule = instance.schedule();
     let mut backoff = options.min_backoff;
     loop {
-        match instance.fetch(&client).await {
+        if !state.fetching {
+            state.fetching = true;
+            send(&state);
+        }
+        let started = Instant::now();
+        let result = instance.fetch(&client).await;
+        // listening before the state goes out, so a refresh asked for right after is not missed
+        let refreshed = refresh.notified();
+        tokio::pin!(refreshed);
+        refreshed.as_mut().enable();
+        let wait = match result {
             Ok(data) => {
                 let fetched = Fetched {
                     fetched_at: Timestamp::now(),
@@ -495,24 +544,30 @@ async fn fetch_loop(
                 state = PaneState {
                     fetched: Some(fetched),
                     error: None,
+                    fetching: false,
                 };
                 send(&state);
                 backoff = options.min_backoff;
                 match schedule.refresh {
-                    Some(refresh) => sleep(refresh).await,
+                    Some(interval) => interval,
                     None => return,
                 }
             }
             Err(error) => {
                 warn!(instance = id.0, %error, "fetch failed");
                 state.error = Some(error);
+                state.fetching = false;
                 send(&state);
                 let wait = schedule
                     .refresh
-                    .map_or(backoff, |refresh| backoff.min(refresh));
-                sleep(wait).await;
+                    .map_or(backoff, |interval| backoff.min(interval));
                 backoff = (backoff * 2).min(options.max_backoff);
+                wait
             }
+        };
+        tokio::select! {
+            () = sleep(wait) => {}
+            () = refreshed => sleep_until(started + options.min_refresh_interval).await,
         }
     }
 }

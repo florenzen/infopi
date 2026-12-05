@@ -1,0 +1,160 @@
+import { Theme } from "theme.slint";
+import {
+    LessonData,
+    LessonState,
+    LineData,
+    TimetableData,
+    WeekData,
+} from "data.slint";
+
+component LessonBox inherits Rectangle {
+    in property <LessonData> lesson;
+    callback open-detail(LineData);
+
+    property <bool> cancelled: root.lesson.state == LessonState.cancelled;
+    property <string> second-line: root.lesson.teacher == "" ? root.lesson.room : root.lesson.room == "" ? root.lesson.teacher : root.lesson.teacher + " · " + root.lesson.room;
+
+    accessible-role: button;
+    accessible-label: root.lesson.subject + " " + root.second-line;
+    border-radius: 6px;
+    clip: true;
+    background: touch.pressed ? Theme.surface-pressed : root.cancelled ? Theme.lesson-cancelled : root.lesson.state == LessonState.changed ? Theme.lesson-changed : Theme.lesson;
+
+    VerticalLayout {
+        alignment: center;
+        padding-left: 4px;
+        padding-right: 4px;
+
+        Text {
+            horizontal-alignment: center;
+            text: root.lesson.subject;
+            font-size: Theme.font-lesson;
+            font-weight: 700;
+            color: root.cancelled ? Theme.text-muted : Theme.text;
+            overflow: elide;
+        }
+
+        if root.second-line != "": Text {
+            horizontal-alignment: center;
+            text: root.second-line;
+            font-size: Theme.font-lesson-small;
+            color: Theme.text-muted;
+            overflow: elide;
+        }
+    }
+
+    // Slint text has no strikethrough
+    if root.cancelled: Rectangle {
+        x: 6px;
+        y: (parent.height - self.height) / 2;
+        width: parent.width - 12px;
+        height: 2px;
+        background: Theme.text-muted;
+    }
+
+    if root.lesson.note: Rectangle {
+        x: parent.width - self.width - 5px;
+        y: 5px;
+        width: 9px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Theme.warning;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.open-detail(root.lesson.detail);
+        }
+    }
+}
+
+export component TimetableLayout inherits Rectangle {
+    in property <TimetableData> table;
+    callback open-detail(LineData);
+
+    in property <int> shown;
+    property <length> head-height: 36px;
+    property <length> label-width: 64px;
+    property <length> row-height: 52px;
+    property <WeekData> week: root.table.weeks[root.shown];
+    property <length> day-width: (root.width - root.label-width) / max(1, root.week.days.length);
+
+    min-height: root.head-height + root.week.periods.length * root.row-height;
+
+    for day[i] in root.week.days: Rectangle {
+        x: root.label-width + i * root.day-width;
+        width: root.day-width;
+        border-radius: 8px;
+        background: day.today ? Theme.today : transparent;
+
+        Text {
+            y: 0;
+            height: root.head-height;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            text: day.label;
+            font-size: Theme.font-lesson-small;
+            font-weight: day.today ? 700 : 400;
+            color: day.today ? Theme.accent : Theme.text-muted;
+            overflow: elide;
+        }
+
+        if day.note != "": Text {
+            x: 8px;
+            y: root.head-height;
+            width: parent.width - 16px;
+            height: parent.height - root.head-height;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            text: day.note;
+            font-size: Theme.font-lesson;
+            color: Theme.text-muted;
+            wrap: word-wrap;
+        }
+    }
+
+    for period[i] in root.week.periods: Rectangle {
+        y: root.head-height + i * root.row-height;
+        height: root.row-height;
+
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: 1px;
+            background: Theme.grid;
+        }
+
+        VerticalLayout {
+            x: 0;
+            width: root.label-width;
+            alignment: center;
+
+            Text {
+                horizontal-alignment: center;
+                text: period.label;
+                font-size: Theme.font-lesson;
+                font-weight: 700;
+                color: Theme.text;
+            }
+
+            Text {
+                horizontal-alignment: center;
+                text: period.time;
+                font-size: 14px;
+                color: Theme.text-muted;
+            }
+        }
+    }
+
+    for lesson in root.week.lessons: LessonBox {
+        x: root.label-width + lesson.day * root.day-width + lesson.lane * root.day-width / lesson.lanes + 2px;
+        y: root.head-height + lesson.period * root.row-height + 2px;
+        width: root.day-width / lesson.lanes - 4px;
+        height: lesson.span * root.row-height - 4px;
+        lesson: lesson;
+        open-detail(detail) => {
+            root.open-detail(detail);
+        }
+    }
+}

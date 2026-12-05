@@ -83,6 +83,12 @@ pub struct PaneStatus {
     pub updated_at_text: Option<String>,
     pub stale: bool,
     pub error_text: Option<String>,
+    /// the pane fetches on a schedule, so a refresh can be asked for
+    #[serde(default)]
+    pub refreshable: bool,
+    /// a fetch is running
+    #[serde(default)]
+    pub refreshing: bool,
 }
 
 /// one variant per layout kind the display client can draw; new kinds come with the panes that need them
@@ -90,6 +96,7 @@ pub struct PaneStatus {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Layout {
     Text { lines: Vec<TextLine> },
+    Timetable(Timetable),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -103,4 +110,64 @@ pub struct TextLine {
 pub struct Detail {
     pub title: String,
     pub lines: Vec<String>,
+}
+
+/// weeks the display can page through, without asking the server
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Timetable {
+    pub weeks: Vec<TimetableWeek>,
+    /// index of the week to show, and to return to
+    pub current: u32,
+}
+
+/// days as columns, periods as rows, lessons placed on that grid
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimetableWeek {
+    pub days: Vec<TimetableDay>,
+    pub periods: Vec<TimetablePeriod>,
+    pub lessons: Vec<TimetableLesson>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimetableDay {
+    pub label: String,
+    pub today: bool,
+    /// across the whole column, like the name of a holiday
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimetablePeriod {
+    pub label: String,
+    /// the start time
+    pub time: String,
+}
+
+/// Placed by indexes into `days` and `periods`. Lessons at the same time split the
+/// cell into `lanes` side by side.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimetableLesson {
+    pub day: u32,
+    pub period: u32,
+    /// how many periods it covers
+    pub span: u32,
+    pub lane: u32,
+    pub lanes: u32,
+    pub subject: String,
+    /// may be empty, like when the source hides teachers
+    pub teacher: String,
+    pub room: String,
+    pub state: LessonState,
+    /// it has a note, like an announced test
+    pub note: bool,
+    pub detail: Detail,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LessonState {
+    Regular,
+    /// a substitution, another room or another time
+    Changed,
+    Cancelled,
 }

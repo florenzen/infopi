@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use infokiosk_protocol::{DisplayEvent, EventError, SseParser, VersionMismatch, paths};
 use reqwest::StatusCode;
-use tokio::sync::mpsc::UnboundedSender;
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::time::{sleep, timeout};
 
 use crate::state::Update;
@@ -86,6 +86,40 @@ pub async fn run(options: Options, updates: UnboundedSender<Update>) {
         }
         sleep(backoff).await;
         backoff = (backoff * 2).min(options.max_backoff);
+    }
+}
+
+/// Asks the server to refresh the panes whose IDs arrive, until the sender is dropped.
+/// The new data comes through the event stream like every other update.
+pub async fn send_refreshes(options: Options, mut requests: UnboundedReceiver<String>) {
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(10))
+        .build()
+        .expect("the HTTP client builds with static settings");
+    while let Some(id) = requests.recv().await {
+        let token = match tokio::fs::read_to_string(&options.token_file).await {
+            Ok(token) => token,
+            Err(error) => {
+                tracing::warn!("cannot read the token file: {error}");
+                continue;
+            }
+        };
+        let result = client
+            .post(format!("{}{}", options.server, paths::pane_refresh(&id)))
+            .bearer_auth(token.trim())
+            .send()
+            .await;
+        match result {
+            Ok(response) if response.status() == StatusCode::ACCEPTED => {
+                tracing::info!(pane = id, "refresh requested");
+            }
+            Ok(response) => tracing::warn!(
+                pane = id,
+                "refresh: the server answered {}",
+                response.status()
+            ),
+            Err(error) => tracing::warn!(pane = id, "refresh: {error}"),
+        }
     }
 }
 
