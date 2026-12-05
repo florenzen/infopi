@@ -21,6 +21,7 @@ mime_guess.workspace = true
 rcgen.workspace = true
 reqwest.workspace = true
 rust-embed.workspace = true
+scraper.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 subtle.workspace = true

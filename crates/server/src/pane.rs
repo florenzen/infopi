@@ -319,6 +319,7 @@ fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), Message> {
 pub static PANE_TYPES: &[&dyn DynPaneType] = &[
     &Erased::<panes::clock::Clock>::NEW,
     &Erased::<panes::demo_http::DemoHttp>::NEW,
+    &Erased::<panes::dsbmobile::DsbMobile>::NEW,
     &Erased::<panes::webuntis::WebUntis>::NEW,
 ];
 

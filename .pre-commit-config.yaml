@@ -29,6 +29,8 @@ repos:
         entry: node_modules/.bin/prettier --write --ignore-unknown
         language: system
         types_or: [json, yaml, markdown, css, html, ts, javascript]
+        # recorded Untis pages: test data, not our HTML
+        exclude: ^crates/server/tests/fixtures/dsbmobile/
       - id: eslint
         name: eslint
         entry: node_modules/.bin/eslint --max-warnings 0
@@ -51,6 +53,7 @@ repos:
         entry: node_modules/.bin/htmlhint
         language: system
         types: [html]
+        exclude: ^crates/server/tests/fixtures/dsbmobile/
       - id: yamllint
         name: yamllint
         entry: yamllint --strict

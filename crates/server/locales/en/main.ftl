@@ -73,6 +73,23 @@ webuntis-classes = Classes: { $classes }
 webuntis-cancelled = Cancelled
 webuntis-changed = Changed
 
+pane-dsbmobile = Substitution plan (DSBmobile)
+dsbmobile-username = User name
+dsbmobile-password = Password
+dsbmobile-classes = Classes, one per line, like 5A (also plan sections like dal)
+dsbmobile-line = { $date }, { $period }: { $subject } { $changes }
+dsbmobile-no-changes = { $date }: no changes
+dsbmobile-no-plan = No substitution plan published
+dsbmobile-period = period { $first }
+dsbmobile-periods = periods { $first }–{ $last }
+dsbmobile-group = Class { $group }
+dsbmobile-cancelled = cancelled
+dsbmobile-changed = changed
+dsbmobile-subject-changed = instead of { $original }
+dsbmobile-room = room { $room }
+dsbmobile-room-changed = room { $room } instead of { $original }
+dsbmobile-teacher = substitute { $teacher }
+
 status-loading = Loading …
 status-updated = As of { $time }
 
