@@ -15,7 +15,11 @@ export default defineConfig({
     locale: "en-US",
     trace: "retain-on-failure",
   },
-  projects: [{ name: "phone", use: { ...devices["Pixel 7"] } }],
+  projects: [
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "iphone", use: { ...devices["iPhone 15"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+  ],
   webServer: {
     command: "node e2e/serve.ts",
     url: `https://${ADMIN_ADDR}/healthz`,

@@ -9,8 +9,9 @@ use infokiosk_display::backlight::Backlight;
 use infokiosk_display::state::{ClientState, Update};
 use infokiosk_display::ui::{MainWindow, Ui};
 use infokiosk_protocol::{
-    Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus,
-    PaneView, Snapshot, TextLine,
+    Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Detail, DisplayEvent,
+    DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus, PaneView, Snapshot,
+    TextLine,
 };
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition};
@@ -311,4 +312,114 @@ pub fn snapshot() -> Snapshot {
             page("school", "Schule", vec![school]),
         ],
     )
+}
+
+/// One calendar pane on a page of its own, on Saturday 5 December 2026, with the events
+/// of November to February. `events` adds to the ones every test sees.
+pub fn calendar_snapshot() -> Snapshot {
+    let mut events = vec![
+        timed(0, "Papiertonne", "2026-11-30T07:00", "2026-11-30T08:00"),
+        timed(0, "Turnen", "2026-12-01T16:00", "2026-12-01T17:00"),
+        timed(0, "Klavier", "2026-12-01T17:00", "2026-12-01T17:45"),
+        timed(1, "Elternabend", "2026-12-01T19:30", "2026-12-01T21:00"),
+        timed(0, "Chor", "2026-12-02T18:00", "2026-12-02T19:45"),
+        timed(0, "Zahnarzt", "2026-12-03T10:00", "2026-12-03T11:00"),
+        timed(0, "Telefonat", "2026-12-03T10:30", "2026-12-03T11:15"),
+        timed(1, "Elternsprechtag", "2026-12-04T16:00", "2026-12-04T19:00"),
+        all_day(1, "Klassenfahrt", "2026-12-03", "2026-12-06"),
+        all_day(0, "Geburtstag Max", "2026-12-05", "2026-12-06"),
+        timed(0, "Chor", "2026-12-09T18:00", "2026-12-09T19:45"),
+        timed(0, "Nachtwanderung", "2026-12-11T22:00", "2026-12-12T02:00"),
+        timed(0, "Chor", "2026-12-16T18:00", "2026-12-16T19:45"),
+        all_day(1, "Weihnachtsferien", "2026-12-21", "2027-01-02"),
+        timed(0, "Chor", "2027-01-13T18:00", "2027-01-13T19:45"),
+    ];
+    events.sort_by(|a, b| {
+        a.start[..10]
+            .cmp(&b.start[..10])
+            .then(b.all_day.cmp(&a.all_day))
+    });
+    let calendar = Calendar {
+        calendars: vec![
+            CalendarInfo {
+                name: "Familie".into(),
+                color: CalendarColor::Blue,
+            },
+            CalendarInfo {
+                name: "Schule".into(),
+                color: CalendarColor::Orange,
+            },
+        ],
+        from: "2026-11-01".into(),
+        to: "2027-03-01".into(),
+        today: "2026-12-05".into(),
+        labels: CalendarLabels {
+            weekdays: ["Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa.", "So."]
+                .map(String::from)
+                .into(),
+            months: [
+                "Januar",
+                "Februar",
+                "März",
+                "April",
+                "Mai",
+                "Juni",
+                "Juli",
+                "August",
+                "September",
+                "Oktober",
+                "November",
+                "Dezember",
+            ]
+            .map(String::from)
+            .into(),
+        },
+        events,
+    };
+    let pane = PaneView {
+        instance_id: InstanceId("calendar".into()),
+        title: "Kalender".into(),
+        status: PaneStatus {
+            updated_at_text: Some("Stand: 11:52".into()),
+            refreshable: true,
+            ..PaneStatus::default()
+        },
+        layout: Layout::Calendar(Box::new(calendar)),
+    };
+    Snapshot::new(
+        DisplaySettings {
+            language: Language::De,
+            blank_timeout_seconds: 0,
+        },
+        vec![Page {
+            id: PageId("calendar".into()),
+            title: "Kalender".into(),
+            panes: vec![pane],
+        }],
+    )
+}
+
+pub fn timed(calendar: u32, title: &str, start: &str, end: &str) -> CalendarEvent {
+    event(calendar, title, false, start, end)
+}
+
+pub fn all_day(calendar: u32, title: &str, start: &str, end: &str) -> CalendarEvent {
+    event(calendar, title, true, start, end)
+}
+
+fn event(calendar: u32, title: &str, all_day: bool, start: &str, end: &str) -> CalendarEvent {
+    CalendarEvent {
+        calendar,
+        title: title.into(),
+        all_day,
+        start: start.into(),
+        end: end.into(),
+        detail: Detail {
+            title: title.into(),
+            lines: vec![
+                format!("{start} – {end}"),
+                format!("Kalender: {}", ["Familie", "Schule"][calendar as usize]),
+            ],
+        },
+    }
 }

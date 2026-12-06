@@ -8,6 +8,7 @@ use infokiosk_protocol::{
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::backlight::Backlight;
+use crate::calendar::{self, Calendars, RangeRequest, WeeksModel};
 use crate::state::{ClientState, Connection};
 
 slint::include_modules!();
@@ -19,6 +20,7 @@ slint::include_modules!();
 pub struct Ui {
     window: MainWindow,
     view: Rc<RefCell<View>>,
+    calendars: calendar::Shared,
 }
 
 struct View {
@@ -28,6 +30,7 @@ struct View {
     language: Option<Language>,
     pending: Option<ClientState>,
     backlight: Box<dyn Backlight>,
+    calendars: calendar::Shared,
 }
 
 struct ShownPage {
@@ -41,6 +44,8 @@ impl Ui {
         window.set_pages(pages.clone().into());
         window.set_client_api_version(API_VERSION as i32);
         window.set_version(env!("CARGO_PKG_VERSION").into());
+        let calendars = Calendars::new();
+        connect_calendars(&window, &calendars);
         let mut view = View {
             window: window.clone_strong(),
             pages,
@@ -48,6 +53,7 @@ impl Ui {
             language: None,
             pending: None,
             backlight,
+            calendars: calendars.clone(),
         };
         view.select_language(Language::default());
         // it may still be off after a crash while blank
@@ -59,11 +65,41 @@ impl Ui {
                 view.borrow_mut().blanked_changed(blanked);
             }
         });
-        Self { window, view }
+        Self {
+            window,
+            view,
+            calendars,
+        }
     }
 
     pub fn window(&self) -> &MainWindow {
         &self.window
+    }
+
+    /// where the calendar views send the months they lack
+    pub fn set_calendar_requests(
+        &self,
+        requests: tokio::sync::mpsc::UnboundedSender<RangeRequest>,
+    ) {
+        self.calendars.borrow_mut().set_requests(requests);
+    }
+
+    /// the answer to a [`RangeRequest`], `None` when it failed
+    pub fn add_calendar_range(
+        &self,
+        request: &RangeRequest,
+        calendar: Option<&infokiosk_protocol::Calendar>,
+    ) {
+        let changed = self.calendars.borrow_mut().add_range(
+            &request.pane,
+            request.from,
+            request.to,
+            calendar,
+        );
+        if changed {
+            let weeks = self.calendars.borrow().weeks_model(&request.pane);
+            calendars_changed(&self.window, weeks.into_iter());
+        }
     }
 
     pub fn show(&self, state: &ClientState) {
@@ -103,10 +139,31 @@ impl View {
         });
         if let Some(snapshot) = &state.snapshot {
             self.select_language(snapshot.settings.language);
+            self.show_calendars(snapshot.settings.language, &snapshot.pages);
             self.window.set_blank_timeout_seconds(
                 i32::try_from(snapshot.settings.blank_timeout_seconds).unwrap_or(i32::MAX),
             );
             self.show_pages(&snapshot.pages);
+        }
+    }
+
+    fn show_calendars(&mut self, language: Language, pages: &[Page]) {
+        let shown: Vec<(&str, &infokiosk_protocol::Calendar)> = pages
+            .iter()
+            .flat_map(|page| &page.panes)
+            .filter_map(|pane| match &pane.layout {
+                Layout::Calendar(calendar) => Some((pane.instance_id.0.as_str(), &**calendar)),
+                _ => None,
+            })
+            .collect();
+        let mut weeks = Vec::new();
+        let changed = {
+            let mut calendars = self.calendars.borrow_mut();
+            calendars.set_language(language);
+            calendars.show(&shown, &mut weeks)
+        };
+        if changed {
+            calendars_changed(&self.window, weeks.into_iter());
         }
     }
 
@@ -201,16 +258,24 @@ fn page_data(page: &Page, panes: Rc<VecModel<PaneData>>) -> PageData {
 
 fn pane_data(pane: &PaneView) -> PaneData {
     // each layout kind fills its own field and leaves the others empty
-    let (kind, text_lines, timetable) = match &pane.layout {
+    let (kind, text_lines, timetable, calendar_today) = match &pane.layout {
         Layout::Text { lines } => (
             LayoutKind::Text,
             model(lines.iter().map(line_data)),
             TimetableData::default(),
+            0,
         ),
         Layout::Timetable(table) => (
             LayoutKind::Timetable,
             ModelRc::default(),
             timetable_data(table),
+            0,
+        ),
+        Layout::Calendar(calendar) => (
+            LayoutKind::Calendar,
+            ModelRc::default(),
+            TimetableData::default(),
+            calendar.today.parse().map_or(0, calendar::day_number),
         ),
     };
     PaneData {
@@ -229,6 +294,7 @@ fn pane_data(pane: &PaneView) -> PaneData {
         kind,
         text_lines,
         timetable,
+        calendar_today,
     }
 }
 
@@ -245,7 +311,7 @@ fn line_data(line: &TextLine) -> LineData {
     }
 }
 
-fn detail_data(detail: &Detail) -> LineData {
+pub(crate) fn detail_data(detail: &Detail) -> LineData {
     LineData {
         text: SharedString::default(),
         has_detail: true,
@@ -294,6 +360,43 @@ fn lesson_data(lesson: &TimetableLesson) -> LessonData {
         },
         note: lesson.note,
         detail: detail_data(&lesson.detail),
+    }
+}
+
+/// The calendar views ask Rust for their layouts. Callbacks only read and update the
+/// store; the window's properties change outside them.
+fn connect_calendars(window: &MainWindow, calendars: &calendar::Shared) {
+    let logic = window.global::<CalendarLogic>();
+    let store = calendars.clone();
+    logic.on_layout(move |pane, view, day, _revision| store.borrow_mut().layout(&pane, view, day));
+    logic.on_shift(calendar::shift);
+    let store = calendars.clone();
+    logic.on_chips(move |pane, _revision| model(store.borrow().chips(&pane).into_iter()));
+    let store = calendars.clone();
+    logic.on_weeks(move |pane| calendar::weeks(&store, &pane));
+    logic.on_week_row(calendar::week_row);
+    logic.on_row_day(calendar::row_day);
+    let store = calendars.clone();
+    logic.on_row_title(move |pane, row| store.borrow().row_title(&pane, row).into());
+    let store = calendars.clone();
+    let weak = window.as_weak();
+    logic.on_toggle(move |pane, index| {
+        let changed = store
+            .borrow_mut()
+            .toggle(&pane, usize::try_from(index).unwrap_or(usize::MAX));
+        if let (true, Some(window)) = (changed, weak.upgrade()) {
+            let weeks = store.borrow().weeks_model(&pane);
+            calendars_changed(&window, weeks.into_iter());
+        }
+    });
+}
+
+/// lets the calendar views lay out again
+fn calendars_changed(window: &MainWindow, weeks: impl Iterator<Item = Rc<WeeksModel>>) {
+    let logic = window.global::<CalendarLogic>();
+    logic.set_revision(logic.get_revision().wrapping_add(1));
+    for model in weeks {
+        model.changed();
     }
 }
 

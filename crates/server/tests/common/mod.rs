@@ -115,6 +115,7 @@ pub fn lines(pane: &PaneView) -> Vec<&str> {
     match &pane.layout {
         Layout::Text { lines } => lines.iter().map(|l| l.text.as_str()).collect(),
         Layout::Timetable(_) => panic!("{} is a timetable", pane.instance_id.0),
+        Layout::Calendar(_) => panic!("{} is a calendar", pane.instance_id.0),
     }
 }
 

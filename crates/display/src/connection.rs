@@ -1,11 +1,12 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use infokiosk_protocol::{DisplayEvent, EventError, SseParser, VersionMismatch, paths};
+use infokiosk_protocol::{DisplayEvent, EventError, Layout, SseParser, VersionMismatch, paths};
 use reqwest::StatusCode;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::time::{sleep, timeout};
 
+use crate::calendar::RangeRequest;
 use crate::state::Update;
 
 #[derive(Debug, Clone)]
@@ -53,6 +54,10 @@ enum Failure {
     /// the UI is gone
     #[error("the receiver was dropped")]
     Shutdown,
+    #[error("the answer is no calendar")]
+    NotACalendar,
+    #[error(transparent)]
+    Json(serde_json::Error),
 }
 
 /// Follows the event stream and reports to `updates`, reconnecting with backoff.
@@ -120,6 +125,69 @@ pub async fn send_refreshes(options: Options, mut requests: UnboundedReceiver<St
             ),
             Err(error) => tracing::warn!(pane = id, "refresh: {error}"),
         }
+    }
+}
+
+/// Fetches the months the calendar views ask for and reports them to `updates`, until
+/// either side is dropped.
+pub async fn fetch_calendars(
+    options: Options,
+    mut requests: UnboundedReceiver<RangeRequest>,
+    updates: UnboundedSender<Update>,
+) {
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(10))
+        .build()
+        .expect("the HTTP client builds with static settings");
+    while let Some(request) = requests.recv().await {
+        let calendar = match fetch_calendar(&client, &options, &request).await {
+            Ok(calendar) => Some(calendar),
+            Err(error) => {
+                tracing::warn!(
+                    pane = request.pane,
+                    "calendar {} to {}: {error}",
+                    request.from,
+                    request.to
+                );
+                None
+            }
+        };
+        if updates
+            .send(Update::CalendarRange(request, calendar))
+            .is_err()
+        {
+            return;
+        }
+    }
+}
+
+async fn fetch_calendar(
+    client: &reqwest::Client,
+    options: &Options,
+    request: &RangeRequest,
+) -> Result<Box<infokiosk_protocol::Calendar>, Failure> {
+    let token = tokio::fs::read_to_string(&options.token_file)
+        .await
+        .map_err(Failure::Token)?;
+    let path = paths::pane_calendar(
+        &request.pane,
+        &request.from.to_string(),
+        &request.to.to_string(),
+    );
+    let response = client
+        .get(format!("{}{path}", options.server))
+        .bearer_auth(token.trim())
+        .send()
+        .await?;
+    match response.status() {
+        StatusCode::OK => {}
+        StatusCode::UNAUTHORIZED => return Err(Failure::Unauthorized),
+        status => return Err(Failure::Status(status)),
+    }
+    match serde_json::from_str(&response.text().await?) {
+        Ok(Layout::Calendar(calendar)) => Ok(calendar),
+        Ok(_) => Err(Failure::NotACalendar),
+        Err(error) => Err(Failure::Json(error)),
     }
 }
 

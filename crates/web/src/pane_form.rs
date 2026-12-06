@@ -62,7 +62,7 @@ pub fn AddPane() -> impl IntoView {
             <h1>{move || i18n.t("pane-add-title")}</h1>
             <label>
                 {move || i18n.t("pane-type")} <select bind:value=chosen>
-                    <option value="" disabled selected=move || chosen.get().is_empty()>
+                    <option value="" disabled selected>
                         {move || i18n.t("pane-choose-type")}
                     </option>
                     {move || {
@@ -101,12 +101,45 @@ struct Input {
     /// for a secret that is set: remove it
     clear: RwSignal<bool>,
     secret_set: bool,
+    /// the entries of a records field
+    rows: RwSignal<Vec<Row>>,
+}
+
+/// one entry of a records field
+#[derive(Clone)]
+struct Row {
+    /// stays with the entry when others move, so its inputs keep their state
+    key: u64,
+    inputs: Vec<Input>,
+}
+
+impl Row {
+    fn new(fields: &[FieldInfo], values: Option<&Map<String, Value>>) -> Self {
+        thread_local! {
+            static NEXT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+        }
+        Self {
+            key: NEXT.with(|next| next.replace(next.get() + 1)),
+            inputs: fields
+                .iter()
+                .map(|field| {
+                    Input::new(field.clone(), values.and_then(|v| v.get(&field.key)), false)
+                })
+                .collect(),
+        }
+    }
 }
 
 impl Input {
-    fn new(field: FieldInfo, pane: Option<&AdminPane>) -> Self {
-        let value = match (&field.kind, pane.and_then(|p| p.settings.get(&field.key))) {
-            (FieldKind::Secret, _) | (_, None) => String::new(),
+    fn for_pane(field: FieldInfo, pane: Option<&AdminPane>) -> Self {
+        let value = pane.and_then(|p| p.settings.get(&field.key));
+        let secret_set = pane.is_some_and(|p| p.secrets_set.contains(&field.key));
+        Self::new(field, value, secret_set)
+    }
+
+    fn new(field: FieldInfo, setting: Option<&Value>, secret_set: bool) -> Self {
+        let value = match (&field.kind, setting) {
+            (FieldKind::Secret | FieldKind::Records { .. }, _) | (_, None) => String::new(),
             (_, Some(Value::String(text))) => text.clone(),
             (_, Some(Value::Array(items))) => items
                 .iter()
@@ -118,12 +151,21 @@ impl Input {
                 .join("\n"),
             (_, Some(other)) => other.to_string(),
         };
-        let secret_set = pane.is_some_and(|p| p.secrets_set.contains(&field.key));
+        let rows = match (&field.kind, setting) {
+            (FieldKind::Records { fields }, Some(Value::Array(items))) => items
+                .iter()
+                .map(|item| Row::new(fields, item.as_object()))
+                .collect(),
+            // a required list starts with one empty entry to fill in
+            (FieldKind::Records { fields }, None) if field.required => vec![Row::new(fields, None)],
+            _ => Vec::new(),
+        };
         Self {
             field,
             value: RwSignal::new(value),
             clear: RwSignal::new(false),
             secret_set,
+            rows: RwSignal::new(rows),
         }
     }
 
@@ -133,6 +175,25 @@ impl Input {
         let trimmed = text.trim();
         match self.field.kind {
             FieldKind::Secret => None,
+            FieldKind::Records { .. } => {
+                let rows = self.rows.get_untracked();
+                (!rows.is_empty()).then(|| {
+                    Value::Array(
+                        rows.iter()
+                            .map(|row| {
+                                Value::Object(
+                                    row.inputs
+                                        .iter()
+                                        .filter_map(|input| {
+                                            Some((input.field.key.clone(), input.setting()?))
+                                        })
+                                        .collect(),
+                                )
+                            })
+                            .collect(),
+                    )
+                })
+            }
             _ if trimmed.is_empty() => None,
             FieldKind::Text | FieldKind::Url | FieldKind::Select { .. } => {
                 Some(Value::String(trimmed.to_owned()))
@@ -193,7 +254,7 @@ fn PaneForm(info: PaneTypeInfo, page: String, pane: Option<AdminPane>) -> impl I
     let inputs: Vec<Input> = info
         .fields
         .iter()
-        .map(|field| Input::new(field.clone(), pane.as_ref()))
+        .map(|field| Input::for_pane(field.clone(), pane.as_ref()))
         .collect();
     let error = RwSignal::new(None::<api::Error>);
     let pending = RwSignal::new(false);
@@ -305,7 +366,10 @@ fn PaneForm(info: PaneTypeInfo, page: String, pane: Option<AdminPane>) -> impl I
                 </label>
                 {inputs
                     .into_iter()
-                    .map(|input| view! { <FieldInput input error /> })
+                    .map(|input| {
+                        let path = input.error_field();
+                        view! { <FieldInput input error path /> }
+                    })
                     .collect_view()}
                 <label>
                     {move || i18n.t("pane-page")}
@@ -314,9 +378,9 @@ fn PaneForm(info: PaneTypeInfo, page: String, pane: Option<AdminPane>) -> impl I
                             pages()
                                 .into_iter()
                                 .map(|(id, title)| {
-                                    let selected = id.clone();
+                                    let selected = target.get_untracked() == id;
                                     view! {
-                                        <option value=id selected=move || target.get() == selected>
+                                        <option value=id selected=selected>
                                             {title}
                                         </option>
                                     }
@@ -346,18 +410,26 @@ fn PaneForm(info: PaneTypeInfo, page: String, pane: Option<AdminPane>) -> impl I
 }
 
 #[component]
-fn FieldInput(input: Input, error: RwSignal<Option<api::Error>>) -> impl IntoView {
+fn FieldInput(
+    input: Input,
+    error: RwSignal<Option<api::Error>>,
+    /// where the server reports its error, like `settings.calendars.1.url`
+    path: String,
+) -> impl IntoView {
     let i18n = use_i18n();
     let Input {
         field,
         value,
         clear,
         secret_set,
+        rows,
     } = input.clone();
-    let error_field = input.error_field();
     let required = field.required;
     let clearable = matches!(field.kind, FieldKind::Secret) && secret_set && !required;
     let control = match field.kind {
+        FieldKind::Records { fields } => {
+            return view! { <RecordsInput label=field.label rows fields error path /> }.into_any();
+        }
         FieldKind::Text => {
             view! { <input type="text" required=required bind:value=value /> }.into_any()
         }
@@ -385,14 +457,14 @@ fn FieldInput(input: Input, error: RwSignal<Option<api::Error>>) -> impl IntoVie
         .into_any(),
         FieldKind::Select { options } => view! {
             <select required=required bind:value=value>
-                <option value="" selected=move || value.get().is_empty()></option>
+                <option value="" selected=value.get_untracked().is_empty()></option>
                 {options
                     .into_iter()
                     .map(|option| {
-                        let selected = option.clone();
+                        let selected = value.get_untracked() == option;
                         let label = option.clone();
                         view! {
-                            <option value=option selected=move || value.get() == selected>
+                            <option value=option selected=selected>
                                 {label}
                             </option>
                         }
@@ -430,12 +502,100 @@ fn FieldInput(input: Input, error: RwSignal<Option<api::Error>>) -> impl IntoVie
         .into_any(),
     };
     view! {
-        <label>{field.label.clone()} {control} <ServerFieldError error field=error_field /></label>
+        <label>{field.label.clone()} {control} <ServerFieldError error field=path /></label>
         <Show when=move || clearable>
             <label class="check">
                 <input type="checkbox" bind:checked=clear />
                 {move || i18n.t("pane-secret-clear")}
             </label>
         </Show>
+    }
+    .into_any()
+}
+
+/// one fieldset per entry, to add, remove and reorder
+#[component]
+fn RecordsInput(
+    label: String,
+    rows: RwSignal<Vec<Row>>,
+    fields: Vec<FieldInfo>,
+    error: RwSignal<Option<api::Error>>,
+    path: String,
+) -> impl IntoView {
+    let i18n = use_i18n();
+    let fields = StoredValue::new(fields);
+    let path = StoredValue::new(path);
+    let swap = move |index: usize| rows.update(|rows| rows.swap(index, index + 1));
+    let entries = move || {
+        let current = rows.get();
+        let count = current.len();
+        current
+            .into_iter()
+            .enumerate()
+            .map(|(index, row)| {
+                let key = row.key;
+                let (first, last) = (index == 0, index + 1 >= count);
+                let number = (index + 1).to_string();
+                view! {
+                    <fieldset class="record">
+                        <legend>{number}</legend>
+                        {row
+                            .inputs
+                            .into_iter()
+                            .map(|input| {
+                                let path = format!(
+                                    "{}.{index}.{}",
+                                    path.get_value(),
+                                    input.field.key,
+                                );
+                                view! { <FieldInput input error path /> }
+                            })
+                            .collect_view()}
+                        <div class="actions">
+                            <button
+                                type="button"
+                                aria-label=move || i18n.t("move-up")
+                                title=move || i18n.t("move-up")
+                                disabled=first
+                                on:click=move |_| swap(index - 1)
+                            >
+                                "↑"
+                            </button>
+                            <button
+                                type="button"
+                                aria-label=move || i18n.t("move-down")
+                                title=move || i18n.t("move-down")
+                                disabled=last
+                                on:click=move |_| swap(index)
+                            >
+                                "↓"
+                            </button>
+                            <button
+                                type="button"
+                                class="danger"
+                                on:click=move |_| rows.update(|rows| rows.retain(|r| r.key != key))
+                            >
+                                {move || i18n.t("pane-record-remove")}
+                            </button>
+                        </div>
+                    </fieldset>
+                }
+            })
+            .collect_view()
+    };
+    view! {
+        <div class="records">
+            <span class="label">{label}</span>
+            {entries}
+            <ServerFieldError error field=path.get_value() />
+            <button
+                type="button"
+                on:click=move |_| {
+                    rows.update(|rows| rows.push(Row::new(&fields.get_value(), None)))
+                }
+            >
+                {move || i18n.t("pane-record-add")}
+            </button>
+        </div>
     }
 }

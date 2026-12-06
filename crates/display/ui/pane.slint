@@ -1,5 +1,12 @@
 import { Theme } from "theme.slint";
-import { LayoutKind, LineData, PaneData } from "data.slint";
+import {
+    CalendarLayout,
+    CalendarView,
+    LayoutKind,
+    LineData,
+    PaneData,
+} from "data.slint";
+import { CalendarBody, CalendarLogic, ViewSwitch } from "calendar.slint";
 import { TimetableLayout } from "timetable.slint";
 import { RefreshButton, TodayButton, WeekButton } from "widgets.slint";
 
@@ -92,6 +99,21 @@ export component PaneCard inherits Rectangle {
     // the timetable week shown, set by the arrows; the timer brings it back to the current week
     property <int> week: root.pane.timetable.current;
     property <bool> timetable: root.pane.kind == LayoutKind.timetable;
+    property <bool> calendar: root.pane.kind == LayoutKind.calendar;
+    property <CalendarView> calendar-view: CalendarView.week;
+    // the day shown is today until the arrows or a tap on a day pick another
+    property <bool> browsing: false;
+    property <int> picked-day;
+    property <int> shown-day: root.browsing ? root.picked-day : root.pane.calendar-today;
+    // counts up to scroll the continuous view back to today
+    property <int> jump: 0;
+    property <CalendarLayout> calendar-layout: CalendarLogic.layout(root.pane.id, root.calendar-view, root.shown-day, CalendarLogic.revision);
+
+    function browse(day: int) {
+        root.picked-day = day;
+        root.browsing = true;
+        back.restart();
+    }
 
     changed updated-at => {
         root.requested = false;
@@ -113,9 +135,13 @@ export component PaneCard inherits Rectangle {
 
     back := Timer {
         interval: 120s;
-        running: root.week != root.pane.timetable.current;
+        running: root.week != root.pane.timetable.current || root.browsing;
         triggered => {
             root.week = root.pane.timetable.current;
+            if root.browsing {
+                root.browsing = false;
+                root.jump += 1;
+            }
         }
     }
 
@@ -168,6 +194,37 @@ export component PaneCard inherits Rectangle {
                 }
             }
 
+            if root.calendar: ViewSwitch {
+                view <=> root.calendar-view;
+            }
+
+            if root.calendar: HorizontalLayout {
+                WeekButton {
+                    label: @tr("Previous");
+                    enabled: root.calendar-view != CalendarView.scroll;
+                    clicked => {
+                        root.browse(CalendarLogic.shift(root.calendar-view, root.shown-day, -1));
+                    }
+                }
+
+                TodayButton {
+                    enabled: root.calendar-view == CalendarView.scroll || !root.calendar-layout.has-today;
+                    clicked => {
+                        root.browsing = false;
+                        root.jump += 1;
+                    }
+                }
+
+                WeekButton {
+                    forward: true;
+                    label: @tr("Next");
+                    enabled: root.calendar-view != CalendarView.scroll;
+                    clicked => {
+                        root.browse(CalendarLogic.shift(root.calendar-view, root.shown-day, 1));
+                    }
+                }
+            }
+
             if root.pane.stale: StaleMarker {
                 updated-at: root.pane.updated-at;
             }
@@ -198,6 +255,24 @@ export component PaneCard inherits Rectangle {
             lines: root.pane.text-lines;
             open-detail(line) => {
                 root.open-detail(line);
+            }
+        }
+
+        if root.calendar: CalendarBody {
+            pane: root.pane.id;
+            view: root.calendar-view;
+            layout: root.calendar-layout;
+            today: root.pane.calendar-today;
+            jump: root.jump;
+            open-detail(line) => {
+                root.open-detail(line);
+            }
+            open-day(day) => {
+                root.calendar-view = CalendarView.day;
+                root.browse(day);
+            }
+            scrolled(day) => {
+                root.browse(day);
             }
         }
 

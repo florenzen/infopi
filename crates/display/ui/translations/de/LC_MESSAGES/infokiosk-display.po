@@ -7,6 +7,21 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Day"
+msgstr "Tag"
+
+msgid "Week"
+msgstr "Woche"
+
+msgid "Month"
+msgstr "Monat"
+
+msgid "Continuous"
+msgstr "Fortlaufend"
+
+msgid "Loading …"
+msgstr "Lädt …"
+
 msgid "The server uses display API v{0}, this display needs v{1}"
 msgstr "Der Server nutzt Display-API v{0}, diese Anzeige braucht v{1}"
 
@@ -21,6 +36,12 @@ msgstr "Verbinde mit dem Server …"
 
 msgid "{0}, outdated"
 msgstr "{0}, veraltet"
+
+msgid "Previous"
+msgstr "Zurück"
+
+msgid "Next"
+msgstr "Weiter"
 
 msgid "Turn off screen"
 msgstr "Bildschirm aus"

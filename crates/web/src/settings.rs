@@ -81,8 +81,9 @@ fn GeneralForm(general: GeneralSettings, saved: RwSignal<bool>) -> impl IntoView
                     {LANGUAGES
                         .map(|l| {
                             let code = i18n::code(l);
+                            let selected = language.get_untracked() == code;
                             view! {
-                                <option value=code selected=move || language.get() == code>
+                                <option value=code selected=selected>
                                     {move || i18n.t(&format!("language-{code}"))}
                                 </option>
                             }

@@ -50,5 +50,5 @@
       ]
     }
   },
-  "postCreateCommand": "npm install -g npm@12.2.3 && npm install && npx playwright install --with-deps chromium && pre-commit install --install-hooks"
+  "postCreateCommand": "npm install -g npm@12.2.3 && npm install && npx playwright install --with-deps chromium firefox webkit && pre-commit install --install-hooks"
 }

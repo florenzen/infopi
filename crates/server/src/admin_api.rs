@@ -626,30 +626,34 @@ async fn pane_types(RequestLanguage(language): RequestLanguage) -> Json<Vec<Pane
             .map(|pane_type| PaneTypeInfo {
                 id: pane_type.id().to_owned(),
                 name: text(pane_type.name()),
-                fields: pane_type
-                    .fields()
-                    .iter()
-                    .map(|field| FieldInfo {
-                        key: field.key.to_owned(),
-                        label: text(field.label),
-                        kind: match field.kind {
-                            pane::FieldKind::Text => FieldKind::Text,
-                            pane::FieldKind::Url => FieldKind::Url,
-                            pane::FieldKind::Integer { min, max } => {
-                                FieldKind::Integer { min, max }
-                            }
-                            pane::FieldKind::Select(options) => FieldKind::Select {
-                                options: options.iter().map(|&o| o.to_owned()).collect(),
-                            },
-                            pane::FieldKind::List => FieldKind::List,
-                            pane::FieldKind::Secret => FieldKind::Secret,
-                        },
-                        required: field.required,
-                    })
-                    .collect(),
+                fields: field_infos(pane_type.fields(), &text),
             })
             .collect(),
     )
+}
+
+fn field_infos(fields: &[pane::Field], text: &impl Fn(&str) -> String) -> Vec<FieldInfo> {
+    fields
+        .iter()
+        .map(|field| FieldInfo {
+            key: field.key.to_owned(),
+            label: text(field.label),
+            kind: match field.kind {
+                pane::FieldKind::Text => FieldKind::Text,
+                pane::FieldKind::Url => FieldKind::Url,
+                pane::FieldKind::Integer { min, max } => FieldKind::Integer { min, max },
+                pane::FieldKind::Select(options) => FieldKind::Select {
+                    options: options.iter().map(|&o| o.to_owned()).collect(),
+                },
+                pane::FieldKind::List => FieldKind::List,
+                pane::FieldKind::Secret => FieldKind::Secret,
+                pane::FieldKind::Records(fields) => FieldKind::Records {
+                    fields: field_infos(fields, text),
+                },
+            },
+            required: field.required,
+        })
+        .collect()
 }
 
 /// IANA names known to the system's time zone database, sorted

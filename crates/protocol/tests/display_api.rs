@@ -1,7 +1,8 @@
 use infokiosk_protocol::{
-    API_VERSION, Detail, DisplayEvent, DisplaySettings, EventError, InstanceId, Language, Layout,
-    LessonState, Page, PageId, PaneStatus, PaneView, Snapshot, TextLine, Timetable, TimetableDay,
-    TimetableLesson, TimetablePeriod, TimetableWeek, VersionMismatch,
+    API_VERSION, Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Detail,
+    DisplayEvent, DisplaySettings, EventError, InstanceId, Language, Layout, LessonState, Page,
+    PageId, PaneStatus, PaneView, Snapshot, TextLine, Timetable, TimetableDay, TimetableLesson,
+    TimetablePeriod, TimetableWeek, VersionMismatch,
 };
 use serde_json::json;
 
@@ -283,4 +284,55 @@ fn timetable_wire_format() {
     });
     assert_eq!(serde_json::to_value(&layout).unwrap(), expected);
     assert_eq!(round_trip(&layout), layout);
+}
+
+#[test]
+fn calendar_wire_format() {
+    let layout = Layout::Calendar(Box::new(Calendar {
+        calendars: vec![CalendarInfo {
+            name: "Familie".into(),
+            color: CalendarColor::Teal,
+        }],
+        from: "2026-11-01".into(),
+        to: "2027-03-01".into(),
+        today: "2026-12-05".into(),
+        labels: CalendarLabels {
+            weekdays: vec!["Mo.".into()],
+            months: vec!["Januar".into()],
+        },
+        events: vec![CalendarEvent {
+            calendar: 0,
+            title: "Chor".into(),
+            all_day: false,
+            start: "2026-12-09T18:00".into(),
+            end: "2026-12-09T19:45".into(),
+            detail: Detail {
+                title: "Chor".into(),
+                lines: vec!["Mi., 9. Dezember, 18:00–19:45".into()],
+            },
+        }],
+    }));
+    let expected = json!({
+        "kind": "calendar",
+        "calendars": [{ "name": "Familie", "color": "teal" }],
+        "from": "2026-11-01",
+        "to": "2027-03-01",
+        "today": "2026-12-05",
+        "labels": { "weekdays": ["Mo."], "months": ["Januar"] },
+        "events": [{
+            "calendar": 0, "title": "Chor", "all_day": false,
+            "start": "2026-12-09T18:00", "end": "2026-12-09T19:45",
+            "detail": { "title": "Chor", "lines": ["Mi., 9. Dezember, 18:00–19:45"] },
+        }],
+    });
+    assert_eq!(serde_json::to_value(&layout).unwrap(), expected);
+    assert_eq!(round_trip(&layout), layout);
+}
+
+#[test]
+fn pane_calendar_path_has_the_id_and_range() {
+    assert_eq!(
+        infokiosk_protocol::paths::pane_calendar("cal", "2027-05-01", "2027-06-01"),
+        "/api/v1/display/panes/cal/calendar?from=2027-05-01&to=2027-06-01"
+    );
 }

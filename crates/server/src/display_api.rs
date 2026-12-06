@@ -1,7 +1,7 @@
 use std::convert::Infallible;
 use std::sync::Arc;
 
-use axum::extract::{Path, Request, State};
+use axum::extract::{Path, Query, Request, State};
 use axum::http::StatusCode;
 use axum::http::header::{AUTHORIZATION, WWW_AUTHENTICATE};
 use axum::middleware::{self, Next};
@@ -10,7 +10,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::stream::{self, Stream, StreamExt};
-use infokiosk_protocol::{DisplayEvent, InstanceId, Snapshot, paths};
+use infokiosk_protocol::{DisplayEvent, InstanceId, Layout, Snapshot, paths};
+use jiff::civil::Date;
+use serde::Deserialize;
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::runtime::DisplayFeed;
@@ -21,6 +23,7 @@ pub fn router(feed: DisplayFeed, token: Arc<DisplayToken>) -> Router {
         .route(paths::SNAPSHOT, get(snapshot))
         .route(paths::EVENTS, get(events))
         .route(paths::PANE_REFRESH, post(refresh))
+        .route(paths::PANE_CALENDAR, get(calendar))
         .layer(middleware::from_fn_with_state(token, require_token))
         .with_state(feed)
 }
@@ -49,6 +52,34 @@ async fn refresh(State(feed): State<DisplayFeed>, Path(id): Path<String>) -> Sta
     } else {
         StatusCode::NOT_FOUND
     }
+}
+
+/// a year and a bit, the most the display asks for at once is a few months
+const MAX_RANGE_DAYS: i32 = 400;
+
+#[derive(Deserialize)]
+struct Range {
+    from: Date,
+    to: Date,
+}
+
+async fn calendar(
+    State(feed): State<DisplayFeed>,
+    Path(id): Path<String>,
+    Query(range): Query<Range>,
+) -> Result<Json<Layout>, StatusCode> {
+    let days = range
+        .from
+        .until(range.to)
+        .map_err(|_| StatusCode::BAD_REQUEST)?
+        .get_days();
+    if !(1..=MAX_RANGE_DAYS).contains(&days) {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    feed.range(InstanceId(id), range.from, range.to)
+        .await
+        .map(Json)
+        .ok_or(StatusCode::NOT_FOUND)
 }
 
 async fn snapshot(State(feed): State<DisplayFeed>) -> Json<Snapshot> {

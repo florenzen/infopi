@@ -49,6 +49,17 @@ date-short = { $weekday }, { $day } { $month }
 
 day-and-time = { $day }, { $time }
 
+pane-calendar = Calendar
+calendar-calendars = Calendars
+calendar-name = Name
+calendar-url = Calendar address (ICS, enter webcal:// as https://)
+calendar-color = Colour (empty: by position)
+calendar-hide = Hide events whose title contains one of these words
+calendar-untitled = (untitled)
+calendar-source = Calendar: { $name }
+# $date: already formatted by date-short
+calendar-at = { $date }, { $time }
+
 pane-clock = Clock
 pane-demo-http = Demo (HTTP)
 demo-http-url = URL
@@ -103,6 +114,7 @@ config-invalid-id = 1–32 characters: a–z, 0–9 and -, not starting with -
 config-empty = Must not be empty
 config-not-text = Must be a text
 config-not-list = Must be a list of texts
+config-not-records = Must be a list of entries
 config-version = Must be { $version }
 config-unknown-time-zone = Unknown time zone, expected a name like Europe/Berlin
 config-integer-range = Whole number from { $min } to { $max }

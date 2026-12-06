@@ -9,9 +9,10 @@ use infokiosk_protocol::{
     TextLine,
 };
 use jiff::Timestamp;
+use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
-use tokio::sync::{Notify, broadcast, mpsc, watch};
+use tokio::sync::{Notify, broadcast, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep, sleep_until};
 use tracing::{info, warn};
@@ -52,6 +53,14 @@ pub struct DisplayFeed {
     snapshot: watch::Receiver<Arc<Snapshot>>,
     events: broadcast::Sender<DisplayEvent>,
     refresh: mpsc::UnboundedSender<InstanceId>,
+    ranges: mpsc::UnboundedSender<RangeQuery>,
+}
+
+struct RangeQuery {
+    id: InstanceId,
+    from: Date,
+    to: Date,
+    reply: oneshot::Sender<Option<Layout>>,
 }
 
 impl DisplayFeed {
@@ -77,6 +86,21 @@ impl DisplayFeed {
             .any(|pane| &pane.instance_id == id && pane.status.refreshable);
         refreshable && self.refresh.send(id.clone()).is_ok()
     }
+
+    /// the pane's layout for the days `from` until before `to`; `None` when the pane
+    /// has no such view or no data yet
+    pub async fn range(&self, id: InstanceId, from: Date, to: Date) -> Option<Layout> {
+        let (reply, answer) = oneshot::channel();
+        self.ranges
+            .send(RangeQuery {
+                id,
+                from,
+                to,
+                reply,
+            })
+            .ok()?;
+        answer.await.ok().flatten()
+    }
 }
 
 /// Runs one fetch task per enabled pane instance and keeps the display
@@ -97,6 +121,7 @@ impl Runtime {
         create_private_dir(&options.cache_dir)?;
         let (updates_tx, updates) = mpsc::unbounded_channel();
         let (refresh, refreshes) = mpsc::unbounded_channel();
+        let (ranges, range_queries) = mpsc::unbounded_channel();
         let (events, _) = broadcast::channel(EVENT_BUFFER);
         let mut actor = Actor {
             config,
@@ -124,8 +149,9 @@ impl Runtime {
             snapshot: actor.snapshot.subscribe(),
             events,
             refresh,
+            ranges,
         };
-        let task = tokio::spawn(actor.run(updates, refreshes));
+        let task = tokio::spawn(actor.run(updates, refreshes, range_queries));
         Ok(Self { feed, task })
     }
 
@@ -200,6 +226,7 @@ impl Actor {
         mut self,
         mut updates: mpsc::UnboundedReceiver<Update>,
         mut refreshes: mpsc::UnboundedReceiver<InstanceId>,
+        mut ranges: mpsc::UnboundedReceiver<RangeQuery>,
     ) {
         loop {
             tokio::select! {
@@ -225,6 +252,10 @@ impl Actor {
                         // only a waiting task hears it, one that is fetching right now ignores it
                         running.refresh.notify_waiters();
                     }
+                    continue;
+                }
+                Some(query) = ranges.recv() => {
+                    let _ = query.reply.send(self.range(&query.id, query.from, query.to));
                     continue;
                 }
                 () = sleep(until_next_minute(Timestamp::now())) => {}
@@ -313,13 +344,30 @@ impl Actor {
         }
     }
 
-    fn render(&self, now: Timestamp) -> Snapshot {
-        let config = self.config.borrow().clone();
+    fn context(&self, now: Timestamp) -> ViewContext {
+        let config = self.config.borrow();
         let time_zone = TimeZone::get(&config.general.time_zone).unwrap_or(TimeZone::UTC);
-        let ctx = ViewContext {
+        ViewContext {
             locale: Locale::new(config.general.language, time_zone),
             now,
-        };
+        }
+    }
+
+    fn range(&self, id: &InstanceId, from: Date, to: Date) -> Option<Layout> {
+        let running = self.tasks.get(id)?;
+        let fetched = self.states.get(id)?.fetched.as_ref()?;
+        let ctx = self.context(Timestamp::now());
+        running
+            .instance
+            .view_range(&fetched.data, &ctx, from, to)
+            .inspect_err(|error| warn!(instance = id.0, error, "cached data does not fit the view"))
+            .ok()
+            .flatten()
+    }
+
+    fn render(&self, now: Timestamp) -> Snapshot {
+        let config = self.config.borrow().clone();
+        let ctx = self.context(now);
         let pages = config
             .pages
             .iter()

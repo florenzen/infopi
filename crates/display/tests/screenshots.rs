@@ -348,3 +348,24 @@ fn timetable_weeks() {
     common::wait(std::time::Duration::from_secs(121));
     assert!(kiosk.has("Mo., 30. November"));
 }
+
+#[test]
+fn calendar_views() {
+    let kiosk = Kiosk::with_snapshot(common::calendar_snapshot());
+    check(&kiosk, "calendar-week");
+
+    kiosk.tap_on("Zahnarzt 10:00–11:00");
+    assert!(kiosk.window().get_detail_open());
+    check(&kiosk, "calendar-detail");
+    kiosk.tap_on("Schließen");
+
+    kiosk.tap_on("Do. 3.");
+    check(&kiosk, "calendar-day");
+
+    kiosk.tap_on("Monat");
+    check(&kiosk, "calendar-month");
+
+    kiosk.tap_on("Fortlaufend");
+    common::settle();
+    check(&kiosk, "calendar-scroll");
+}

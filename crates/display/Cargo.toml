@@ -9,7 +9,9 @@ publish.workspace = true
 [dependencies]
 clap.workspace = true
 infokiosk-protocol.workspace = true
+jiff.workspace = true
 reqwest.workspace = true
+serde_json.workspace = true
 slint.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["fs", "macros", "rt", "sync", "time"] }

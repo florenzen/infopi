@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use common::{EventReader, Kiosk, clock_pane, config, demo_pane, lines};
-use infokiosk_protocol::{DisplayEvent, Snapshot, paths};
+use infokiosk_protocol::{DisplayEvent, Layout, Snapshot, paths};
 use infokiosk_server::config::set_value;
 use infokiosk_server::display_api;
 use infokiosk_server::token::{DisplayToken, TOKEN_FILE};
@@ -259,4 +259,78 @@ async fn a_refresh_fetches_right_away_but_not_too_often() {
         .await
         .unwrap();
     assert_eq!(anonymous.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn serves_calendar_events_of_other_months() {
+    let source = MockServer::start().await;
+    let feed = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Chor\r\n\
+        DTSTART;TZID=Europe/Berlin:20261007T180000\r\nDTEND;TZID=Europe/Berlin:20261007T194500\r\n\
+        RRULE:FREQ=WEEKLY\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    Mock::given(path("/cal.ics"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(feed))
+        .mount(&source)
+        .await;
+    let panes = format!(
+        "\n[[pages.panes]]\nid = \"cal\"\ntype = \"calendar\"\n[[pages.panes.settings.calendars]]\nname = \"Familie\"\nurl = \"{}/cal.ics\"\n",
+        source.uri()
+    ) + &clock_pane("clock");
+    let kiosk = Kiosk::start(&config(&panes));
+    let (base, token) = serve(&kiosk).await;
+    let client = reqwest::Client::new();
+    let get = |id: &str, from: &str, to: &str| {
+        client
+            .get(format!("{base}{}", paths::pane_calendar(id, from, to)))
+            .bearer_auth(&token)
+            .send()
+    };
+    // no data yet
+    assert_eq!(
+        get("cal", "2030-05-01", "2030-06-01")
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    kiosk
+        .wait_for("the calendar", |s| {
+            matches!(&s.pages[0].panes[0].layout, Layout::Calendar(_))
+        })
+        .await;
+
+    let response = get("cal", "2030-05-01", "2030-06-01").await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let Layout::Calendar(calendar) = serde_json::from_str(&response.text().await.unwrap()).unwrap()
+    else {
+        panic!("not a calendar");
+    };
+    assert_eq!(
+        (calendar.from.as_str(), calendar.to.as_str()),
+        ("2030-05-01", "2030-06-01")
+    );
+    let starts: Vec<_> = calendar.events.iter().map(|e| e.start.as_str()).collect();
+    assert_eq!(
+        starts,
+        [
+            "2030-05-01T18:00",
+            "2030-05-08T18:00",
+            "2030-05-15T18:00",
+            "2030-05-22T18:00",
+            "2030-05-29T18:00"
+        ]
+    );
+
+    for (id, from, to, status) in [
+        ("clock", "2030-05-01", "2030-06-01", StatusCode::NOT_FOUND),
+        ("nope", "2030-05-01", "2030-06-01", StatusCode::NOT_FOUND),
+        ("cal", "2030-06-01", "2030-05-01", StatusCode::BAD_REQUEST),
+        ("cal", "2030-01-01", "2032-01-01", StatusCode::BAD_REQUEST),
+        ("cal", "2030-02-30", "2030-03-01", StatusCode::BAD_REQUEST),
+    ] {
+        assert_eq!(
+            get(id, from, to).await.unwrap().status(),
+            status,
+            "{id} {from} {to}"
+        );
+    }
 }

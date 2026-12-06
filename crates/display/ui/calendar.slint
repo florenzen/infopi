@@ -1,0 +1,535 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import {
+    CalendarChip,
+    CalendarDay,
+    CalendarItem,
+    CalendarLayout,
+    CalendarView,
+    CalendarWeek,
+    LineData,
+} from "data.slint";
+
+// Days are numbers, counted from 1970-01-01. Rust lays out the views and loads missing
+// months from the server; bumping `revision` makes the bindings that pass it ask again.
+export global CalendarLogic {
+    in property <int> revision;
+    pure callback layout(pane: string, view: CalendarView, day: int, revision: int) -> CalendarLayout;
+    // `steps` days, weeks or months away, by the view
+    pure callback shift(view: CalendarView, day: int, steps: int) -> int;
+    pure callback chips(pane: string, revision: int) -> [CalendarChip];
+    // a model of all weeks the scroll view can show, which fills in as months arrive
+    pure callback weeks(pane: string) -> [CalendarWeek];
+    pure callback week-row(day: int) -> int;
+    pure callback row-day(row: int) -> int;
+    pure callback row-title(pane: string, row: int) -> string;
+    callback toggle(pane: string, calendar: int);
+}
+
+export component ViewSwitch inherits Rectangle {
+    in-out property <CalendarView> view;
+
+    height: Theme.header;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: Theme.surface-pressed;
+    clip: true;
+
+    HorizontalLayout {
+        for option in [
+            { view: CalendarView.day, label: @tr("Day") },
+            { view: CalendarView.week, label: @tr("Week") },
+            { view: CalendarView.month, label: @tr("Month") },
+            { view: CalendarView.scroll, label: @tr("Continuous") },
+        ]: Rectangle {
+            accessible-role: button;
+            accessible-label: option.label;
+            accessible-checked: root.view == option.view;
+            min-width: label.preferred-width + 28px;
+            background: touch.pressed || root.view == option.view ? Theme.surface-pressed : transparent;
+
+            label := Text {
+                text: option.label;
+                font-size: Theme.font-small;
+                font-weight: root.view == option.view ? 700 : 400;
+                color: root.view == option.view ? Theme.text : Theme.text-muted;
+            }
+
+            touch := TouchArea {
+                clicked => {
+                    root.view = option.view;
+                }
+            }
+        }
+    }
+}
+
+component ChipButton inherits Rectangle {
+    in property <CalendarChip> chip;
+    callback clicked;
+
+    accessible-role: checkbox;
+    accessible-label: root.chip.name;
+    accessible-checked: root.chip.shown;
+    height: 40px;
+    min-width: name.preferred-width + 48px;
+    border-radius: self.height / 2;
+    border-width: 2px;
+    border-color: Theme.calendar[root.chip.color];
+    background: touch.pressed ? Theme.surface-pressed : root.chip.shown ? Theme.calendar[root.chip.color] : transparent;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 8px;
+
+        name := Text {
+            vertical-alignment: center;
+            text: root.chip.name;
+            font-size: Theme.font-lesson;
+            color: root.chip.shown ? Theme.text : Theme.text-muted;
+        }
+    }
+
+    // struck through like a cancelled lesson
+    if !root.chip.shown: Rectangle {
+        x: 16px;
+        width: parent.width - 32px;
+        height: 2px;
+        background: Theme.text-muted;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// a line in the month views: a coloured bar for all-day events, a dot and the time otherwise
+component EventChip inherits Rectangle {
+    in property <CalendarItem> item;
+    callback open-detail(LineData);
+
+    accessible-role: button;
+    accessible-label: root.item.all-day ? root.item.title : root.item.time + " " + root.item.title;
+    height: 22px;
+    border-radius: 4px;
+    background: touch.pressed ? Theme.surface-pressed : root.item.all-day ? Theme.calendar[root.item.color] : transparent;
+
+    if !root.item.all-day: Rectangle {
+        x: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        background: Theme.calendar[root.item.color];
+    }
+
+    Text {
+        x: root.item.all-day ? 5px : 15px;
+        width: parent.width - self.x - 3px;
+        vertical-alignment: center;
+        text: root.item.all-day ? root.item.title : root.item.time + " " + root.item.title;
+        font-size: 15px;
+        color: Theme.text;
+        overflow: elide;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.open-detail(root.item.detail);
+        }
+    }
+}
+
+component DayCell inherits Rectangle {
+    in property <CalendarDay> day;
+    callback open-detail(LineData);
+    callback open-day(int);
+
+    background: root.day.today ? Theme.today : transparent;
+
+    // behind the chips, which take their own taps
+    TouchArea {
+        clicked => {
+            root.open-day(root.day.day);
+        }
+    }
+
+    VerticalLayout {
+        alignment: start;
+        padding: 3px;
+        spacing: 2px;
+
+        HorizontalLayout {
+            height: 18px;
+            padding-left: 3px;
+
+            Text {
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                text: root.day.label;
+                font-size: 15px;
+                font-weight: root.day.today ? 700 : 400;
+                color: root.day.today ? Theme.today-text : root.day.outside ? Theme.text-muted : Theme.text;
+                overflow: elide;
+            }
+
+            if root.day.more > 0: Text {
+                vertical-alignment: center;
+                text: "+" + root.day.more;
+                font-size: 14px;
+                color: Theme.text-muted;
+            }
+        }
+
+        for item in root.day.items: EventChip {
+            item: item;
+            open-detail(detail) => {
+                root.open-detail(detail);
+            }
+        }
+    }
+}
+
+component WeekdayHeader inherits Rectangle {
+    in property <[string]> labels;
+
+    for label[i] in root.labels: Text {
+        x: i * root.width / 7;
+        width: root.width / 7;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: label;
+        font-size: 15px;
+        color: Theme.text-muted;
+    }
+}
+
+component MonthGrid inherits Rectangle {
+    in property <CalendarLayout> layout;
+    callback open-detail(LineData);
+    callback open-day(int);
+
+    property <length> head-height: 24px;
+    property <length> cell-width: root.width / 7;
+    property <length> cell-height: (root.height - root.head-height) / max(1, ceil(root.layout.days.length / 7));
+
+    WeekdayHeader {
+        y: 0;
+        height: root.head-height;
+        labels: root.layout.weekdays;
+    }
+
+    for day[i] in root.layout.days: DayCell {
+        x: mod(i, 7) * root.cell-width;
+        y: root.head-height + floor(i / 7) * root.cell-height;
+        width: root.cell-width;
+        height: root.cell-height;
+        day: day;
+        open-detail(detail) => {
+            root.open-detail(detail);
+        }
+        open-day(day) => {
+            root.open-day(day);
+        }
+    }
+
+    for i in 7: Rectangle {
+        x: root.width * i / 7;
+        y: root.head-height;
+        width: 1px;
+        height: root.height - root.head-height;
+        background: Theme.grid;
+    }
+
+    for i in 6: Rectangle {
+        y: root.head-height + i * root.cell-height;
+        height: 1px;
+        background: Theme.grid;
+    }
+}
+
+component TimedBox inherits Rectangle {
+    in property <CalendarItem> item;
+    callback open-detail(LineData);
+
+    accessible-role: button;
+    accessible-label: root.item.title + " " + root.item.time;
+    border-radius: 4px;
+    clip: true;
+    background: touch.pressed ? Theme.surface-pressed : Theme.calendar[root.item.color];
+
+    VerticalLayout {
+        alignment: start;
+        padding: 3px;
+        padding-left: 5px;
+
+        Text {
+            text: root.item.title;
+            font-size: 15px;
+            font-weight: 700;
+            color: Theme.text;
+            overflow: elide;
+        }
+
+        Text {
+            text: root.item.time;
+            font-size: 13px;
+            color: Theme.text;
+            overflow: elide;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.open-detail(root.item.detail);
+        }
+    }
+}
+
+// the day and week views: all-day events as bars over the days, the others on an hour grid
+component TimeGrid inherits Rectangle {
+    in property <CalendarLayout> layout;
+    callback open-detail(LineData);
+    callback open-day(int);
+
+    property <length> label-width: 56px;
+    property <length> head-height: 30px;
+    property <length> bar-height: 24px;
+    property <length> all-day-height: root.layout.all-day-rows * root.bar-height + (root.layout.all-day-rows > 0 ? 4px : 0px);
+    property <length> column-width: (root.width - root.label-width) / max(1, root.layout.days.length);
+    property <length> grid-top: root.head-height + root.all-day-height;
+    // an hour event keeps room for its title
+    property <length> hour-height: max(28px, (root.height - root.grid-top) / max(1, root.layout.hours));
+
+    for day[i] in root.layout.days: Rectangle {
+        x: root.label-width + i * root.column-width;
+        width: root.column-width;
+        border-radius: 6px;
+        background: day.today ? Theme.today : transparent;
+
+        Text {
+            y: 0;
+            height: root.head-height;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            text: day.label;
+            font-size: 16px;
+            font-weight: day.today ? 700 : 400;
+            color: day.today ? Theme.today-text : Theme.text-muted;
+            overflow: elide;
+        }
+
+        TouchArea {
+            y: 0;
+            height: root.head-height;
+            enabled: root.layout.days.length > 1;
+            clicked => {
+                root.open-day(day.day);
+            }
+        }
+    }
+
+    for item in root.layout.all-day: EventChip {
+        x: root.label-width + item.column * root.column-width + 2px;
+        y: root.head-height + item.row * root.bar-height + 1px;
+        width: item.span * root.column-width - 4px;
+        height: root.bar-height - 2px;
+        item: item;
+        open-detail(detail) => {
+            root.open-detail(detail);
+        }
+    }
+
+    Flickable {
+        y: root.grid-top;
+        height: root.height - root.grid-top;
+        content-height: root.layout.hours * root.hour-height;
+
+        for hour[i] in root.layout.hours: Rectangle {
+            y: i * root.hour-height;
+            height: root.hour-height;
+
+            Rectangle {
+                y: 0;
+                height: 1px;
+                background: Theme.grid;
+            }
+
+            Text {
+                x: 0;
+                y: 2px;
+                width: root.label-width - 8px;
+                horizontal-alignment: right;
+                text: (root.layout.first-hour + i < 10 ? "0" : "") + (root.layout.first-hour + i) + ":00";
+                font-size: 14px;
+                color: Theme.text-muted;
+            }
+        }
+
+        for item in root.layout.timed: TimedBox {
+            x: root.label-width + item.column * root.column-width + item.lane * root.column-width / item.lanes + 2px;
+            y: item.start * root.hour-height + 1px;
+            width: root.column-width / item.lanes - 4px;
+            height: max(22px, item.length * root.hour-height - 2px);
+            item: item;
+            open-detail(detail) => {
+                root.open-detail(detail);
+            }
+        }
+    }
+}
+
+component ScrollWeeks inherits Rectangle {
+    in property <string> pane;
+    in property <[string]> weekdays;
+    in property <int> today;
+    // a change scrolls back to today
+    in property <int> jump;
+    out property <string> title: CalendarLogic.row-title(root.pane, root.top-row);
+    callback open-detail(LineData);
+    callback open-day(int);
+    // with the first day of the week at the top
+    callback scrolled(int);
+
+    property <length> head-height: 24px;
+    property <length> row-height: 100px;
+    property <int> top-row: floor(-list.content-y / root.row-height + 0.3);
+
+    function show-today() {
+        list.content-y = -CalendarLogic.week-row(root.today) * root.row-height;
+    }
+
+    init => {
+        root.show-today();
+    }
+    changed jump => {
+        root.show-today();
+    }
+
+    WeekdayHeader {
+        y: 0;
+        height: root.head-height;
+        labels: root.weekdays;
+    }
+
+    list := ListView {
+        y: root.head-height;
+        height: root.height - root.head-height;
+        // touches arrive as pointer events, like a mouse's
+        mouse-drag-pan-enabled: true;
+
+        for week in CalendarLogic.weeks(root.pane): Rectangle {
+            height: root.row-height;
+
+            for day[i] in week.days: DayCell {
+                x: i * parent.width / 7;
+                width: parent.width / 7;
+                height: root.row-height;
+                day: day;
+                open-detail(detail) => {
+                    root.open-detail(detail);
+                }
+                open-day(day) => {
+                    root.open-day(day);
+                }
+            }
+
+            Rectangle {
+                y: 0;
+                height: 1px;
+                background: Theme.grid;
+            }
+        }
+
+        scrolled => {
+            root.scrolled(CalendarLogic.row-day(root.top-row));
+        }
+    }
+}
+
+// the title row with the calendars to switch on and off, and the chosen view
+export component CalendarBody inherits VerticalLayout {
+    in property <string> pane;
+    in property <CalendarView> view;
+    in property <CalendarLayout> layout;
+    in property <int> today;
+    in property <int> jump;
+    callback open-detail(LineData);
+    callback open-day(int);
+    callback scrolled(int);
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        height: 40px;
+        spacing: 8px;
+
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.view == CalendarView.scroll ? scroller.title : root.layout.title;
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.text;
+            overflow: elide;
+        }
+
+        if root.layout.loading && root.view != CalendarView.scroll: Text {
+            vertical-alignment: center;
+            text: @tr("Loading …");
+            font-size: Theme.font-lesson-small;
+            color: Theme.text-muted;
+        }
+
+        for chip[i] in CalendarLogic.chips(root.pane, CalendarLogic.revision): ChipButton {
+            chip: chip;
+            clicked => {
+                CalendarLogic.toggle(root.pane, i);
+            }
+        }
+    }
+
+    Rectangle {
+        height: 456px;
+
+        if root.view == CalendarView.day || root.view == CalendarView.week: TimeGrid {
+            layout: root.layout;
+            open-detail(detail) => {
+                root.open-detail(detail);
+            }
+            open-day(day) => {
+                root.open-day(day);
+            }
+        }
+
+        if root.view == CalendarView.month: MonthGrid {
+            layout: root.layout;
+            open-detail(detail) => {
+                root.open-detail(detail);
+            }
+            open-day(day) => {
+                root.open-day(day);
+            }
+        }
+
+        // kept when hidden, so it stays where it was scrolled to
+        scroller := ScrollWeeks {
+            visible: root.view == CalendarView.scroll;
+            pane: root.pane;
+            weekdays: root.layout.weekdays;
+            today: root.today;
+            jump: root.jump;
+            open-detail(detail) => {
+                root.open-detail(detail);
+            }
+            open-day(day) => {
+                root.open-day(day);
+            }
+            scrolled(day) => {
+                root.scrolled(day);
+            }
+        }
+    }
+}

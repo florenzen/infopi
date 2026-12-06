@@ -1,4 +1,6 @@
-use infokiosk_protocol::{DisplayEvent, Snapshot, VersionMismatch};
+use infokiosk_protocol::{Calendar, DisplayEvent, Snapshot, VersionMismatch};
+
+use crate::calendar::RangeRequest;
 
 /// what the connection reports to the UI
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -6,6 +8,8 @@ pub enum Update {
     Event(DisplayEvent),
     Lost,
     Incompatible(VersionMismatch),
+    /// the answer to a calendar view's request, `None` when it failed
+    CalendarRange(RangeRequest, Option<Box<Calendar>>),
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -37,6 +41,8 @@ impl ClientState {
             }
             Update::Lost => {}
             Update::Incompatible(mismatch) => self.connection = Connection::Incompatible(mismatch),
+            // not part of the server's state, the UI keeps it
+            Update::CalendarRange(..) => {}
         }
     }
 

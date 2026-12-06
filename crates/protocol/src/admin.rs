@@ -180,6 +180,10 @@ pub enum FieldKind {
     List,
     /// write-only, see [`SecretChange`]
     Secret,
+    /// a list of tables with these fields, never secrets; errors name `key.index.field`
+    Records {
+        fields: Vec<FieldInfo>,
+    },
 }
 
 /// in characters

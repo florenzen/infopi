@@ -96,10 +96,11 @@ export component RefreshButton inherits Rectangle {
 export component WeekButton inherits Rectangle {
     in property <bool> forward;
     in property <bool> enabled;
+    in property <string> label: root.forward ? @tr("Next week") : @tr("Previous week");
     callback clicked;
 
     accessible-role: button;
-    accessible-label: root.forward ? @tr("Next week") : @tr("Previous week");
+    accessible-label: root.label;
     width: 64px;
     height: Theme.header;
     border-radius: 8px;

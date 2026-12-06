@@ -97,6 +97,7 @@ pub struct PaneStatus {
 pub enum Layout {
     Text { lines: Vec<TextLine> },
     Timetable(Timetable),
+    Calendar(Box<Calendar>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -170,4 +171,87 @@ pub enum LessonState {
     /// a substitution, another room or another time
     Changed,
     Cancelled,
+}
+
+/// The events of a date range; the display lays out its views itself. Days outside the
+/// range it asks for with [`crate::paths::pane_calendar`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Calendar {
+    pub calendars: Vec<CalendarInfo>,
+    /// the first day covered, like `2026-11-01`
+    pub from: String,
+    /// the day after the last day covered
+    pub to: String,
+    pub today: String,
+    pub labels: CalendarLabels,
+    /// sorted by start; one entry per occurrence of a repeating event
+    pub events: Vec<CalendarEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CalendarInfo {
+    pub name: String,
+    pub color: CalendarColor,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CalendarColor {
+    #[default]
+    Blue,
+    Green,
+    Red,
+    Orange,
+    Purple,
+    Teal,
+    Pink,
+    Yellow,
+}
+
+impl CalendarColor {
+    pub const ALL: [Self; 8] = [
+        Self::Blue,
+        Self::Green,
+        Self::Red,
+        Self::Orange,
+        Self::Purple,
+        Self::Teal,
+        Self::Pink,
+        Self::Yellow,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Blue => "blue",
+            Self::Green => "green",
+            Self::Red => "red",
+            Self::Orange => "orange",
+            Self::Purple => "purple",
+            Self::Teal => "teal",
+            Self::Pink => "pink",
+            Self::Yellow => "yellow",
+        }
+    }
+}
+
+/// names in the configured language, so the display can label any day
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CalendarLabels {
+    /// short, from Monday
+    pub weekdays: Vec<String>,
+    /// from January
+    pub months: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CalendarEvent {
+    /// index into `calendars`
+    pub calendar: u32,
+    pub title: String,
+    pub all_day: bool,
+    /// in the kiosk's time zone: `2026-12-05T18:30`, or `2026-12-05` for all-day events
+    pub start: String,
+    /// exclusive, in the same form as `start`
+    pub end: String,
+    pub detail: Detail,
 }

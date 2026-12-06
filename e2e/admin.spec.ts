@@ -13,6 +13,15 @@ test.afterEach(() => {
   display.close();
 });
 
+// all browsers share one server, so each picks its own names and values
+function project(): string {
+  return test.info().project.name;
+}
+
+function projectIndex(): number {
+  return test.info().config.projects.findIndex((p) => p.name === project());
+}
+
 async function login(page: Page): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("User name").fill(USER);
@@ -27,12 +36,13 @@ test("a changed setting reaches the display right away", async ({ page }) => {
   await page.getByRole("link", { name: "Settings" }).click();
   const timeout = page.getByLabel("Blank the screen after");
   await expect(timeout).not.toHaveValue("");
-  await timeout.fill("1234");
+  const seconds = 1234 + projectIndex();
+  await timeout.fill(String(seconds));
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status")).toContainText("Saved");
 
   expect(await display.next("settings-changed")).toMatchObject({
-    blank_timeout_seconds: 1234,
+    blank_timeout_seconds: seconds,
   });
 });
 
@@ -58,10 +68,10 @@ test("panes come from a generated form, their secrets stay on the server", async
     }
   });
 
-  await page.getByLabel("Title").fill("E2E page");
+  await page.getByLabel("Title").fill(`E2E page ${project()}`);
   await page.getByRole("button", { name: "Add", exact: true }).click();
   const card = page.locator("section.page", {
-    has: page.getByRole("heading", { name: "E2E page" }),
+    has: page.getByRole("heading", { name: `E2E page ${project()}` }),
   });
   await card.getByRole("link", { name: "Add a pane" }).click();
 
@@ -72,7 +82,7 @@ test("panes come from a generated form, their secrets stay on the server", async
 
   await expect(card.getByRole("link", { name: "Demo (HTTP)" })).toBeVisible();
   await display.next("layout-changed", (data) =>
-    JSON.stringify(data).includes("E2E page"),
+    JSON.stringify(data).includes(`E2E page ${project()}`),
   );
 
   await card.getByRole("link", { name: "Demo (HTTP)" }).click();
@@ -86,4 +96,61 @@ test("panes come from a generated form, their secrets stay on the server", async
   for (const event of display.events) {
     expect(event.data).not.toContain(secret);
   }
+});
+
+test("a calendar pane holds a list of calendars", async ({ page }) => {
+  await page.getByLabel("Title").fill(`E2E calendars ${project()}`);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const card = page.locator("section.page", {
+    has: page.getByRole("heading", { name: `E2E calendars ${project()}` }),
+  });
+  await card.getByRole("link", { name: "Add a pane" }).click();
+  await page.getByLabel("Type").selectOption({ label: "Calendar" });
+
+  // a required list starts with one entry
+  const entries = page.locator("fieldset.record");
+  await expect(entries).toHaveCount(1);
+  await entries.nth(0).getByLabel("Name").fill("Family");
+  await entries
+    .nth(0)
+    .getByLabel("Calendar address")
+    .fill("http://127.0.0.1:9/a.ics");
+  await entries.nth(0).getByLabel("Hide events").fill("private\ninternal");
+  await page.getByRole("button", { name: "Add entry" }).click();
+  await entries.nth(1).getByLabel("Name").fill("School");
+  await entries
+    .nth(1)
+    .getByLabel("Calendar address")
+    .fill("webcal://127.0.0.1:9/b.ics");
+  await entries.nth(1).getByLabel("Colour").selectOption("orange");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  // the server names the entry and field
+  await expect(entries.nth(1).locator(".field-error")).toBeVisible();
+  await expect(entries.nth(0).locator(".field-error")).toHaveCount(0);
+  await entries
+    .nth(1)
+    .getByLabel("Calendar address")
+    .fill("http://127.0.0.1:9/b.ics");
+  await entries.nth(1).getByRole("button", { name: "Move up" }).click();
+  await expect(entries.nth(0).getByLabel("Name")).toHaveValue("School");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(card.getByRole("link", { name: "Calendar" })).toBeVisible();
+  const event = await display.next("layout-changed", (data) =>
+    JSON.stringify(data).includes(`E2E calendars ${project()}`),
+  );
+  expect(JSON.stringify(event)).not.toContain("127.0.0.1:9");
+
+  await card.getByRole("link", { name: "Calendar" }).click();
+  await expect(entries).toHaveCount(2);
+  await expect(entries.nth(0).getByLabel("Name")).toHaveValue("School");
+  await expect(entries.nth(0).getByLabel("Colour")).toHaveValue("orange");
+  await expect(entries.nth(1).getByLabel("Hide events")).toHaveValue(
+    "private\ninternal",
+  );
+
+  await entries.nth(0).getByRole("button", { name: "Remove entry" }).click();
+  await expect(entries).toHaveCount(1);
+  await expect(entries.nth(0).getByLabel("Name")).toHaveValue("Family");
 });

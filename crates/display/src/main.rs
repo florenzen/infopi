@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use clap::Parser;
 use infokiosk_display::backlight::{self, Backlight, NoBacklight, SysfsBacklight};
 use infokiosk_display::connection::{self, Options};
-use infokiosk_display::state::ClientState;
+use infokiosk_display::state::{ClientState, Update};
 use infokiosk_display::ui::{MainWindow, Ui};
 use slint::ComponentHandle;
 use tokio::sync::mpsc;
@@ -71,6 +71,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let (updates, mut received) = mpsc::unbounded_channel();
     let (refreshes, refresh_requests) = mpsc::unbounded_channel();
+    let (calendar_requests, calendar_receiver) = mpsc::unbounded_channel();
+    ui.set_calendar_requests(calendar_requests);
     window.on_refresh_pane(move |id| {
         let _ = refreshes.send(id.to_string());
     });
@@ -85,19 +87,26 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .expect("the Tokio runtime starts")
                 .block_on(async {
                     tokio::join!(
-                        connection::run(options.clone(), updates),
-                        connection::send_refreshes(options, refresh_requests),
+                        connection::run(options.clone(), updates.clone()),
+                        connection::send_refreshes(options.clone(), refresh_requests),
+                        connection::fetch_calendars(options, calendar_receiver, updates),
                     )
                 });
         })?;
 
     slint::spawn_local(async move {
         let mut state = ClientState::default();
+        let apply = |state: &mut ClientState, update: Update| match update {
+            Update::CalendarRange(request, calendar) => {
+                ui.add_calendar_range(&request, calendar.as_deref());
+            }
+            update => state.apply(update),
+        };
         while let Some(update) = received.recv().await {
-            state.apply(update);
+            apply(&mut state, update);
             // one redraw for a burst of events
             while let Ok(update) = received.try_recv() {
-                state.apply(update);
+                apply(&mut state, update);
             }
             ui.show(&state);
         }

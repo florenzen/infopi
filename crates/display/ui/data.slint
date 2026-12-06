@@ -3,6 +3,15 @@
 export enum LayoutKind {
     text,
     timetable,
+    calendar,
+}
+
+export enum CalendarView {
+    day,
+    week,
+    month,
+    // weeks at the scale of the month view, scrolling without end
+    scroll,
 }
 
 export enum LessonState {
@@ -63,6 +72,65 @@ export struct TimetableData {
     current: int,
 }
 
+// one event as the calendar views place it; each view uses its own fields
+export struct CalendarItem {
+    title: string,
+    // a start time, or a time range in the day and week views
+    time: string,
+    all-day: bool,
+    // index into Theme.calendar
+    color: int,
+    detail: LineData,
+    // all-day bars of the week view: the columns and row they cover
+    column: int,
+    span: int,
+    row: int,
+    // timed events of the day and week views, in hours from the first hour shown
+    start: float,
+    length: float,
+    lane: int,
+    lanes: int,
+}
+
+export struct CalendarDay {
+    // the weekday and day in the day and week views, the day's number in the month views
+    label: string,
+    // days since 1970-01-01
+    day: int,
+    today: bool,
+    // in the month views: a day of the month before or after
+    outside: bool,
+    // the month views' chips
+    items: [CalendarItem],
+    // events without a chip
+    more: int,
+}
+
+export struct CalendarLayout {
+    title: string,
+    // from Monday
+    weekdays: [string],
+    has-today: bool,
+    // some events are still on their way
+    loading: bool,
+    days: [CalendarDay],
+    all-day: [CalendarItem],
+    all-day-rows: int,
+    timed: [CalendarItem],
+    first-hour: int,
+    hours: int,
+}
+
+export struct CalendarWeek {
+    days: [CalendarDay],
+}
+
+export struct CalendarChip {
+    name: string,
+    color: int,
+    shown: bool,
+}
+
 export struct PaneData {
     id: string,
     title: string,
@@ -76,6 +144,8 @@ export struct PaneData {
     text-lines: [LineData],
     // only used when kind is timetable
     timetable: TimetableData,
+    // only used when kind is calendar: today as days since 1970-01-01
+    calendar-today: int,
 }
 
 export struct PageData {
