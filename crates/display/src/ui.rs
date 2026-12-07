@@ -49,7 +49,7 @@ impl Ui {
         let pages = Rc::new(VecModel::default());
         window.set_pages(pages.clone().into());
         window.set_client_api_version(API_VERSION as i32);
-        window.set_version(env!("CARGO_PKG_VERSION").into());
+        window.set_version(infokiosk_protocol::VERSION.into());
         let calendars = Calendars::new();
         connect_calendars(&window, &calendars);
         let departures = departures::Store::new();

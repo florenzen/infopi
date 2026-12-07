@@ -66,9 +66,26 @@ unsafe_code = "deny"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 
+# Full debug info only for our own crates. With it for all, every test binary linking
+# Slint was over 400 MB. Backtraces into dependencies still show file and line.
+[profile.dev.package."*"]
+debug = "line-tables-only"
+
 # password hashing takes many seconds unoptimized, too slow for tests and dev logins
 [profile.dev.package.argon2]
 opt-level = 3
 
 [profile.dev.package.blake2]
 opt-level = 3
+
+# thin, not fat: fat LTO runs on one core and took twice as long, for binaries a quarter smaller
+[profile.release]
+lto = "thin"
+strip = true
+
+# the admin app: size over speed, it's downloaded over Wi-Fi and does little work
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1

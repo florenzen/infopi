@@ -25,7 +25,9 @@
   "mounts": [
     "source=infokiosk-cargo-registry,target=/usr/local/cargo/registry,type=volume",
     "source=infokiosk-cargo-git,target=/usr/local/cargo/git,type=volume",
-    "source=infokiosk-claude-home,target=/home/vscode/.claude,type=volume"
+    "source=infokiosk-claude-home,target=/home/vscode/.claude,type=volume",
+    // build output off the host mount, which makes builds about 40 % slower
+    "source=infokiosk-target,target=${containerWorkspaceFolder}/target,type=volume"
   ],
   "customizations": {
     "vscode": {
@@ -50,5 +52,6 @@
       ]
     }
   },
-  "postCreateCommand": "npm install -g npm@12.2.3 && npm install && npx playwright install --with-deps chromium firefox webkit && pre-commit install --install-hooks"
+  // the target volume is created belonging to root
+  "postCreateCommand": "sudo chown vscode:vscode target && npm install -g npm@12.2.3 && npm install && npx playwright install --with-deps chromium firefox webkit && pre-commit install --install-hooks"
 }

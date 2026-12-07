@@ -389,7 +389,7 @@ async fn change_password(
 
 async fn info() -> Json<ServerInfo> {
     Json(ServerInfo {
-        version: env!("CARGO_PKG_VERSION").to_owned(),
+        version: infokiosk_protocol::VERSION.to_owned(),
         display_api_version: API_VERSION,
     })
 }

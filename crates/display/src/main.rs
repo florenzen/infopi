@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::error::Error;
+use std::io::IsTerminal;
 use std::path::PathBuf;
 
 use clap::Parser;
@@ -56,10 +57,12 @@ fn open_backlight(choice: Option<&str>) -> Result<Box<dyn Backlight>, Box<dyn Er
 fn main() -> Result<(), Box<dyn Error>> {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        // no color codes in the journal
+        .with_ansi(std::io::stdout().is_terminal())
         .init();
     let args = Args::parse();
     tracing::info!(
-        version = env!("CARGO_PKG_VERSION"),
+        version = infokiosk_protocol::VERSION,
         api_version = infokiosk_protocol::API_VERSION,
         server = args.server,
         "starting"

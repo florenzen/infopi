@@ -19,6 +19,12 @@ pub use view::{
 /// both sides refuse to talk on a version mismatch
 pub const API_VERSION: u32 = 1;
 
+/// `git describe` output when built with `just build`, the crate version otherwise
+pub const VERSION: &str = match option_env!("INFOKIOSK_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
 pub mod paths {
     pub const SNAPSHOT: &str = "/api/v1/display/snapshot";
     pub const EVENTS: &str = "/api/v1/display/events";

@@ -6,7 +6,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Infokiosk</title>
-    <link data-trunk rel="rust" data-wasm-opt="z" />
+    <!-- the WebAssembly features Rust enables by default, wasm-opt rejects them unless told -->
+    <link
+      data-trunk
+      rel="rust"
+      data-wasm-opt="z"
+      data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue"
+    />
     <link data-trunk rel="css" href="style/main.css" />
     <link data-trunk rel="icon" href="assets/favicon.png" />
     <link data-trunk rel="copy-file" href="assets/apple-touch-icon.png" />

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::error::Error;
+use std::io::IsTerminal;
 use std::io::Read;
 use std::net::SocketAddr;
 use std::os::unix::fs::MetadataExt;
@@ -109,6 +110,8 @@ struct ServeArgs {
 async fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        // no color codes in the journal
+        .with_ansi(std::io::stdout().is_terminal())
         .init();
     let result = match Cli::parse().command {
         Command::Serve(args) => serve(args).await,
@@ -124,7 +127,7 @@ async fn main() -> ExitCode {
 
 async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
     info!(
-        version = env!("CARGO_PKG_VERSION"),
+        version = infokiosk_protocol::VERSION,
         api_version = infokiosk_protocol::API_VERSION,
         data_dir = %args.data_dir.display(),
         "starting"

@@ -7,6 +7,10 @@ data_dir := ".dev/data"
 # the dev server binds its own port, port 81 needs privileges
 server_url := "http://127.0.0.1:8081"
 display_args := "--server " + server_url + " --token-file " + data_dir + "/display-token"
+# the Pi and the test VM; another architecture needs only its triple here, plus its libraries and linker
+TARGET := "aarch64-unknown-linux-gnu"
+# Debian Trixie's
+GLIBC_MAX := "2.41"
 translations := "crates/display/ui/translations/*/LC_MESSAGES/infokiosk-display.po"
 # `just web` serves the app from there and proxies the API, so the server must accept its requests
 server_args := "serve --dev --data-dir " + data_dir + " --allowed-origin http://localhost:8080,http://127.0.0.1:8080"
@@ -100,7 +104,25 @@ fmt:
     leptosfmt --quiet crates/web
     cargo fmt --all
 
-# build release binaries for this machine; the server embeds the web app, so that comes first
+# build both release binaries into dist/TARGET/; the server embeds the web app, so that comes first
 build:
-    cd crates/web && trunk build --release
-    cargo build --release --workspace --exclude infokiosk-web
+    #!/usr/bin/env bash
+    set -euo pipefail
+    (cd crates/web && trunk build --release --cargo-profile wasm-release)
+    # a release tag like v1.2.0 shows as 1.2.0, without tags it's the commit hash
+    version=$(git describe --tags --always --dirty | sed 's/^v//')
+    INFOKIOSK_VERSION=$version cargo build --release --target {{ TARGET }} \
+        -p infokiosk-server -p infokiosk-display
+    out=dist/{{ TARGET }}
+    mkdir -p "$out"
+    for bin in infokiosk-server infokiosk-display; do
+        cp target/{{ TARGET }}/release/$bin "$out/"
+        # the Pi runs Debian Trixie: a newer glibc symbol would fail at startup there
+        needed=$(objdump -T "$out/$bin" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+        if [ "$(printf '%s\n' "$needed" {{ GLIBC_MAX }} | sort -V | tail -1)" != {{ GLIBC_MAX }} ]; then
+            echo "$bin needs glibc $needed, the target has {{ GLIBC_MAX }}" >&2
+            exit 1
+        fi
+        echo "$out/$bin: $(du -h "$out/$bin" | cut -f1), glibc $needed"
+    done
+    echo "version $version"

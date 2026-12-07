@@ -103,7 +103,7 @@ async fn serves_the_api_over_https_with_the_dev_certificate() {
             .unwrap();
         assert_eq!(response.status(), StatusCode::OK, "{host}");
         let info: ServerInfo = json(response).await;
-        assert_eq!(info.version, env!("CARGO_PKG_VERSION"));
+        assert_eq!(info.version, infokiosk_protocol::VERSION);
         assert_eq!(info.display_api_version, API_VERSION);
     }
 
