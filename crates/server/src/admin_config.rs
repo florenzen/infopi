@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! changes to `config.toml` and `secrets.toml` from the admin app, keeping the file's comments
 
 use std::collections::HashSet;

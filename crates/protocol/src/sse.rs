@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 /// one dispatched message of a Server-Sent Events stream
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SseMessage {

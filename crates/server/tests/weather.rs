@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The weather pane against a mock server with a forecast recorded from Open-Meteo for
 //! Berlin, warnings shaped like Bright Sky's from real DWD warnings with moved times, and
 //! places from Photon.

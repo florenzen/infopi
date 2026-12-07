@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Florian Lorenzen
+# SPDX-License-Identifier: MIT
+
 app-title = Infokiosk
 app-subtitle = Administration
 language = Language

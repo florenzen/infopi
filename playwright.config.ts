@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 import { defineConfig, devices } from "@playwright/test";
 import { ADMIN_ADDR } from "./e2e/env.ts";
 

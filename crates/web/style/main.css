@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Florian Lorenzen
+ * SPDX-License-Identifier: MIT
+ */
+
 /* mobile first: the base rules are for phones, wider screens get more room below */
 
 :root {

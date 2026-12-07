@@ -1,5 +1,6 @@
 {
   "private": true,
+  "license": "MIT",
   "description": "Node-based dev tooling (formatters, linters). Installed by the devcontainer's postCreateCommand.",
   "type": "module",
   "devDependencies": {

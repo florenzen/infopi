@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The calendar pane against a mock server with made-up ICS feeds, shaped like what
 //! posteo.de and other providers serve.
 

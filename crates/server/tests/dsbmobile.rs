@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The DSBmobile pane against a mock server with Untis pages recorded from a real school
 //! in December 2026, with the school and teachers anonymized.
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 // Starts the real server for the Playwright tests: a fresh data directory with one
 // user, its own ports so a running `just server` doesn't get in the way.
 import { spawn, spawnSync } from "node:child_process";

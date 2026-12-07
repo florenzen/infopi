@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The departures pane against a mock server with answers shaped like those of
 //! v6.bvg.transport.rest, trimmed to a few departures at a made-up stop.
 

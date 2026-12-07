@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use slint_build::{CompilerConfiguration, DefaultTranslationContext};
 
 fn main() {

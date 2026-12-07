@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use infokiosk_protocol::Language;
 use leptos::prelude::*;
 use leptos_router::components::{A, Route, Router, Routes};

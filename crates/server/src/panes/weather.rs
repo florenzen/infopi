@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! Weather for one place: the forecast from Open-Meteo, and the official warnings of the
 //! DWD (Germany's weather service) through Bright Sky. Places are found with Photon,
 //! a search over OpenStreetMap.

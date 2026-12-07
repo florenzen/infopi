@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The calendar views. The server sends the events of whole months; this lays them out
 //! for the day, week and month views and asks for months the views need but lack.
 

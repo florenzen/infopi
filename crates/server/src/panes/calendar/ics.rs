@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The events of an iCalendar file (RFC 5545) and their occurrences in a date range.
 //!
 //! Recurrences are expanded in the wall-clock time of the event's own time zone, with

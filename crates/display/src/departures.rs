@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The departures panes. The snapshot holds the coming departures; for other times this
 //! asks the server, and it keeps the lines picked on the kiosk until a restart.
 

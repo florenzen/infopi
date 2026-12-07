@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use toml_edit::{DocumentMut, Item};
 
 use super::edit::set_value;

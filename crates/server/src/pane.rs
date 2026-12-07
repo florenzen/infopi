@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use std::future::Future;
 use std::marker::PhantomData;
 use std::pin::Pin;

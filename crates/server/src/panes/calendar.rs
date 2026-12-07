@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! Calendars from iCalendar (ICS) feeds, for the display's day, week and month views.
 
 mod ics;

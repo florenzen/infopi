@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use std::collections::HashSet;
 
 use infokiosk_protocol::{Detail, Language, Layout, TextLine};

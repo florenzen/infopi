@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;

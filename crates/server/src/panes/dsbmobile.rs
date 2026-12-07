@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! Substitution plans from DSBmobile, published there as Untis HTML pages, filtered by class.
 
 use std::collections::BTreeMap;

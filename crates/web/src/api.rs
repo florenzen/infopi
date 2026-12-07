@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use std::cell::Cell;
 
 use gloo_net::http::{Request, RequestBuilder, Response};

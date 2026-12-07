@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! request and response types of the admin API, used by the server and the web frontend
 
 use std::collections::BTreeMap;

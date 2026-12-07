@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource, FluentValue};
 use infokiosk_protocol::Language;
 use leptos::prelude::*;

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 #![allow(dead_code, reason = "each test file uses a different part")]
 
 use std::collections::VecDeque;

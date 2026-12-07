@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Florian Lorenzen
+# SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
 "Project-Id-Version: infokiosk-display\n"

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use crate::{DisplaySettings, PaneView, Snapshot};
 
 /// the events of the SSE stream at [`crate::paths::EVENTS`]

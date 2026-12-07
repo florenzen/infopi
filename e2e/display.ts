@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DATA_DIR, DISPLAY_ADDR } from "./env.ts";

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use infokiosk_protocol::{
     API_VERSION, Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Detail,
     DisplayEvent, DisplaySettings, EventError, InstanceId, Language, Layout, LessonState, Page,

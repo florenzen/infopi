@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! Departures from a public transport stop in Berlin, from the BVG's HAFAS through the
 //! community API at v6.bvg.transport.rest. It covers S-Bahn and regional trains too.
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The calendar pane's views, paging and loading of months the snapshot lacks.
 
 mod common;

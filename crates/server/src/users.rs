@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! the admin users in `users.toml`, shared by the web app and the `user` CLI commands
 
 use std::fs::{File, OpenOptions};

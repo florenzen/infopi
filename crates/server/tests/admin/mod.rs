@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! A test server for the admin app, with a clock the tests move forward,
 //! and a minimal browser that keeps the session cookie and sends `Origin`.
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 pub mod admin_api;
 pub mod admin_app;
 pub mod admin_config;

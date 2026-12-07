@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! admin sessions, login rate limiting and the `Origin` check
 
 use std::collections::{HashMap, VecDeque};

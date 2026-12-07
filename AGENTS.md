@@ -20,6 +20,20 @@ Examples of the current setup:
 
 Where no suitable tool exists, or only with disproportionate effort, partial coverage is fine; say what is missing. Example: `requirements-dev.txt` only gets sorted by `requirements-txt-fixer`, with no linter and no editor formatter, and that is ok.
 
+## License header
+
+The project is under the MIT license (`LICENSE.md`). Every new source file starts with this header, in the file's comment syntax:
+
+```rust
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+```
+
+- **Covered:** Rust, Slint, TypeScript, JavaScript, CSS, HTML, Fluent (`.ftl`) and gettext (`.po`) files. The `license-header` pre-commit hook rejects such files without the header.
+- **Placement:** in the first lines. In HTML after the doctype; in `.po` files directly above the header entry, without a blank line, so `msgmerge` keeps it.
+- **Not covered:** test fixtures (recorded data) and third-party files like the fonts and weather icons, which keep their own license files.
+- **The header doesn't count as a comment** in the sense of the next section: write it exactly like this.
+
 ## Comments in source code
 
 Applies to all code and config files: Rust (including `///` and `//!` doc comments), Slint, TOML, YAML, JSON with comments, Dockerfiles, the `justfile`, shell scripts.

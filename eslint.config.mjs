@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 import js from "@eslint/js";
 import playwright from "eslint-plugin-playwright";
 import { defineConfig } from "eslint/config";

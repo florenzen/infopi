@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");

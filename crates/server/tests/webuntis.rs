@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The WebUntis pane against a mock server that answers with responses recorded from a
 //! real school in December 2026.
 

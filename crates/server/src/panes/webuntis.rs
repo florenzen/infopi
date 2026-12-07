@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 //! The week's timetable of a class from WebUntis, through its JSON-RPC API.
 
 use std::collections::HashMap;

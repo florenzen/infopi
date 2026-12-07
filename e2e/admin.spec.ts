@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 import { expect, test, type Page } from "@playwright/test";
 import { DisplayEvents } from "./display.ts";
 import { PASSWORD, USER } from "./env.ts";

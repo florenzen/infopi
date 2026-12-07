@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Florian Lorenzen
+# SPDX-License-Identifier: MIT
+
 time-now = now
 time-in-minutes = in { $minutes } min
 time-minutes-ago = { $minutes } min ago

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Florian Lorenzen
+// SPDX-License-Identifier: MIT
+
 use toml_edit::{Item, Value};
 
 /// Assigning `value(..)` directly would drop the old value's decor, i.e. a

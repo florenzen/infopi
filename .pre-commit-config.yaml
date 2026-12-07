@@ -24,6 +24,15 @@ repos:
 
   - repo: local
     hooks:
+      - id: license-header
+        name: SPDX license header
+        entry: >-
+          bash -c 'missing=$(grep -L "SPDX-License-Identifier: MIT" "$@");
+          [ -z "$missing" ] || { echo "no SPDX license header:"; echo "$missing"; exit 1; }' --
+        language: system
+        files: \.(rs|slint|ts|js|mjs|css|html|ftl|po)$
+        # recorded test data, not our work
+        exclude: /tests/fixtures/
       - id: prettier
         name: prettier (JSON, YAML, Markdown, CSS, HTML, TypeScript, JavaScript)
         entry: node_modules/.bin/prettier --write --ignore-unknown
