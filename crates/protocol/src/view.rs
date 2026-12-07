@@ -99,6 +99,7 @@ pub enum Layout {
     Timetable(Timetable),
     Calendar(Box<Calendar>),
     Departures(Box<Departures>),
+    Weather(Box<Weather>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -311,4 +312,115 @@ pub enum Product {
     #[default]
     #[serde(other)]
     Other,
+}
+
+/// The forecast for one place, all values formatted with their units. Wind directions
+/// are in degrees, where the wind comes from, like on a weather map.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Weather {
+    pub place: String,
+    /// the official ones in force or announced, the most severe first
+    pub warnings: Vec<WeatherWarning>,
+    pub now: WeatherNow,
+    /// from the current hour on
+    pub hours: Vec<WeatherHour>,
+    /// from today on
+    pub days: Vec<WeatherDay>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WeatherWarning {
+    pub severity: WarningSeverity,
+    pub title: String,
+    /// when it applies, like "bis morgen, 07:00"
+    pub time: String,
+    pub detail: Detail,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WarningSeverity {
+    Moderate,
+    Severe,
+    Extreme,
+    /// also for levels from a newer server
+    #[default]
+    #[serde(other)]
+    Minor,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WeatherNow {
+    pub icon: WeatherIcon,
+    pub condition: String,
+    pub temperature: String,
+    pub feels_like: String,
+    pub wind: String,
+    pub wind_direction: Option<u16>,
+    pub gusts: String,
+    pub humidity: String,
+    pub pressure: String,
+    pub cloud_cover: String,
+    pub precipitation: String,
+    /// today's, empty in polar day or night
+    pub sunrise: String,
+    pub sunset: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WeatherHour {
+    /// like `14:00`
+    pub time: String,
+    pub icon: WeatherIcon,
+    pub temperature: String,
+    /// empty when none is expected
+    pub precipitation: String,
+    pub probability: String,
+    pub wind: String,
+    pub wind_direction: Option<u16>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WeatherDay {
+    /// like "Heute" or "Mi. 9."
+    pub label: String,
+    pub today: bool,
+    pub icon: WeatherIcon,
+    pub condition: String,
+    pub max: String,
+    pub min: String,
+    /// empty when none is expected
+    pub precipitation: String,
+    pub probability: String,
+    pub wind: String,
+    pub wind_direction: Option<u16>,
+    pub sunrise: String,
+    pub sunset: String,
+    pub detail: Detail,
+}
+
+/// the pictures the display has for the weather
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WeatherIcon {
+    ClearDay,
+    ClearNight,
+    PartlyCloudyDay,
+    PartlyCloudyNight,
+    Overcast,
+    Fog,
+    Drizzle,
+    Rain,
+    Sleet,
+    Snow,
+    ShowersDay,
+    ShowersNight,
+    SnowShowersDay,
+    SnowShowersNight,
+    Thunderstorms,
+    Hail,
+    /// also for pictures from a newer server
+    #[default]
+    #[serde(other)]
+    Unknown,
 }

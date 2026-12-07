@@ -453,6 +453,7 @@ pub static PANE_TYPES: &[&dyn DynPaneType] = &[
     &Erased::<panes::demo_http::DemoHttp>::NEW,
     &Erased::<panes::departures::Departures>::NEW,
     &Erased::<panes::dsbmobile::DsbMobile>::NEW,
+    &Erased::<panes::weather::Weather>::NEW,
     &Erased::<panes::webuntis::WebUntis>::NEW,
 ];
 

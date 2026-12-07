@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use infokiosk_protocol::{
     API_VERSION, Departures, Detail, Language, Layout, Page, PaneView, TextLine, Timetable,
-    TimetableLesson, TimetableWeek,
+    TimetableLesson, TimetableWeek, WarningSeverity, Weather, WeatherIcon as Icon,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
@@ -322,6 +322,16 @@ fn pane_data(pane: &PaneView) -> PaneData {
             TimetableData::default(),
             0,
         ),
+        Layout::Weather(_) => (
+            LayoutKind::Weather,
+            ModelRc::default(),
+            TimetableData::default(),
+            0,
+        ),
+    };
+    let weather = match &pane.layout {
+        Layout::Weather(weather) => weather_data(weather),
+        _ => WeatherData::default(),
     };
     PaneData {
         id: pane.instance_id.0.as_str().into(),
@@ -340,6 +350,87 @@ fn pane_data(pane: &PaneView) -> PaneData {
         text_lines,
         timetable,
         calendar_today,
+        weather,
+    }
+}
+
+fn weather_data(weather: &Weather) -> WeatherData {
+    let direction = |degrees: Option<u16>| degrees.map_or(-1, i32::from);
+    let now = &weather.now;
+    WeatherData {
+        place: weather.place.as_str().into(),
+        warnings: model(weather.warnings.iter().map(|w| WeatherWarningData {
+            level: match w.severity {
+                WarningSeverity::Minor => 0,
+                WarningSeverity::Moderate => 1,
+                WarningSeverity::Severe => 2,
+                WarningSeverity::Extreme => 3,
+            },
+            title: w.title.as_str().into(),
+            time: w.time.as_str().into(),
+            detail: detail_data(&w.detail),
+        })),
+        now: WeatherNowData {
+            icon: weather_icon(now.icon),
+            condition: now.condition.as_str().into(),
+            temperature: now.temperature.as_str().into(),
+            feels_like: now.feels_like.as_str().into(),
+            wind: now.wind.as_str().into(),
+            wind_direction: direction(now.wind_direction),
+            gusts: now.gusts.as_str().into(),
+            humidity: now.humidity.as_str().into(),
+            pressure: now.pressure.as_str().into(),
+            cloud_cover: now.cloud_cover.as_str().into(),
+            precipitation: now.precipitation.as_str().into(),
+            sunrise: now.sunrise.as_str().into(),
+            sunset: now.sunset.as_str().into(),
+        },
+        hours: model(weather.hours.iter().map(|h| WeatherHourData {
+            time: h.time.as_str().into(),
+            icon: weather_icon(h.icon),
+            temperature: h.temperature.as_str().into(),
+            precipitation: h.precipitation.as_str().into(),
+            probability: h.probability.as_str().into(),
+            wind: h.wind.as_str().into(),
+            wind_direction: direction(h.wind_direction),
+        })),
+        days: model(weather.days.iter().map(|d| WeatherDayData {
+            label: d.label.as_str().into(),
+            today: d.today,
+            icon: weather_icon(d.icon),
+            condition: d.condition.as_str().into(),
+            max: d.max.as_str().into(),
+            min: d.min.as_str().into(),
+            precipitation: d.precipitation.as_str().into(),
+            probability: d.probability.as_str().into(),
+            wind: d.wind.as_str().into(),
+            wind_direction: direction(d.wind_direction),
+            sunrise: d.sunrise.as_str().into(),
+            sunset: d.sunset.as_str().into(),
+            detail: detail_data(&d.detail),
+        })),
+    }
+}
+
+fn weather_icon(icon: Icon) -> WeatherIcon {
+    match icon {
+        Icon::ClearDay => WeatherIcon::ClearDay,
+        Icon::ClearNight => WeatherIcon::ClearNight,
+        Icon::PartlyCloudyDay => WeatherIcon::PartlyCloudyDay,
+        Icon::PartlyCloudyNight => WeatherIcon::PartlyCloudyNight,
+        Icon::Overcast => WeatherIcon::Overcast,
+        Icon::Fog => WeatherIcon::Fog,
+        Icon::Drizzle => WeatherIcon::Drizzle,
+        Icon::Rain => WeatherIcon::Rain,
+        Icon::Sleet => WeatherIcon::Sleet,
+        Icon::Snow => WeatherIcon::Snow,
+        Icon::ShowersDay => WeatherIcon::ShowersDay,
+        Icon::ShowersNight => WeatherIcon::ShowersNight,
+        Icon::SnowShowersDay => WeatherIcon::SnowShowersDay,
+        Icon::SnowShowersNight => WeatherIcon::SnowShowersNight,
+        Icon::Thunderstorms => WeatherIcon::Thunderstorms,
+        Icon::Hail => WeatherIcon::Hail,
+        Icon::Unknown => WeatherIcon::Unknown,
     }
 }
 

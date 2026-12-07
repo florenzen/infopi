@@ -9,7 +9,8 @@ pub use view::{
     Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Departure, Departures,
     Detail, DisplaySettings, InstanceId, Language, Layout, LessonState, Page, PageId, PaneStatus,
     PaneView, Product, Snapshot, StopLine, TextLine, Timetable, TimetableDay, TimetableLesson,
-    TimetablePeriod, TimetableWeek, VersionMismatch,
+    TimetablePeriod, TimetableWeek, VersionMismatch, WarningSeverity, Weather, WeatherDay,
+    WeatherHour, WeatherIcon, WeatherNow, WeatherWarning,
 };
 
 /// both sides refuse to talk on a version mismatch

@@ -405,3 +405,16 @@ fn departures_views() {
     common::wait(std::time::Duration::from_millis(1));
     check(&kiosk, "departures-later");
 }
+
+#[test]
+fn weather_views() {
+    let kiosk = Kiosk::with_snapshot(common::weather_snapshot());
+    check(&kiosk, "weather");
+
+    kiosk.tap_on("7 Tage");
+    check(&kiosk, "weather-week");
+
+    kiosk
+        .tap_on("VORABINFORMATION UNWETTER vor GLATTEIS morgen, 08:00 bis Mi., 9. Dezember, 00:00");
+    check(&kiosk, "weather-warning");
+}

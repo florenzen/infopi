@@ -61,6 +61,27 @@ msgstr "Weiter"
 msgid "Now"
 msgstr "Jetzt"
 
+msgid "Today"
+msgstr "Heute"
+
+msgid "7 days"
+msgstr "7 Tage"
+
+msgid "Humidity"
+msgstr "Luftfeuchte"
+
+msgid "Sunrise"
+msgstr "Sonnenaufgang"
+
+msgid "Cloud cover"
+msgstr "Bewölkung"
+
+msgid "Pressure"
+msgstr "Luftdruck"
+
+msgid "Sunset"
+msgstr "Sonnenuntergang"
+
 msgid "Turn off screen"
 msgstr "Bildschirm aus"
 
@@ -72,9 +93,6 @@ msgstr "Nächste Woche"
 
 msgid "Previous week"
 msgstr "Vorige Woche"
-
-msgid "Today"
-msgstr "Heute"
 
 msgid "Close"
 msgstr "Schließen"

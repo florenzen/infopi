@@ -70,6 +70,70 @@ departures-cancelled-at = Fällt aus, geplant { $time }
 departures-track = Gleis { $platform }
 departures-stand = Steig { $platform }
 
+pane-weather = Wetter
+weather-place = Ort oder Adresse
+weather-today = Heute
+weather-tomorrow = Morgen
+# $weekday: already translated by weekday-short
+weather-day = { $weekday } { $day }.
+weather-feels-like = gefühlt { $temperature }
+weather-gusts = Böen { $speed }
+weather-day-temperatures = Höchstens { $max }, mindestens { $min }
+weather-day-precipitation = Niederschlag { $amount }, Wahrscheinlichkeit { $probability }
+# $direction: a compass point, n, ne, e, se, s, sw, w or nw; empty when unknown
+weather-day-wind =
+    { $direction ->
+        [n] Wind aus Nord
+        [ne] Wind aus Nordost
+        [e] Wind aus Ost
+        [se] Wind aus Südost
+        [s] Wind aus Süd
+        [sw] Wind aus Südwest
+        [w] Wind aus West
+        [nw] Wind aus Nordwest
+       *[other] Wind
+    } bis { $speed }, Böen bis { $gusts }
+weather-day-sunshine = Sonnenschein { $hours } Std.
+weather-day-uv = UV-Index { $index }
+weather-day-sun = Sonnenaufgang { $sunrise }, Sonnenuntergang { $sunset }
+# $from and $to: a time, with the day when it is not today
+weather-warning-from-to = { $from } bis { $to }
+weather-warning-from = ab { $from }
+weather-warning-until = bis { $to }
+# $code: a WMO weather code
+weather-condition =
+    { $code ->
+        [0] Klar
+        [1] Überwiegend klar
+        [2] Teilweise bewölkt
+        [3] Bedeckt
+        [45] Nebel
+        [48] Nebel mit Reif
+        [51] Leichter Nieselregen
+        [53] Nieselregen
+        [55] Starker Nieselregen
+        [56] Leichter gefrierender Nieselregen
+        [57] Gefrierender Nieselregen
+        [61] Leichter Regen
+        [63] Regen
+        [65] Starker Regen
+        [66] Leichter gefrierender Regen
+        [67] Gefrierender Regen
+        [71] Leichter Schneefall
+        [73] Schneefall
+        [75] Starker Schneefall
+        [77] Schneegriesel
+        [80] Leichte Regenschauer
+        [81] Regenschauer
+        [82] Heftige Regenschauer
+        [85] Schneeschauer
+        [86] Starke Schneeschauer
+        [95] Gewitter
+        [96] Gewitter mit Hagel
+        [99] Schweres Gewitter mit Hagel
+       *[other] Unbekannt
+    }
+
 pane-clock = Uhr
 pane-demo-http = Demo (HTTP)
 demo-http-url = Adresse

@@ -70,6 +70,70 @@ departures-cancelled-at = Cancelled, planned { $time }
 departures-track = Platform { $platform }
 departures-stand = Stand { $platform }
 
+pane-weather = Weather
+weather-place = Place or address
+weather-today = Today
+weather-tomorrow = Tomorrow
+# $weekday: already translated by weekday-short
+weather-day = { $weekday } { $day }
+weather-feels-like = feels like { $temperature }
+weather-gusts = gusts { $speed }
+weather-day-temperatures = High { $max }, low { $min }
+weather-day-precipitation = Precipitation { $amount }, probability { $probability }
+# $direction: a compass point, n, ne, e, se, s, sw, w or nw; empty when unknown
+weather-day-wind =
+    { $direction ->
+        [n] Wind from the north
+        [ne] Wind from the northeast
+        [e] Wind from the east
+        [se] Wind from the southeast
+        [s] Wind from the south
+        [sw] Wind from the southwest
+        [w] Wind from the west
+        [nw] Wind from the northwest
+       *[other] Wind
+    } up to { $speed }, gusts up to { $gusts }
+weather-day-sunshine = Sunshine { $hours } h
+weather-day-uv = UV index { $index }
+weather-day-sun = Sunrise { $sunrise }, sunset { $sunset }
+# $from and $to: a time, with the day when it is not today
+weather-warning-from-to = { $from } until { $to }
+weather-warning-from = from { $from }
+weather-warning-until = until { $to }
+# $code: a WMO weather code
+weather-condition =
+    { $code ->
+        [0] Clear
+        [1] Mainly clear
+        [2] Partly cloudy
+        [3] Overcast
+        [45] Fog
+        [48] Freezing fog
+        [51] Light drizzle
+        [53] Drizzle
+        [55] Heavy drizzle
+        [56] Light freezing drizzle
+        [57] Freezing drizzle
+        [61] Light rain
+        [63] Rain
+        [65] Heavy rain
+        [66] Light freezing rain
+        [67] Freezing rain
+        [71] Light snow
+        [73] Snow
+        [75] Heavy snow
+        [77] Snow grains
+        [80] Light rain showers
+        [81] Rain showers
+        [82] Violent rain showers
+        [85] Snow showers
+        [86] Heavy snow showers
+        [95] Thunderstorm
+        [96] Thunderstorm with hail
+        [99] Severe thunderstorm with hail
+       *[other] Unknown
+    }
+
 pane-clock = Clock
 pane-demo-http = Demo (HTTP)
 demo-http-url = URL

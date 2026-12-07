@@ -5,6 +5,28 @@ export enum LayoutKind {
     timetable,
     calendar,
     departures,
+    weather,
+}
+
+// the protocol's WeatherIcon, one picture each
+export enum WeatherIcon {
+    clear-day,
+    clear-night,
+    partly-cloudy-day,
+    partly-cloudy-night,
+    overcast,
+    fog,
+    drizzle,
+    rain,
+    sleet,
+    snow,
+    showers-day,
+    showers-night,
+    snow-showers-day,
+    snow-showers-night,
+    thunderstorms,
+    hail,
+    unknown,
 }
 
 // the protocol's Product, which gives the line badge its colour
@@ -181,6 +203,65 @@ export struct DepartureList {
     picked: bool,
 }
 
+// wind directions in degrees where the wind comes from, -1 when unknown
+export struct WeatherWarningData {
+    // minor, moderate, severe, extreme: an index into Theme.warning-levels
+    level: int,
+    title: string,
+    time: string,
+    detail: LineData,
+}
+
+export struct WeatherNowData {
+    icon: WeatherIcon,
+    condition: string,
+    temperature: string,
+    feels-like: string,
+    wind: string,
+    wind-direction: int,
+    gusts: string,
+    humidity: string,
+    pressure: string,
+    cloud-cover: string,
+    precipitation: string,
+    sunrise: string,
+    sunset: string,
+}
+
+export struct WeatherHourData {
+    time: string,
+    icon: WeatherIcon,
+    temperature: string,
+    precipitation: string,
+    probability: string,
+    wind: string,
+    wind-direction: int,
+}
+
+export struct WeatherDayData {
+    label: string,
+    today: bool,
+    icon: WeatherIcon,
+    condition: string,
+    max: string,
+    min: string,
+    precipitation: string,
+    probability: string,
+    wind: string,
+    wind-direction: int,
+    sunrise: string,
+    sunset: string,
+    detail: LineData,
+}
+
+export struct WeatherData {
+    place: string,
+    warnings: [WeatherWarningData],
+    now: WeatherNowData,
+    hours: [WeatherHourData],
+    days: [WeatherDayData],
+}
+
 export struct PaneData {
     id: string,
     title: string,
@@ -196,6 +277,8 @@ export struct PaneData {
     timetable: TimetableData,
     // only used when kind is calendar: today as days since 1970-01-01
     calendar-today: int,
+    // only used when kind is weather
+    weather: WeatherData,
 }
 
 export struct PageData {

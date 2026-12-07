@@ -10,6 +10,7 @@ import {
 import { CalendarBody, CalendarLogic, ViewSwitch } from "calendar.slint";
 import { DepartureLogic, DeparturesBody } from "departures.slint";
 import { TimetableLayout } from "timetable.slint";
+import { WeatherBody, WeatherSwitch, WeatherView } from "weather.slint";
 import { RefreshButton, TodayButton, WeekButton } from "widgets.slint";
 
 component TextRow inherits Rectangle {
@@ -112,6 +113,8 @@ export component PaneCard inherits Rectangle {
     property <CalendarLayout> calendar-layout: CalendarLogic.layout(root.pane.id, root.calendar-view, root.shown-day, CalendarLogic.revision);
     property <bool> departures: root.pane.kind == LayoutKind.departures;
     property <DepartureList> departure-list: DepartureLogic.list(root.pane.id, DepartureLogic.revision);
+    property <bool> weather: root.pane.kind == LayoutKind.weather;
+    property <WeatherView> weather-view: WeatherView.today;
 
     function depart(offset: int) {
         DepartureLogic.go(root.pane.id, offset);
@@ -144,9 +147,10 @@ export component PaneCard inherits Rectangle {
 
     back := Timer {
         interval: 120s;
-        running: root.week != root.pane.timetable.current || root.browsing || root.departure-list.offset != 0;
+        running: root.week != root.pane.timetable.current || root.browsing || root.departure-list.offset != 0 || root.weather-view != WeatherView.today;
         triggered => {
             root.week = root.pane.timetable.current;
+            root.weather-view = WeatherView.today;
             if root.departure-list.offset != 0 {
                 DepartureLogic.go(root.pane.id, 0);
             }
@@ -271,6 +275,10 @@ export component PaneCard inherits Rectangle {
                 }
             }
 
+            if root.weather: WeatherSwitch {
+                view <=> root.weather-view;
+            }
+
             if root.pane.stale: StaleMarker {
                 updated-at: root.pane.updated-at;
             }
@@ -325,6 +333,14 @@ export component PaneCard inherits Rectangle {
         if root.departures: DeparturesBody {
             pane: root.pane.id;
             list: root.departure-list;
+            open-detail(line) => {
+                root.open-detail(line);
+            }
+        }
+
+        if root.weather: WeatherBody {
+            weather: root.pane.weather;
+            view: root.weather-view;
             open-detail(line) => {
                 root.open-detail(line);
             }

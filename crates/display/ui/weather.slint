@@ -1,0 +1,536 @@
+import { Theme } from "theme.slint";
+import { ScrollClaim } from "scroll.slint";
+import {
+    LineData,
+    WeatherData,
+    WeatherDayData,
+    WeatherHourData,
+    WeatherIcon,
+    WeatherWarningData,
+} from "data.slint";
+
+// the icons are Meteocons by Bas Milius, MIT licence, see icons/weather/LICENSE.txt
+global WeatherIcons {
+    public pure function image(icon: WeatherIcon) -> image {
+        return icon == WeatherIcon.clear-day ? @image-url("icons/weather/clear-day.svg")
+            : icon == WeatherIcon.clear-night ? @image-url("icons/weather/clear-night.svg")
+            : icon == WeatherIcon.partly-cloudy-day ? @image-url("icons/weather/partly-cloudy-day.svg")
+            : icon == WeatherIcon.partly-cloudy-night ? @image-url("icons/weather/partly-cloudy-night.svg")
+            : icon == WeatherIcon.overcast ? @image-url("icons/weather/overcast.svg")
+            : icon == WeatherIcon.fog ? @image-url("icons/weather/fog.svg")
+            : icon == WeatherIcon.drizzle ? @image-url("icons/weather/drizzle.svg")
+            : icon == WeatherIcon.rain ? @image-url("icons/weather/rain.svg")
+            : icon == WeatherIcon.sleet ? @image-url("icons/weather/sleet.svg")
+            : icon == WeatherIcon.snow ? @image-url("icons/weather/snow.svg")
+            : icon == WeatherIcon.showers-day ? @image-url("icons/weather/partly-cloudy-day-rain.svg")
+            : icon == WeatherIcon.showers-night ? @image-url("icons/weather/partly-cloudy-night-rain.svg")
+            : icon == WeatherIcon.snow-showers-day ? @image-url("icons/weather/partly-cloudy-day-snow.svg")
+            : icon == WeatherIcon.snow-showers-night ? @image-url("icons/weather/partly-cloudy-night-snow.svg")
+            : icon == WeatherIcon.thunderstorms ? @image-url("icons/weather/thunderstorms-rain.svg")
+            : icon == WeatherIcon.hail ? @image-url("icons/weather/hail.svg")
+            : @image-url("icons/weather/not-available.svg");
+    }
+}
+
+export enum WeatherView {
+    today,
+    week,
+}
+
+export component WeatherSwitch inherits Rectangle {
+    in-out property <WeatherView> view;
+
+    height: Theme.header;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: Theme.surface-pressed;
+    clip: true;
+
+    HorizontalLayout {
+        for option in [
+            { view: WeatherView.today, label: @tr("Today") },
+            { view: WeatherView.week, label: @tr("7 days") },
+        ]: Rectangle {
+            accessible-role: button;
+            accessible-label: option.label;
+            accessible-checked: root.view == option.view;
+            min-width: label.preferred-width + 28px;
+            background: touch.pressed || root.view == option.view ? Theme.surface-pressed : transparent;
+
+            label := Text {
+                text: option.label;
+                font-size: Theme.font-small;
+                font-weight: root.view == option.view ? 700 : 400;
+                color: root.view == option.view ? Theme.text : Theme.text-muted;
+            }
+
+            touch := TouchArea {
+                clicked => {
+                    root.view = option.view;
+                }
+            }
+        }
+    }
+}
+
+// where the wind blows to, like the arrows on weather maps
+component WindArrow inherits Rectangle {
+    // where the wind comes from, in degrees; -1 draws nothing
+    in property <int> direction;
+
+    // The software renderer does not rotate paths, so the points are turned here. They
+    // are whole numbers on a 240 grid, as numbers in strings follow the language's
+    // decimal separator.
+    pure function point(command: string, x: float, y: float) -> string {
+        let angle = root.direction * 1deg;
+        return command + " " + round(120 + 10 * ((x - 12) * cos(angle) - (y - 12) * sin(angle))) + " " + round(120 + 10 * ((x - 12) * sin(angle) + (y - 12) * cos(angle)));
+    }
+
+    width: 24px;
+    height: 24px;
+
+    if root.direction >= 0: Path {
+        viewbox-width: 240;
+        viewbox-height: 240;
+        fill: Theme.text;
+        // pointing down for a north wind, then turned
+        commands: root.point("M", 12, 22) + root.point(" L", 5, 12) + root.point(" L", 10, 12) + root.point(" L", 10, 2) + root.point(" L", 14, 2) + root.point(" L", 14, 12) + root.point(" L", 19, 12) + " Z";
+    }
+}
+
+component WarningRow inherits Rectangle {
+    in property <WeatherWarningData> warning;
+    callback open-detail(LineData);
+
+    accessible-role: button;
+    accessible-label: root.warning.title + " " + root.warning.time;
+    min-height: 48px;
+    border-radius: 8px;
+    background: touch.pressed ? Theme.warning-levels[root.warning.level].darker(20%) : Theme.warning-levels[root.warning.level];
+
+    touch := TouchArea {
+        clicked => {
+            root.open-detail(root.warning.detail);
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 16px;
+
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.warning.title;
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.on-warning-levels[root.warning.level];
+            overflow: elide;
+        }
+
+        Text {
+            vertical-alignment: center;
+            text: root.warning.time;
+            font-size: Theme.font-small;
+            color: Theme.on-warning-levels[root.warning.level];
+        }
+
+        Text {
+            vertical-alignment: center;
+            text: "›";
+            font-size: 32px;
+            color: Theme.on-warning-levels[root.warning.level];
+        }
+    }
+}
+
+// a value with its label below, like "94 %" over "Humidity"
+component Fact inherits HorizontalLayout {
+    in property <image> icon;
+    in property <string> value;
+    in property <string> label;
+    in property <int> wind-direction: -1;
+
+    spacing: 8px;
+
+    Image {
+        width: 48px;
+        height: 48px;
+        source: root.icon;
+    }
+
+    VerticalLayout {
+        alignment: center;
+
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+
+            if root.wind-direction >= 0: WindArrow {
+                direction: root.wind-direction;
+            }
+
+            Text {
+                text: root.value;
+                font-size: Theme.font-small;
+                font-weight: 700;
+                color: Theme.text;
+            }
+        }
+
+        Text {
+            text: root.label;
+            font-size: Theme.font-lesson-small;
+            color: Theme.text-muted;
+        }
+    }
+}
+
+component HourColumn inherits VerticalLayout {
+    in property <WeatherHourData> hour;
+
+    width: 88px;
+    spacing: 4px;
+    alignment: start;
+
+    Text {
+        horizontal-alignment: center;
+        text: root.hour.time;
+        font-size: Theme.font-lesson-small;
+        color: Theme.text-muted;
+    }
+
+    HorizontalLayout {
+        alignment: center;
+
+        Image {
+            width: 56px;
+            height: 56px;
+            source: WeatherIcons.image(root.hour.icon);
+        }
+    }
+
+    Text {
+        horizontal-alignment: center;
+        text: root.hour.temperature;
+        font-size: Theme.font-body;
+        font-weight: 700;
+        color: Theme.text;
+    }
+
+    Text {
+        horizontal-alignment: center;
+        text: root.hour.precipitation;
+        font-size: Theme.font-lesson-small;
+        font-weight: 700;
+        color: Theme.accent;
+    }
+
+    Text {
+        horizontal-alignment: center;
+        text: root.hour.probability;
+        font-size: Theme.font-lesson-small;
+        color: Theme.text-muted;
+    }
+
+    HorizontalLayout {
+        alignment: center;
+        spacing: 2px;
+
+        WindArrow {
+            width: 18px;
+            height: 18px;
+            direction: root.hour.wind-direction;
+        }
+
+        Text {
+            text: root.hour.wind;
+            font-size: Theme.font-lesson-small;
+            color: Theme.text-muted;
+        }
+    }
+}
+
+component DayRow inherits Rectangle {
+    in property <WeatherDayData> day;
+    callback open-detail(LineData);
+
+    accessible-role: button;
+    accessible-label: root.day.label + " " + root.day.condition + " " + root.day.max + " " + root.day.min;
+    height: 58px;
+    border-radius: 8px;
+    background: touch.pressed ? Theme.surface-pressed : root.day.today ? Theme.today : transparent;
+
+    touch := TouchArea {
+        clicked => {
+            root.open-detail(root.day.detail);
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 16px;
+
+        Text {
+            width: 110px;
+            vertical-alignment: center;
+            text: root.day.label;
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.text;
+        }
+
+        Image {
+            width: 52px;
+            source: WeatherIcons.image(root.day.icon);
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.day.condition;
+            font-size: Theme.font-small;
+            color: Theme.text;
+            overflow: elide;
+        }
+
+        Text {
+            width: 64px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            text: root.day.max;
+            font-size: Theme.font-body;
+            font-weight: 700;
+            color: Theme.text;
+        }
+
+        Text {
+            width: 64px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            text: root.day.min;
+            font-size: Theme.font-body;
+            color: Theme.text-muted;
+        }
+
+        Text {
+            width: 96px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            text: root.day.precipitation;
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.accent;
+        }
+
+        Text {
+            width: 64px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            text: root.day.probability;
+            font-size: Theme.font-small;
+            color: Theme.text-muted;
+        }
+
+        HorizontalLayout {
+            width: 124px;
+            spacing: 6px;
+            alignment: end;
+
+            VerticalLayout {
+                alignment: center;
+
+                WindArrow {
+                    direction: root.day.wind-direction;
+                }
+            }
+
+            Text {
+                vertical-alignment: center;
+                text: root.day.wind;
+                font-size: Theme.font-small;
+                color: Theme.text;
+            }
+        }
+
+        HorizontalLayout {
+            width: 200px;
+            spacing: 4px;
+            alignment: end;
+
+            Image {
+                width: 36px;
+                source: @image-url("icons/weather/sunrise.svg");
+            }
+
+            Text {
+                vertical-alignment: center;
+                text: root.day.sunrise;
+                font-size: Theme.font-lesson-small;
+                color: Theme.text-muted;
+            }
+
+            Image {
+                width: 36px;
+                source: @image-url("icons/weather/sunset.svg");
+            }
+
+            Text {
+                vertical-alignment: center;
+                text: root.day.sunset;
+                font-size: Theme.font-lesson-small;
+                color: Theme.text-muted;
+            }
+        }
+    }
+}
+
+// warnings first, then the weather now and the coming hours, or the week
+export component WeatherBody inherits VerticalLayout {
+    in property <WeatherData> weather;
+    in property <WeatherView> view;
+    callback open-detail(LineData);
+
+    spacing: 8px;
+
+    Text {
+        text: root.weather.place;
+        font-size: Theme.font-small;
+        font-weight: 700;
+        color: Theme.text;
+        overflow: elide;
+    }
+
+    for warning in root.weather.warnings: WarningRow {
+        warning: warning;
+        open-detail(detail) => {
+            root.open-detail(detail);
+        }
+    }
+
+    if root.view == WeatherView.today: HorizontalLayout {
+        spacing: 24px;
+
+        Image {
+            width: 140px;
+            height: 140px;
+            source: WeatherIcons.image(root.weather.now.icon);
+        }
+
+        VerticalLayout {
+            alignment: center;
+            min-width: 220px;
+
+            Text {
+                text: root.weather.now.temperature;
+                font-size: Theme.font-huge;
+                font-weight: 700;
+                color: Theme.text;
+            }
+
+            Text {
+                text: root.weather.now.condition;
+                font-size: Theme.font-body;
+                color: Theme.text;
+            }
+
+            Text {
+                text: root.weather.now.feels-like;
+                font-size: Theme.font-small;
+                color: Theme.text-muted;
+            }
+
+            if root.weather.now.precipitation != "": Text {
+                text: root.weather.now.precipitation;
+                font-size: Theme.font-small;
+                font-weight: 700;
+                color: Theme.accent;
+            }
+        }
+
+        GridLayout {
+            horizontal-stretch: 1;
+            spacing-horizontal: 24px;
+            spacing-vertical: 4px;
+
+            Row {
+                Fact {
+                    icon: @image-url("icons/weather/wind.svg");
+                    value: root.weather.now.wind;
+                    wind-direction: root.weather.now.wind-direction;
+                    label: root.weather.now.gusts;
+                }
+
+                Fact {
+                    icon: @image-url("icons/weather/humidity.svg");
+                    value: root.weather.now.humidity;
+                    label: @tr("Humidity");
+                }
+
+                Fact {
+                    icon: @image-url("icons/weather/sunrise.svg");
+                    value: root.weather.now.sunrise;
+                    label: @tr("Sunrise");
+                }
+            }
+
+            Row {
+                Fact {
+                    icon: @image-url("icons/weather/cloudy.svg");
+                    value: root.weather.now.cloud-cover;
+                    label: @tr("Cloud cover");
+                }
+
+                Fact {
+                    icon: @image-url("icons/weather/barometer.svg");
+                    value: root.weather.now.pressure;
+                    label: @tr("Pressure");
+                }
+
+                Fact {
+                    icon: @image-url("icons/weather/sunset.svg");
+                    value: root.weather.now.sunset;
+                    label: @tr("Sunset");
+                }
+            }
+        }
+    }
+
+    // sideways when they do not fit
+    if root.view == WeatherView.today: ScrollClaim {
+        height: hours.preferred-height;
+        horizontal: true;
+        offset: strip.content-x;
+        overflow: strip.content-width - strip.width;
+        scroll-to(x) => {
+            strip.content-x = x;
+        }
+
+        strip := Flickable {
+            // the page swipe moves it
+            interactive: false;
+            content-width: max(self.width, hours.preferred-width);
+
+            hours := HorizontalLayout {
+                alignment: start;
+
+                for hour in root.weather.hours: HourColumn {
+                    hour: hour;
+                }
+            }
+        }
+    }
+
+    if root.view == WeatherView.week: VerticalLayout {
+        spacing: 2px;
+
+        for day in root.weather.days: DayRow {
+            day: day;
+            open-detail(detail) => {
+                root.open-detail(detail);
+            }
+        }
+    }
+}

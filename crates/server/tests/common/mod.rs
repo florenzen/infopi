@@ -127,6 +127,7 @@ pub fn lines(pane: &PaneView) -> Vec<&str> {
         Layout::Timetable(_) => panic!("{} is a timetable", pane.instance_id.0),
         Layout::Calendar(_) => panic!("{} is a calendar", pane.instance_id.0),
         Layout::Departures(_) => panic!("{} is a departure list", pane.instance_id.0),
+        Layout::Weather(_) => panic!("{} is a weather forecast", pane.instance_id.0),
     }
 }
 

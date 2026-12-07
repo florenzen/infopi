@@ -11,7 +11,8 @@ use infokiosk_display::ui::{MainWindow, Ui};
 use infokiosk_protocol::{
     Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Departure, Departures,
     Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus,
-    PaneView, Product, Snapshot, StopLine, TextLine,
+    PaneView, Product, Snapshot, StopLine, TextLine, WarningSeverity, Weather, WeatherDay,
+    WeatherHour, WeatherIcon, WeatherNow, WeatherWarning,
 };
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition};
@@ -517,6 +518,159 @@ pub fn departures_snapshot() -> Snapshot {
         vec![Page {
             id: PageId("transport".into()),
             title: "Abfahrten".into(),
+            panes: vec![pane],
+        }],
+    )
+}
+
+/// Berlin on a Monday evening in December, as the server shows Open-Meteo's forecast
+pub fn weather_snapshot() -> Snapshot {
+    let hours = (0..24)
+        .map(|i| {
+            let hour = (21 + i) % 24;
+            let rain = (2..=7).contains(&hour);
+            WeatherHour {
+                time: format!("{hour:02}:00"),
+                icon: if rain {
+                    WeatherIcon::Rain
+                } else {
+                    WeatherIcon::Overcast
+                },
+                temperature: format!("{}°", 1 + i / 6),
+                precipitation: if rain { "0,6 mm".into() } else { String::new() },
+                probability: format!("{} %", if rain { 90 } else { 10 }),
+                wind: format!("{} km/h", 11 + i % 7),
+                wind_direction: Some(250 + 2 * i as u16),
+            }
+        })
+        .collect();
+    let day = |label: &str, icon, condition: &str, max: &str, min: &str, rain: &str| WeatherDay {
+        label: label.into(),
+        today: label == "Heute",
+        icon,
+        condition: condition.into(),
+        max: max.into(),
+        min: min.into(),
+        precipitation: rain.into(),
+        probability: if rain.is_empty() { "10 %" } else { "100 %" }.into(),
+        wind: "17 km/h".into(),
+        wind_direction: Some(282),
+        sunrise: "08:03".into(),
+        sunset: "15:52".into(),
+        detail: Detail {
+            title: format!("{label}, Dezember"),
+            lines: vec![
+                condition.into(),
+                format!("Höchstens {max}, mindestens {min}"),
+                "Wind aus West bis 17 km/h, Böen bis 37 km/h".into(),
+            ],
+        },
+    };
+    let weather = Weather {
+        place: "Alexanderplatz, Berlin".into(),
+        warnings: vec![
+            WeatherWarning {
+                severity: WarningSeverity::Severe,
+                title: "VORABINFORMATION UNWETTER vor GLATTEIS".into(),
+                time: "morgen, 08:00 bis Mi., 9. Dezember, 00:00".into(),
+                detail: Detail {
+                    title: "VORABINFORMATION UNWETTER vor GLATTEIS".into(),
+                    lines: vec![
+                        "morgen, 08:00 bis Mi., 9. Dezember, 00:00".into(),
+                        String::new(),
+                        "Regen sorgt auf gefrorenen Böden gebietsweise für Glatteis.".into(),
+                    ],
+                },
+            },
+            WeatherWarning {
+                severity: WarningSeverity::Minor,
+                title: "Amtliche WARNUNG vor FROST".into(),
+                time: "bis morgen, 10:00".into(),
+                detail: Detail {
+                    title: "Amtliche WARNUNG vor FROST".into(),
+                    lines: vec!["bis morgen, 10:00".into()],
+                },
+            },
+        ],
+        now: WeatherNow {
+            icon: WeatherIcon::Overcast,
+            condition: "Bedeckt".into(),
+            temperature: "2°".into(),
+            feels_like: "gefühlt −2°".into(),
+            wind: "12 km/h".into(),
+            wind_direction: Some(254),
+            gusts: "Böen 27 km/h".into(),
+            humidity: "94 %".into(),
+            pressure: "1034 hPa".into(),
+            cloud_cover: "100 %".into(),
+            precipitation: String::new(),
+            sunrise: "08:02".into(),
+            sunset: "15:52".into(),
+        },
+        hours,
+        days: vec![
+            day("Heute", WeatherIcon::Snow, "Schneegriesel", "2°", "−1°", ""),
+            day(
+                "Morgen",
+                WeatherIcon::Rain,
+                "Leichter Regen",
+                "6°",
+                "1°",
+                "3,8 mm",
+            ),
+            day(
+                "Mi. 9.",
+                WeatherIcon::ShowersDay,
+                "Leichte Regenschauer",
+                "7°",
+                "0°",
+                "11,7 mm",
+            ),
+            day(
+                "Do. 10.",
+                WeatherIcon::Rain,
+                "Leichter Regen",
+                "8°",
+                "5°",
+                "6,3 mm",
+            ),
+            day(
+                "Fr. 11.",
+                WeatherIcon::SnowShowersDay,
+                "Schneeschauer",
+                "6°",
+                "1°",
+                "2,7 mm",
+            ),
+            day(
+                "Sa. 12.",
+                WeatherIcon::PartlyCloudyDay,
+                "Teilweise bewölkt",
+                "1°",
+                "−2°",
+                "",
+            ),
+            day("So. 13.", WeatherIcon::ClearDay, "Klar", "1°", "−2°", ""),
+        ],
+    };
+    let pane = PaneView {
+        instance_id: InstanceId("weather".into()),
+        title: "Wetter".into(),
+        status: PaneStatus {
+            updated_at_text: Some("Stand: 21:45".into()),
+            refreshable: true,
+            ..PaneStatus::default()
+        },
+        layout: Layout::Weather(Box::new(weather)),
+    };
+    Snapshot::new(
+        DisplaySettings {
+            language: Language::De,
+            blank_timeout_seconds: 0,
+        },
+        vec![Page {
+            id: PageId("weather".into()),
+            title: "Wetter".into(),
             panes: vec![pane],
         }],
     )
