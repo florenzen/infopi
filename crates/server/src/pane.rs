@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use infokiosk_protocol::Layout;
+use infokiosk_protocol::admin::SearchResult;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde::de::DeserializeOwned;
@@ -35,6 +36,8 @@ pub enum FieldKind {
     Secret,
     /// an array of tables with these fields, none of them secret
     Records(&'static [Field]),
+    /// a table with `id` and `name`, picked from what [`PaneType::search`] finds
+    Search,
 }
 
 /// one settings or secrets field, as the admin form shows it
@@ -125,6 +128,26 @@ pub trait PaneType: Send + Sync + 'static {
 
     fn view(settings: &Self::Settings, data: &Self::Data, ctx: &ViewContext) -> Layout;
 
+    /// The data from `at` on instead of from now, fetched when the display asks for it;
+    /// [`Self::view`] shows it. `None` for pane types that only show the present.
+    fn fetch_at(
+        _settings: &Self::Settings,
+        _secrets: &Self::Secrets,
+        _client: &HttpClient,
+        _at: Timestamp,
+    ) -> impl Future<Output = Option<Result<Self::Data, FetchError>>> + Send {
+        std::future::ready(None)
+    }
+
+    /// what a [`FieldKind::Search`] field offers for `query`
+    fn search(
+        _field: &str,
+        _query: &str,
+        _client: &HttpClient,
+    ) -> impl Future<Output = Result<Vec<SearchResult>, FetchError>> + Send {
+        std::future::ready(Ok(Vec::new()))
+    }
+
     /// the layout for the days `from` until before `to`, for panes the display pages
     /// through beyond what [`Self::view`] holds
     fn view_range(
@@ -153,6 +176,12 @@ pub trait DynPaneType: Send + Sync {
         settings: &toml::Table,
         secrets: &toml::Table,
     ) -> Result<Arc<dyn Instance>, String>;
+    fn search<'a>(
+        &self,
+        field: &'a str,
+        query: &'a str,
+        client: &'a HttpClient,
+    ) -> BoxFuture<'a, Result<Vec<SearchResult>, FetchError>>;
 }
 
 /// a pane instance with parsed settings and secrets
@@ -170,6 +199,12 @@ pub trait Instance: Send + Sync {
         from: Date,
         to: Date,
     ) -> Result<Option<Layout>, String>;
+    /// `None` when the pane type only shows the present
+    fn fetch_at<'a>(
+        &'a self,
+        client: &'a HttpClient,
+        at: Timestamp,
+    ) -> BoxFuture<'a, Option<Result<serde_json::Value, FetchError>>>;
 }
 
 pub struct Erased<T>(PhantomData<fn() -> T>);
@@ -227,6 +262,15 @@ impl<T: PaneType> DynPaneType for Erased<T> {
             missing_secret,
         }))
     }
+
+    fn search<'a>(
+        &self,
+        field: &'a str,
+        query: &'a str,
+        client: &'a HttpClient,
+    ) -> BoxFuture<'a, Result<Vec<SearchResult>, FetchError>> {
+        Box::pin(T::search(field, query, client))
+    }
 }
 
 struct Typed<T: PaneType> {
@@ -267,6 +311,22 @@ impl<T: PaneType> Instance for Typed<T> {
     ) -> Result<Option<Layout>, String> {
         let data = T::Data::deserialize(data).map_err(|e| e.to_string())?;
         Ok(T::view_range(&self.settings, &data, ctx, from, to))
+    }
+
+    fn fetch_at<'a>(
+        &'a self,
+        client: &'a HttpClient,
+        at: Timestamp,
+    ) -> BoxFuture<'a, Option<Result<serde_json::Value, FetchError>>> {
+        Box::pin(async move {
+            if let Some(key) = self.missing_secret {
+                return Some(Err(FetchError::MissingSecret(key)));
+            }
+            let data = T::fetch_at(&self.settings, &self.secrets, client, at).await?;
+            Some(data.and_then(|data| {
+                serde_json::to_value(data).map_err(|e| FetchError::InvalidData(e.to_string()))
+            }))
+        })
     }
 }
 
@@ -370,6 +430,18 @@ fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), Message> {
             Some(items) if items.iter().all(toml::Value::is_str) => Ok(()),
             _ => Err(Message::new("config-not-list")),
         },
+        FieldKind::Search => {
+            let filled = |key: &str| {
+                value
+                    .get(key)
+                    .and_then(toml::Value::as_str)
+                    .is_some_and(|text| !text.trim().is_empty())
+            };
+            match value.as_table() {
+                Some(table) if table.len() == 2 && filled("id") && filled("name") => Ok(()),
+                _ => Err(Message::new("config-not-picked")),
+            }
+        }
         FieldKind::Records(_) => unreachable!("checked by check_records"),
     }
 }
@@ -379,6 +451,7 @@ pub static PANE_TYPES: &[&dyn DynPaneType] = &[
     &Erased::<panes::calendar::Calendar>::NEW,
     &Erased::<panes::clock::Clock>::NEW,
     &Erased::<panes::demo_http::DemoHttp>::NEW,
+    &Erased::<panes::departures::Departures>::NEW,
     &Erased::<panes::dsbmobile::DsbMobile>::NEW,
     &Erased::<panes::webuntis::WebUntis>::NEW,
 ];

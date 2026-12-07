@@ -42,13 +42,12 @@ fn first_and_last_page_stay_put() {
 #[test]
 fn mostly_vertical_drags_scroll() {
     let kiosk = Kiosk::with_snapshot(snapshot());
-    let before = center(&kiosk.find("Meldung 4"));
+    assert!(!kiosk.has("Meldung 8"));
 
     kiosk.drag((640., 600.), (760., 250.));
 
     assert_eq!(kiosk.window().get_current_page(), 0);
-    let after = center(&kiosk.find("Meldung 4"));
-    assert!(after.1 < before.1 - 200., "{before:?} → {after:?}");
+    assert!(kiosk.has("Meldung 8"));
 }
 
 #[test]

@@ -14,6 +14,7 @@ pub struct HttpClient {
     client: reqwest::Client,
     per_host: Duration,
     next_slot: Mutex<HashMap<String, Instant>>,
+    redirects: Vec<(String, String)>,
 }
 
 impl HttpClient {
@@ -27,19 +28,40 @@ impl HttpClient {
             client,
             per_host,
             next_slot: Mutex::new(HashMap::new()),
+            redirects: Vec::new(),
         }
+    }
+
+    /// sends requests for URLs starting with `from` to `to` instead, so tests can put a
+    /// mock in place of a source whose address is fixed
+    #[must_use]
+    pub fn redirect(mut self, from: &str, to: &str) -> Self {
+        self.redirects.push((from.to_owned(), to.to_owned()));
+        self
     }
 
     /// waits for the host's next free slot
     pub async fn get(&self, url: Url) -> RequestBuilder {
+        let url = self.redirected(url);
         self.wait(&url).await;
         self.client.get(url)
     }
 
     /// waits for the host's next free slot
     pub async fn post(&self, url: Url) -> RequestBuilder {
+        let url = self.redirected(url);
         self.wait(&url).await;
         self.client.post(url)
+    }
+
+    fn redirected(&self, url: Url) -> Url {
+        self.redirects
+            .iter()
+            .find_map(|(from, to)| {
+                let rest = url.as_str().strip_prefix(from.as_str())?;
+                Url::parse(&format!("{to}{rest}")).ok()
+            })
+            .unwrap_or(url)
     }
 
     async fn wait(&self, url: &Url) {

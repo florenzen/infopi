@@ -1,0 +1,38 @@
+[
+  {
+    "type": "stop",
+    "id": "900000001",
+    "name": "S+U Musterplatz (Berlin)",
+    "location": { "type": "location", "latitude": 52.52, "longitude": 13.41 },
+    "products": {
+      "suburban": true,
+      "subway": true,
+      "tram": true,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    }
+  },
+  {
+    "type": "stop",
+    "id": "900000002",
+    "name": "Musterplatz/Ecke Beispielstr. (Berlin)",
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": false
+    }
+  },
+  {
+    "type": "location",
+    "id": "990000003",
+    "name": "Musterplatz 1, 10178 Berlin",
+    "latitude": 52.52,
+    "longitude": 13.41
+  }
+]

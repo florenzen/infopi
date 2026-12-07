@@ -1,0 +1,15 @@
+{
+  "departures": [
+    {
+      "tripId": "1|2001|0|86|6122026",
+      "when": "2026-12-06T18:02:00+01:00",
+      "plannedWhen": "2026-12-06T18:00:00+01:00",
+      "delay": 120,
+      "platform": "2",
+      "plannedPlatform": "2",
+      "direction": "U Pankow (Berlin)",
+      "line": { "type": "line", "name": "U2", "product": "subway" },
+      "remarks": []
+    }
+  ]
+}

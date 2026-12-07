@@ -7,6 +7,16 @@ export interface DisplayEvent {
   data: string;
 }
 
+/** the parts of a pane's view the tests look at */
+export interface PaneEvent {
+  instance_id: string;
+  layout: { kind: string; stop?: string };
+}
+
+interface SnapshotEvent {
+  pages: { title: string; panes: PaneEvent[] }[];
+}
+
 /** follows the display API's event stream, like the display client does */
 export class DisplayEvents {
   readonly events: DisplayEvent[] = [];
@@ -43,20 +53,67 @@ export class DisplayEvents {
     matches: (data: unknown) => boolean = () => true,
     timeout = 10_000,
   ): Promise<unknown> {
+    return this.find(
+      (event) => {
+        if (event.name !== name) {
+          return undefined;
+        }
+        const data: unknown = JSON.parse(event.data);
+        return matches(data) ? data : undefined;
+      },
+      `${name} event`,
+      timeout,
+    );
+  }
+
+  /**
+   * The next state of the first pane on the page with this title for which `matches`
+   * holds, from a whole snapshot or from an update of that pane alone.
+   */
+  async pane(
+    page: string,
+    matches: (pane: PaneEvent) => boolean,
+    timeout = 10_000,
+  ): Promise<PaneEvent> {
+    let id: string | undefined;
+    return this.find(
+      (event) => {
+        let panes: PaneEvent[] = [];
+        if (event.name === "layout-changed") {
+          const snapshot = JSON.parse(event.data) as SnapshotEvent;
+          panes = snapshot.pages
+            .filter((p) => p.title === page)
+            .flatMap((p) => p.panes);
+          id = panes[0]?.instance_id ?? id;
+        } else if (event.name === "pane-updated") {
+          panes = [JSON.parse(event.data) as PaneEvent];
+        }
+        return panes.find((pane) => pane.instance_id === id && matches(pane));
+      },
+      `pane on page ${page}`,
+      timeout,
+    );
+  }
+
+  /** the first value `pick` returns for the events from the last one looked at on */
+  private async find<T>(
+    pick: (event: DisplayEvent) => T | undefined,
+    what: string,
+    timeout: number,
+  ): Promise<T> {
     const deadline = Date.now() + timeout;
     for (;;) {
       while (this.cursor < this.events.length) {
-        const event = this.events[this.cursor++];
-        const data: unknown = JSON.parse(event.data);
-        if (event.name === name && matches(data)) {
-          return data;
+        const found = pick(this.events[this.cursor++]);
+        if (found !== undefined) {
+          return found;
         }
       }
       const left = deadline - Date.now();
       if (left <= 0) {
         const names = this.events.map((event) => event.name).join(", ");
         throw new Error(
-          `no ${name} event within ${String(timeout)} ms, got: ${names}`,
+          `no ${what} within ${String(timeout)} ms, got: ${names}`,
         );
       }
       await new Promise<void>((resolve) => {

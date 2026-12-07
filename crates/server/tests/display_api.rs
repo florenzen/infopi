@@ -9,6 +9,7 @@ use common::{EventReader, Kiosk, clock_pane, config, demo_pane, lines};
 use infokiosk_protocol::{DisplayEvent, Layout, Snapshot, paths};
 use infokiosk_server::config::set_value;
 use infokiosk_server::display_api;
+use infokiosk_server::panes::departures::API;
 use infokiosk_server::token::{DisplayToken, TOKEN_FILE};
 use reqwest::StatusCode;
 use wiremock::matchers::path;
@@ -332,5 +333,79 @@ async fn serves_calendar_events_of_other_months() {
             status,
             "{id} {from} {to}"
         );
+    }
+}
+
+#[tokio::test]
+async fn serves_departures_from_another_time() {
+    let source = MockServer::start().await;
+    let later = std::fs::read_to_string(format!(
+        "{}/tests/fixtures/departures/later.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    Mock::given(path("/stops/900000001/departures"))
+        .and(wiremock::matchers::query_param_is_missing("when"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(r#"{"departures":[]}"#))
+        .mount(&source)
+        .await;
+    Mock::given(path("/stops/900000001"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(r#"{"lines":[]}"#))
+        .mount(&source)
+        .await;
+    // asked once, the second request is answered from the cache
+    Mock::given(path("/stops/900000001/departures"))
+        .and(wiremock::matchers::query_param_contains("when", "T"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(later))
+        .expect(1)
+        .mount(&source)
+        .await;
+    let panes = "\n[[pages.panes]]\nid = \"stop\"\ntype = \"departures\"\n\
+        settings = { stop = { id = \"900000001\", name = \"Musterplatz\" } }\n"
+        .to_owned()
+        + &clock_pane("clock");
+    let kiosk = Kiosk::start_redirected(&config(&panes), API, &format!("{}/", source.uri()));
+    let (base, token) = serve(&kiosk).await;
+    kiosk
+        .wait_for("the departures", |s| {
+            matches!(&s.pages[0].panes[0].layout, Layout::Departures(_))
+        })
+        .await;
+
+    let client = reqwest::Client::new();
+    let get = |id: &str, at: String| {
+        client
+            .get(format!("{base}{}", paths::pane_departures(id, &at)))
+            .bearer_auth(&token)
+            .send()
+    };
+    let local = |hours: i64| {
+        jiff::ZonedDateTime::now()
+            .with_time_zone(jiff::tz::TimeZone::get("Europe/Berlin").unwrap())
+            .checked_add(jiff::SignedDuration::from_hours(hours))
+            .unwrap()
+            .strftime("%Y-%m-%dT%H:%M")
+            .to_string()
+    };
+    for _ in 0..2 {
+        let response = get("stop", local(1)).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let Layout::Departures(departures) =
+            serde_json::from_str(&response.text().await.unwrap()).unwrap()
+        else {
+            panic!("no departures");
+        };
+        assert_eq!(departures.from, local(1));
+        assert_eq!(departures.stop, "Musterplatz");
+    }
+
+    for (id, at, status) in [
+        ("clock", local(1), StatusCode::NOT_FOUND),
+        ("nope", local(1), StatusCode::NOT_FOUND),
+        ("stop", local(-13), StatusCode::BAD_REQUEST),
+        ("stop", local(49), StatusCode::BAD_REQUEST),
+        ("stop", "17 Uhr".to_owned(), StatusCode::BAD_REQUEST),
+    ] {
+        assert_eq!(get(id, at).await.unwrap().status(), status, "{id}");
     }
 }

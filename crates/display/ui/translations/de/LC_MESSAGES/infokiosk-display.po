@@ -22,6 +22,21 @@ msgstr "Fortlaufend"
 msgid "Loading …"
 msgstr "Lädt …"
 
+msgid "cancelled"
+msgstr "fällt aus"
+
+msgid "{0}, from {1}"
+msgstr "{0}, ab {1}"
+
+msgid "All lines"
+msgstr "Alle Linien"
+
+msgid "The departures could not be loaded"
+msgstr "Die Abfahrten konnten nicht geladen werden"
+
+msgid "No departures"
+msgstr "Keine Abfahrten"
+
 msgid "The server uses display API v{0}, this display needs v{1}"
 msgstr "Der Server nutzt Display-API v{0}, diese Anzeige braucht v{1}"
 
@@ -42,6 +57,9 @@ msgstr "Zurück"
 
 msgid "Next"
 msgstr "Weiter"
+
+msgid "Now"
+msgstr "Jetzt"
 
 msgid "Turn off screen"
 msgstr "Bildschirm aus"

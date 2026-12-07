@@ -78,10 +78,37 @@ impl Admin {
         Self::start_in(tempfile::tempdir().unwrap(), options, assets).await
     }
 
+    /// with requests for URLs starting with `from` sent to `to`, see [`HttpClient::redirect`]
+    pub async fn start_redirected(from: &str, to: &str) -> Self {
+        let client = HttpClient::new(Duration::ZERO).redirect(from, to);
+        Self::start_full(
+            tempfile::tempdir().unwrap(),
+            Options::default(),
+            no_assets(),
+            Arc::new(client),
+        )
+        .await
+    }
+
     async fn start_in(dir: TempDir, options: Options, assets: Arc<dyn Assets>) -> Self {
+        Self::start_full(
+            dir,
+            options,
+            assets,
+            Arc::new(HttpClient::new(Duration::ZERO)),
+        )
+        .await
+    }
+
+    async fn start_full(
+        dir: TempDir,
+        options: Options,
+        assets: Arc<dyn Assets>,
+        client: Arc<HttpClient>,
+    ) -> Self {
         let clock = Arc::new(TestClock(Mutex::new(SystemTime::now())));
         let (config, runtime) = config_and_runtime(dir.path());
-        let addr = serve(dir.path(), clock.clone(), config, options, assets).await;
+        let addr = serve(dir.path(), clock.clone(), config, options, assets, client).await;
         Self {
             dir,
             clock,
@@ -103,6 +130,7 @@ impl Admin {
             config,
             Options::default(),
             no_assets(),
+            Arc::new(HttpClient::new(Duration::ZERO)),
         )
         .await
     }
@@ -146,8 +174,9 @@ async fn serve(
     config: Arc<ConfigAccess>,
     options: Options,
     assets: Arc<dyn Assets>,
+    client: Arc<HttpClient>,
 ) -> SocketAddr {
-    let state = AdminState::open(data_dir, clock, config).unwrap();
+    let state = AdminState::open(data_dir, clock, config, client).unwrap();
     let router = admin_app::router(state, assets, options);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();

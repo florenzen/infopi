@@ -154,3 +154,35 @@ test("a calendar pane holds a list of calendars", async ({ page }) => {
   await expect(entries).toHaveCount(1);
   await expect(entries.nth(0).getByLabel("Name")).toHaveValue("Family");
 });
+
+test("a departures pane picks its stop from a search", async ({ page }) => {
+  await page.getByLabel("Title").fill(`E2E departures ${project()}`);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const card = page.locator("section.page", {
+    has: page.getByRole("heading", { name: `E2E departures ${project()}` }),
+  });
+  await card.getByRole("link", { name: "Add a pane" }).click();
+  await page.getByLabel("Type").selectOption({ label: "Departures" });
+
+  const stop = page.locator(".search-field");
+  await expect(stop.locator(".picked")).toHaveText("Nothing picked yet");
+  await stop.getByRole("searchbox", { name: "Stop" }).fill("Muster");
+  // Enter searches instead of saving the form
+  await stop.getByRole("searchbox", { name: "Stop" }).press("Enter");
+  await stop.getByRole("button", { name: "S+U Musterplatz (Berlin)" }).click();
+  await expect(stop.locator(".picked")).toHaveText("S+U Musterplatz (Berlin)");
+  await expect(stop.getByRole("listitem")).toHaveCount(0);
+  await page.getByLabel("Only these lines").fill("U2");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(card.getByRole("link", { name: "Departures" })).toBeVisible();
+  const pane = await display.pane(
+    `E2E departures ${project()}`,
+    (pane) => pane.layout.kind === "departures",
+  );
+  expect(pane.layout.stop).toBe("S+U Musterplatz");
+
+  await card.getByRole("link", { name: "Departures" }).click();
+  await expect(stop.locator(".picked")).toHaveText("S+U Musterplatz (Berlin)");
+  await expect(page.getByLabel("Only these lines")).toHaveValue("U2");
+});

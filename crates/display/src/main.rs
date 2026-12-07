@@ -73,6 +73,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (refreshes, refresh_requests) = mpsc::unbounded_channel();
     let (calendar_requests, calendar_receiver) = mpsc::unbounded_channel();
     ui.set_calendar_requests(calendar_requests);
+    let (departure_requests, departure_receiver) = mpsc::unbounded_channel();
+    ui.set_departure_requests(departure_requests);
     window.on_refresh_pane(move |id| {
         let _ = refreshes.send(id.to_string());
     });
@@ -89,7 +91,12 @@ fn main() -> Result<(), Box<dyn Error>> {
                     tokio::join!(
                         connection::run(options.clone(), updates.clone()),
                         connection::send_refreshes(options.clone(), refresh_requests),
-                        connection::fetch_calendars(options, calendar_receiver, updates),
+                        connection::fetch_calendars(
+                            options.clone(),
+                            calendar_receiver,
+                            updates.clone()
+                        ),
+                        connection::fetch_departures(options, departure_receiver, updates),
                     )
                 });
         })?;
@@ -99,6 +106,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         let apply = |state: &mut ClientState, update: Update| match update {
             Update::CalendarRange(request, calendar) => {
                 ui.add_calendar_range(&request, calendar.as_deref());
+            }
+            Update::Departures(request, departures) => {
+                ui.add_departures(&request, departures.as_deref());
             }
             update => state.apply(update),
         };

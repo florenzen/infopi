@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use common::{Kiosk, snapshot};
 use infokiosk_display::state::Update;
 use infokiosk_protocol::{
-    Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, LessonState, Page, PageId,
-    PaneStatus, PaneView, Snapshot, Timetable, TimetableDay, TimetableLesson, TimetablePeriod,
-    TimetableWeek,
+    Departures, Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, LessonState,
+    Page, PageId, PaneStatus, PaneView, Product, Snapshot, Timetable, TimetableDay,
+    TimetableLesson, TimetablePeriod, TimetableWeek,
 };
 use slint::ComponentHandle;
 
@@ -368,4 +368,40 @@ fn calendar_views() {
     kiosk.tap_on("Fortlaufend");
     common::settle();
     check(&kiosk, "calendar-scroll");
+}
+
+#[test]
+fn departures_views() {
+    let kiosk = Kiosk::with_snapshot(common::departures_snapshot());
+    check(&kiosk, "departures");
+
+    kiosk.tap_on("16:21 M5 S+U Hauptbahnhof");
+    check(&kiosk, "departures-detail");
+    kiosk.tap_on("Schließen");
+
+    kiosk.tap_on("300");
+    kiosk.tap_on("U2");
+    let (requests, mut received) = tokio::sync::mpsc::unbounded_channel();
+    kiosk.ui.set_departure_requests(requests);
+    kiosk.tap_on("+1 h");
+    let Layout::Departures(live) = common::departures_snapshot().pages[0].panes[0]
+        .layout
+        .clone()
+    else {
+        unreachable!()
+    };
+    let later = Departures {
+        from: "2026-12-06T17:18".into(),
+        departures: vec![
+            common::departure("17:20", "U2", Product::Subway, "U Pankow"),
+            common::departure("17:24", "M5", Product::Tram, "S+U Hauptbahnhof"),
+            common::departure("17:29", "300", Product::Bus, "Tiergarten, Philharmonie"),
+        ],
+        ..*live
+    };
+    kiosk
+        .ui
+        .add_departures(&received.try_recv().unwrap(), Some(&later));
+    common::wait(std::time::Duration::from_millis(1));
+    check(&kiosk, "departures-later");
 }

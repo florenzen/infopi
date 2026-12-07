@@ -1,0 +1,286 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { ScrollClaim } from "scroll.slint";
+import {
+    DepartureChip,
+    DepartureList,
+    DepartureProduct,
+    DepartureRow,
+    LineData,
+} from "data.slint";
+
+// Rust keeps the lists for other times and the picked lines; the revision changes
+// when any of them does
+export global DepartureLogic {
+    in property <int> revision;
+    pure callback list(pane: string, revision: int) -> DepartureList;
+    // `offset` minutes from now, 0 follows the clock
+    callback go(pane: string, offset: int);
+    callback toggle(pane: string, line: string);
+    callback show-all(pane: string);
+}
+
+global Products {
+    public pure function color(product: DepartureProduct) -> color {
+        return Theme.product[product == DepartureProduct.suburban ? 0 : product == DepartureProduct.subway ? 1 : product == DepartureProduct.tram ? 2 : product == DepartureProduct.bus ? 3 : product == DepartureProduct.ferry ? 4 : product == DepartureProduct.regional ? 5 : product == DepartureProduct.express ? 6 : 7];
+    }
+}
+
+component LineBadge inherits Rectangle {
+    in property <string> line;
+    in property <DepartureProduct> product;
+
+    width: 76px;
+    height: 40px;
+    border-radius: 6px;
+    background: Products.color(root.product);
+
+    // the row's label already names the line
+    Text {
+        accessible-role: none;
+        text: root.line;
+        font-size: Theme.font-lesson;
+        font-weight: 700;
+        color: #ffffff;
+        overflow: elide;
+    }
+}
+
+// a line drawn through, like on a departure board
+component Strike inherits Rectangle {
+    height: 2px;
+    background: Theme.late;
+}
+
+// filled while its departures are shown, an outline otherwise
+component LineChip inherits Rectangle {
+    in property <DepartureChip> chip;
+    callback clicked;
+
+    accessible-role: checkbox;
+    accessible-label: root.chip.line;
+    accessible-checked: root.chip.shown;
+    width: max(76px, name.preferred-width + 24px);
+    height: 40px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: Products.color(root.chip.product);
+    background: touch.pressed ? Theme.surface-pressed : root.chip.shown ? Products.color(root.chip.product) : transparent;
+
+    name := Text {
+        accessible-role: none;
+        text: root.chip.line;
+        font-size: Theme.font-lesson;
+        font-weight: 700;
+        color: root.chip.shown ? #ffffff : Theme.text-muted;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+component DepartureView inherits Rectangle {
+    in property <DepartureRow> departure;
+    callback open-detail(LineData);
+
+    accessible-role: button;
+    accessible-label: root.departure.time + " " + root.departure.line + " " + root.departure.direction;
+    height: 60px;
+    border-radius: 8px;
+    background: touch.pressed ? Theme.surface-pressed : transparent;
+
+    touch := TouchArea {
+        clicked => {
+            root.open-detail(root.departure.detail);
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        spacing: 16px;
+
+        time := Text {
+            width: 84px;
+            vertical-alignment: center;
+            text: root.departure.time;
+            font-size: Theme.font-body;
+            font-weight: 700;
+            color: root.departure.cancelled ? Theme.text-muted : Theme.text;
+
+            if root.departure.cancelled: Strike {
+                y: (parent.height - self.height) / 2;
+                width: parent.width - 8px;
+            }
+        }
+
+        Text {
+            width: 48px;
+            vertical-alignment: center;
+            text: !root.departure.cancelled && root.departure.delay > 0 ? "+" + root.departure.delay : "";
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.late;
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            LineBadge {
+                line: root.departure.line;
+                product: root.departure.product;
+            }
+        }
+
+        direction := Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.departure.direction;
+            font-size: Theme.font-body;
+            color: root.departure.cancelled ? Theme.text-muted : Theme.text;
+            overflow: elide;
+        }
+
+        Text {
+            width: 120px;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            text: root.departure.cancelled ? @tr("cancelled") : "";
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.late;
+        }
+
+        Text {
+            width: 100px;
+            vertical-alignment: center;
+            text: root.departure.platform;
+            font-size: Theme.font-small;
+            color: Theme.text-muted;
+            overflow: elide;
+        }
+
+        Text {
+            width: 24px;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            text: root.departure.note ? "!" : "";
+            font-size: Theme.font-body;
+            font-weight: 700;
+            color: Theme.warning;
+        }
+    }
+}
+
+// the stop and chosen time, then the departures
+export component DeparturesBody inherits VerticalLayout {
+    in property <string> pane;
+    in property <DepartureList> list;
+    callback open-detail(LineData);
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        height: 40px;
+        spacing: 8px;
+
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.list.time == "" ? root.list.stop : @tr("{0}, from {1}", root.list.stop, root.list.time);
+            font-size: Theme.font-small;
+            font-weight: 700;
+            color: Theme.text;
+            overflow: elide;
+        }
+
+        if root.list.loading: Text {
+            vertical-alignment: center;
+            text: @tr("Loading …");
+            font-size: Theme.font-lesson-small;
+            color: Theme.text-muted;
+        }
+    }
+
+    if root.list.lines.length > 0: HorizontalLayout {
+        height: 40px;
+        spacing: 8px;
+
+        if root.list.picked: Rectangle {
+            accessible-role: button;
+            accessible-label: all.text;
+            width: all.preferred-width + 24px;
+            border-radius: 6px;
+            border-width: 2px;
+            border-color: Theme.text-muted;
+            background: all-touch.pressed ? Theme.surface-pressed : transparent;
+
+            all := Text {
+                accessible-role: none;
+                text: @tr("All lines");
+                font-size: Theme.font-lesson;
+                color: Theme.text;
+            }
+
+            all-touch := TouchArea {
+                clicked => {
+                    DepartureLogic.show-all(root.pane);
+                }
+            }
+        }
+
+        // sideways when they do not fit
+        ScrollClaim {
+            horizontal: true;
+            offset: chip-row.content-x;
+            overflow: chip-row.content-width - chip-row.width;
+            scroll-to(x) => {
+                chip-row.content-x = x;
+            }
+
+            chip-row := Flickable {
+                // the page swipe moves it
+                interactive: false;
+                content-width: max(self.width, chips.preferred-width);
+
+                chips := HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+
+                    for chip in root.list.lines: LineChip {
+                        chip: chip;
+                        clicked => {
+                            DepartureLogic.toggle(root.pane, chip.line);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    ScrollClaim {
+        height: 408px;
+        offset: list.content-y;
+        scroll-to(y) => {
+            list.content-y = y;
+        }
+        overflow: list.content-height - list.visible-height;
+
+        if root.list.failed || root.list.empty: Text {
+            text: root.list.failed ? @tr("The departures could not be loaded") : @tr("No departures");
+            font-size: Theme.font-body;
+            color: Theme.text-muted;
+        }
+
+        list := ListView {
+            for row in root.list.rows: DepartureView {
+                departure: row;
+                open-detail(detail) => {
+                    root.open-detail(detail);
+                }
+            }
+        }
+    }
+}

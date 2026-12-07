@@ -5,6 +5,7 @@ use std::fs;
 use std::net::SocketAddr;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
+use std::time::Duration;
 
 use admin::{Admin, PASSWORD, TestAssets, expect_error, json, no_assets};
 use axum_server::tls_rustls::RustlsConfig;
@@ -16,6 +17,7 @@ use infokiosk_server::admin_config::ConfigAccess;
 use infokiosk_server::auth::SystemClock;
 use infokiosk_server::config::{ConfigStore, Secrets};
 use infokiosk_server::frontend::Assets;
+use infokiosk_server::http::HttpClient;
 use infokiosk_server::tls;
 use infokiosk_server::users::UserStore;
 use reqwest::StatusCode;
@@ -54,7 +56,13 @@ async fn serves_the_api_over_https_with_the_dev_certificate() {
     let store = ConfigStore::open(dir.path()).unwrap();
     let (secrets, _) = watch::channel(Arc::new(Secrets::default()));
     let access = Arc::new(ConfigAccess::new(dir.path(), store, secrets));
-    let state = AdminState::open(dir.path(), Arc::new(SystemClock), access).unwrap();
+    let state = AdminState::open(
+        dir.path(),
+        Arc::new(SystemClock),
+        access,
+        Arc::new(HttpClient::new(Duration::ZERO)),
+    )
+    .unwrap();
     let router = admin_app::router(state, built(), Options::default());
     let server = axum_server::from_tcp_rustls(listener, config).unwrap();
     tokio::spawn(server.serve(router.into_make_service_with_connect_info::<SocketAddr>()));

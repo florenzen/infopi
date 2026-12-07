@@ -122,6 +122,7 @@ export component WeekButton inherits Rectangle {
 
 export component TodayButton inherits Rectangle {
     in property <bool> enabled;
+    in property <string> label: @tr("Today");
     callback clicked;
 
     accessible-role: button;
@@ -134,7 +135,7 @@ export component TodayButton inherits Rectangle {
     background: touch.pressed ? Theme.surface-pressed : transparent;
 
     label := Text {
-        text: @tr("Today");
+        text: root.label;
         font-size: Theme.font-small;
         color: root.enabled ? Theme.text : Theme.surface-pressed;
     }

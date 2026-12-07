@@ -2,11 +2,13 @@ import { Theme } from "theme.slint";
 import {
     CalendarLayout,
     CalendarView,
+    DepartureList,
     LayoutKind,
     LineData,
     PaneData,
 } from "data.slint";
 import { CalendarBody, CalendarLogic, ViewSwitch } from "calendar.slint";
+import { DepartureLogic, DeparturesBody } from "departures.slint";
 import { TimetableLayout } from "timetable.slint";
 import { RefreshButton, TodayButton, WeekButton } from "widgets.slint";
 
@@ -108,6 +110,13 @@ export component PaneCard inherits Rectangle {
     // counts up to scroll the continuous view back to today
     property <int> jump: 0;
     property <CalendarLayout> calendar-layout: CalendarLogic.layout(root.pane.id, root.calendar-view, root.shown-day, CalendarLogic.revision);
+    property <bool> departures: root.pane.kind == LayoutKind.departures;
+    property <DepartureList> departure-list: DepartureLogic.list(root.pane.id, DepartureLogic.revision);
+
+    function depart(offset: int) {
+        DepartureLogic.go(root.pane.id, offset);
+        back.restart();
+    }
 
     function browse(day: int) {
         root.picked-day = day;
@@ -135,9 +144,12 @@ export component PaneCard inherits Rectangle {
 
     back := Timer {
         interval: 120s;
-        running: root.week != root.pane.timetable.current || root.browsing;
+        running: root.week != root.pane.timetable.current || root.browsing || root.departure-list.offset != 0;
         triggered => {
             root.week = root.pane.timetable.current;
+            if root.departure-list.offset != 0 {
+                DepartureLogic.go(root.pane.id, 0);
+            }
             if root.browsing {
                 root.browsing = false;
                 root.jump += 1;
@@ -225,6 +237,40 @@ export component PaneCard inherits Rectangle {
                 }
             }
 
+            if root.departures: HorizontalLayout {
+                spacing: 4px;
+
+                for step in [
+                    { label: "−1 h", minutes: -60 },
+                    { label: "−30 min", minutes: -30 },
+                ]: TodayButton {
+                    label: step.label;
+                    enabled: true;
+                    clicked => {
+                        root.depart(root.departure-list.offset + step.minutes);
+                    }
+                }
+
+                TodayButton {
+                    label: @tr("Now");
+                    enabled: root.departure-list.offset != 0;
+                    clicked => {
+                        DepartureLogic.go(root.pane.id, 0);
+                    }
+                }
+
+                for step in [
+                    { label: "+30 min", minutes: 30 },
+                    { label: "+1 h", minutes: 60 },
+                ]: TodayButton {
+                    label: step.label;
+                    enabled: true;
+                    clicked => {
+                        root.depart(root.departure-list.offset + step.minutes);
+                    }
+                }
+            }
+
             if root.pane.stale: StaleMarker {
                 updated-at: root.pane.updated-at;
             }
@@ -273,6 +319,14 @@ export component PaneCard inherits Rectangle {
             }
             scrolled(day) => {
                 root.browse(day);
+            }
+        }
+
+        if root.departures: DeparturesBody {
+            pane: root.pane.id;
+            list: root.departure-list;
+            open-detail(line) => {
+                root.open-detail(line);
             }
         }
 

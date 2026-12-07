@@ -1,0 +1,101 @@
+{
+  "departures": [
+    {
+      "tripId": "1|1001|0|86|6122026",
+      "stop": {
+        "type": "stop",
+        "id": "900000001",
+        "name": "S+U Musterplatz (Berlin)"
+      },
+      "when": null,
+      "plannedWhen": "2026-12-06T16:35:00+01:00",
+      "delay": null,
+      "platform": null,
+      "plannedPlatform": "3",
+      "direction": "S Ahrensfelde Bhf (Berlin)",
+      "line": { "type": "line", "name": "S7", "product": "suburban" },
+      "remarks": [
+        { "type": "hint", "code": "FK", "text": "Fahrradmitnahme möglich" },
+        {
+          "type": "status",
+          "code": "text.realtime.journey.cancelled",
+          "text": "S7: Fällt aus"
+        }
+      ],
+      "cancelled": true
+    },
+    {
+      "tripId": "1|1002|0|86|6122026",
+      "when": "2026-12-06T16:24:00+01:00",
+      "plannedWhen": "2026-12-06T16:21:00+01:00",
+      "delay": 180,
+      "platform": "Pos. 1",
+      "plannedPlatform": "Pos. 1",
+      "direction": "S+U Hauptbahnhof (Berlin)",
+      "line": { "type": "line", "name": "M5", "product": "tram" },
+      "remarks": [
+        {
+          "type": "warning",
+          "summary": "Bauarbeiten",
+          "text": "Zwischen <b>Hackescher Markt</b> und Hauptbahnhof Ersatzverkehr mit Bussen.<br>Fahrzeit +5&nbsp;Min."
+        }
+      ]
+    },
+    {
+      "tripId": "1|1003|0|86|6122026",
+      "when": "2026-12-06T16:20:30+01:00",
+      "plannedWhen": "2026-12-06T16:20:00+01:00",
+      "delay": 30,
+      "platform": "2",
+      "plannedPlatform": "2",
+      "direction": "U Pankow (Berlin)",
+      "line": { "type": "line", "name": "U2", "product": "subway" },
+      "remarks": []
+    },
+    {
+      "tripId": "1|1004|0|86|6122026",
+      "when": "2026-12-06T16:19:00+01:00",
+      "plannedWhen": "2026-12-06T16:19:00+01:00",
+      "delay": 0,
+      "platform": "Pos. 17",
+      "plannedPlatform": "Pos. 17",
+      "direction": "Tiergarten, Philharmonie",
+      "line": { "type": "line", "name": "300", "product": "bus" },
+      "remarks": [{ "type": "hint", "code": "bf", "text": "barrierefrei" }]
+    },
+    {
+      "tripId": "1|1005|0|86|6122026",
+      "when": "2026-12-06T16:12:00+01:00",
+      "plannedWhen": "2026-12-06T16:12:00+01:00",
+      "delay": 0,
+      "platform": "2",
+      "plannedPlatform": "2",
+      "direction": "U Pankow (Berlin)",
+      "line": { "type": "line", "name": "U2", "product": "subway" },
+      "remarks": []
+    },
+    {
+      "tripId": "1|1006|0|86|6122026",
+      "when": "2026-12-06T16:40:00+01:00",
+      "plannedWhen": "2026-12-06T16:40:00+01:00",
+      "delay": null,
+      "platform": "1",
+      "plannedPlatform": "1",
+      "direction": "U Ruhleben (Berlin)",
+      "line": { "type": "line", "name": "U2", "product": "subway" },
+      "remarks": []
+    },
+    {
+      "tripId": "1|1007|0|86|6122026",
+      "when": "2026-12-06T16:45:00+01:00",
+      "plannedWhen": "2026-12-06T16:45:00+01:00",
+      "delay": null,
+      "platform": null,
+      "plannedPlatform": null,
+      "direction": "Unbekannt",
+      "line": null,
+      "remarks": []
+    }
+  ],
+  "realtimeDataUpdatedAt": 1796570400
+}

@@ -2,13 +2,14 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use infokiosk_protocol::{
-    API_VERSION, Detail, Language, Layout, Page, PaneView, TextLine, Timetable, TimetableLesson,
-    TimetableWeek,
+    API_VERSION, Departures, Detail, Language, Layout, Page, PaneView, TextLine, Timetable,
+    TimetableLesson, TimetableWeek,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::backlight::Backlight;
 use crate::calendar::{self, Calendars, RangeRequest, WeeksModel};
+use crate::departures::{self, DepartureRequest};
 use crate::state::{ClientState, Connection};
 
 slint::include_modules!();
@@ -21,6 +22,7 @@ pub struct Ui {
     window: MainWindow,
     view: Rc<RefCell<View>>,
     calendars: calendar::Shared,
+    departures: departures::Shared,
 }
 
 struct View {
@@ -31,6 +33,7 @@ struct View {
     pending: Option<ClientState>,
     backlight: Box<dyn Backlight>,
     calendars: calendar::Shared,
+    departures: departures::Shared,
 }
 
 struct ShownPage {
@@ -46,6 +49,8 @@ impl Ui {
         window.set_version(env!("CARGO_PKG_VERSION").into());
         let calendars = Calendars::new();
         connect_calendars(&window, &calendars);
+        let departures = departures::Store::new();
+        connect_departures(&window, &departures);
         let mut view = View {
             window: window.clone_strong(),
             pages,
@@ -54,6 +59,7 @@ impl Ui {
             pending: None,
             backlight,
             calendars: calendars.clone(),
+            departures: departures.clone(),
         };
         view.select_language(Language::default());
         // it may still be off after a crash while blank
@@ -69,6 +75,7 @@ impl Ui {
             window,
             view,
             calendars,
+            departures,
         }
     }
 
@@ -99,6 +106,21 @@ impl Ui {
         if changed {
             let weeks = self.calendars.borrow().weeks_model(&request.pane);
             calendars_changed(&self.window, weeks.into_iter());
+        }
+    }
+
+    /// where the departures panes send the times they are asked for
+    pub fn set_departure_requests(
+        &self,
+        requests: tokio::sync::mpsc::UnboundedSender<DepartureRequest>,
+    ) {
+        self.departures.borrow_mut().set_requests(requests);
+    }
+
+    /// the answer to a [`DepartureRequest`], `None` when it failed
+    pub fn add_departures(&self, request: &DepartureRequest, departures: Option<&Departures>) {
+        if self.departures.borrow_mut().add(request, departures) {
+            departures_changed(&self.window);
         }
     }
 
@@ -140,6 +162,7 @@ impl View {
         if let Some(snapshot) = &state.snapshot {
             self.select_language(snapshot.settings.language);
             self.show_calendars(snapshot.settings.language, &snapshot.pages);
+            self.show_departures(&snapshot.pages);
             self.window.set_blank_timeout_seconds(
                 i32::try_from(snapshot.settings.blank_timeout_seconds).unwrap_or(i32::MAX),
             );
@@ -164,6 +187,22 @@ impl View {
         };
         if changed {
             calendars_changed(&self.window, weeks.into_iter());
+        }
+    }
+
+    fn show_departures(&mut self, pages: &[Page]) {
+        let shown: Vec<(&str, &Departures)> = pages
+            .iter()
+            .flat_map(|page| &page.panes)
+            .filter_map(|pane| match &pane.layout {
+                Layout::Departures(departures) => {
+                    Some((pane.instance_id.0.as_str(), &**departures))
+                }
+                _ => None,
+            })
+            .collect();
+        if self.departures.borrow_mut().show(&shown) {
+            departures_changed(&self.window);
         }
     }
 
@@ -277,6 +316,12 @@ fn pane_data(pane: &PaneView) -> PaneData {
             TimetableData::default(),
             calendar.today.parse().map_or(0, calendar::day_number),
         ),
+        Layout::Departures(_) => (
+            LayoutKind::Departures,
+            ModelRc::default(),
+            TimetableData::default(),
+            0,
+        ),
     };
     PaneData {
         id: pane.instance_id.0.as_str().into(),
@@ -389,6 +434,42 @@ fn connect_calendars(window: &MainWindow, calendars: &calendar::Shared) {
             calendars_changed(&window, weeks.into_iter());
         }
     });
+}
+
+/// Callbacks only update the store; the revision makes the panes ask for their lists again.
+fn connect_departures(window: &MainWindow, store: &departures::Shared) {
+    let logic = window.global::<DepartureLogic>();
+    let shared = store.clone();
+    logic.on_list(move |pane, _revision| shared.borrow().list(&pane));
+    let shared = store.clone();
+    let weak = window.as_weak();
+    logic.on_toggle(move |pane, line| {
+        let changed = shared.borrow_mut().toggle(&pane, &line);
+        if let (true, Some(window)) = (changed, weak.upgrade()) {
+            departures_changed(&window);
+        }
+    });
+    let shared = store.clone();
+    let weak = window.as_weak();
+    logic.on_show_all(move |pane| {
+        let changed = shared.borrow_mut().show_all(&pane);
+        if let (true, Some(window)) = (changed, weak.upgrade()) {
+            departures_changed(&window);
+        }
+    });
+    let shared = store.clone();
+    let weak = window.as_weak();
+    logic.on_go(move |pane, offset| {
+        let changed = shared.borrow_mut().go(&pane, offset);
+        if let (true, Some(window)) = (changed, weak.upgrade()) {
+            departures_changed(&window);
+        }
+    });
+}
+
+fn departures_changed(window: &MainWindow) {
+    let logic = window.global::<DepartureLogic>();
+    logic.set_revision(logic.get_revision().wrapping_add(1));
 }
 
 /// lets the calendar views lay out again

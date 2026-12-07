@@ -8,6 +8,10 @@ import {
     CalendarWeek,
     ConnectionState,
     DayData,
+    DepartureChip,
+    DepartureList,
+    DepartureProduct,
+    DepartureRow,
     LayoutKind,
     LessonData,
     LessonState,
@@ -20,11 +24,13 @@ import {
 } from "data.slint";
 import { PaneCard } from "pane.slint";
 import { BlankButton, DetailOverlay, Tab } from "widgets.slint";
+import { PageScroll, Touch } from "scroll.slint";
 // embedded, so the client looks the same everywhere and screenshot tests match
 import "fonts/NotoSans-Regular.ttf";
 import "fonts/NotoSans-Bold.ttf";
 
 import { CalendarLogic } from "calendar.slint";
+import { DepartureLogic } from "departures.slint";
 
 export {
     CalendarChip,
@@ -36,6 +42,11 @@ export {
     CalendarWeek,
     ConnectionState,
     DayData,
+    DepartureChip,
+    DepartureList,
+    DepartureLogic,
+    DepartureProduct,
+    DepartureRow,
     LayoutKind,
     LessonData,
     LessonState,
@@ -63,6 +74,9 @@ export component MainWindow inherits Window {
     property <LineData> detail;
     property <length> drag-offset: 0px;
     property <bool> dragging: false;
+    property <length> last-x;
+    // the part of the drag the touched list left to the page swipe
+    property <length> swipe;
     property <string> problem: root.connection == ConnectionState.incompatible ? @tr("The server uses display API v{0}, this display needs v{1}", root.server-api-version, root.client-api-version) : @tr("Connection to the server lost");
 
     title: "Infokiosk";
@@ -136,9 +150,24 @@ export component MainWindow inherits Window {
             handle-swipe-left: true;
             handle-swipe-right: true;
 
+            changed pressed-position => {
+                Touch.start({
+                    x: self.absolute-position.x + self.pressed-position.x,
+                    y: self.absolute-position.y + self.pressed-position.y,
+                });
+            }
             moved => {
-                root.dragging = true;
-                root.drag-offset = self.current-position.x - self.pressed-position.x;
+                if !self.swiping {
+                    return;
+                }
+                if !root.dragging {
+                    root.dragging = true;
+                    root.last-x = self.pressed-position.x;
+                    root.swipe = 0px;
+                }
+                root.swipe += Touch.take-x(self.current-position.x - root.last-x);
+                root.last-x = self.current-position.x;
+                root.drag-offset = root.swipe;
                 // rubber band at the first and last page
                 if (root.current-page == 0 && root.drag-offset > 0) || (root.current-page == root.pages.length - 1 && root.drag-offset < 0) {
                     root.drag-offset = root.drag-offset / 3;
@@ -170,7 +199,7 @@ export component MainWindow inherits Window {
                         easing: ease-out;
                     }
 
-                    for page[i] in root.pages: page-view := Flickable {
+                    for page[i] in root.pages: page-view := PageScroll {
                         x: i * pager.width;
                         width: pager.width;
                         height: pager.height;

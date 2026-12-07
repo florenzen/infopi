@@ -4,6 +4,19 @@ export enum LayoutKind {
     text,
     timetable,
     calendar,
+    departures,
+}
+
+// the protocol's Product, which gives the line badge its colour
+export enum DepartureProduct {
+    suburban,
+    subway,
+    tram,
+    bus,
+    ferry,
+    regional,
+    express,
+    other,
 }
 
 export enum CalendarView {
@@ -129,6 +142,43 @@ export struct CalendarChip {
     name: string,
     color: int,
     shown: bool,
+}
+
+export struct DepartureRow {
+    line: string,
+    product: DepartureProduct,
+    direction: string,
+    // planned
+    time: string,
+    // minutes, 0 also without real-time data
+    delay: int,
+    cancelled: bool,
+    platform: string,
+    // the detail has remarks worth reading
+    note: bool,
+    detail: LineData,
+}
+
+export struct DepartureChip {
+    line: string,
+    product: DepartureProduct,
+    shown: bool,
+}
+
+export struct DepartureList {
+    stop: string,
+    // minutes from now, 0 follows the clock
+    offset: int,
+    // the chosen time, empty while following the clock
+    time: string,
+    loading: bool,
+    failed: bool,
+    empty: bool,
+    rows: [DepartureRow],
+    // the lines serving the stop, to pick on the kiosk
+    lines: [DepartureChip],
+    // some lines picked, the others hidden
+    picked: bool,
 }
 
 export struct PaneData {

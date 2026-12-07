@@ -4,8 +4,8 @@ use gloo_net::http::{Request, RequestBuilder, Response};
 use infokiosk_protocol::Language;
 use infokiosk_protocol::admin::{
     AdminConfig, ApiError, ErrorCode, FieldError, GeneralSettings, LoginRequest, MovePage,
-    MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo, PasswordChange, ServerInfo,
-    SessionInfo, UserSummary, paths,
+    MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo, PasswordChange, SearchResult,
+    ServerInfo, SessionInfo, UserSummary, paths,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -132,6 +132,14 @@ pub async fn config() -> Result<AdminConfig, Error> {
 
 pub async fn pane_types() -> Result<Vec<PaneTypeInfo>, Error> {
     json(Request::get(paths::PANE_TYPES), None::<()>).await
+}
+
+pub async fn search(pane_type: &str, field: &str, query: &str) -> Result<Vec<SearchResult>, Error> {
+    json(
+        Request::get(&paths::field_search(pane_type, field, query)),
+        None::<()>,
+    )
+    .await
 }
 
 pub async fn time_zones() -> Result<Vec<String>, Error> {

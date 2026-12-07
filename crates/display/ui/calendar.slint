@@ -1,5 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
+import { ScrollClaim } from "scroll.slint";
 import {
     CalendarChip,
     CalendarDay,
@@ -342,7 +343,19 @@ component TimeGrid inherits Rectangle {
         }
     }
 
-    Flickable {
+    ScrollClaim {
+        y: grid.y;
+        height: grid.height;
+        offset: grid.content-y;
+        scroll-to(y) => {
+            grid.content-y = y;
+        }
+        overflow: grid.content-height - grid.height;
+    }
+
+    grid := Flickable {
+        // the page scrolls it, the mouse wheel still does
+        interactive: false;
         y: root.grid-top;
         height: root.height - root.grid-top;
         content-height: root.layout.hours * root.hour-height;
@@ -414,11 +427,20 @@ component ScrollWeeks inherits Rectangle {
         labels: root.weekdays;
     }
 
+    ScrollClaim {
+        y: list.y;
+        height: list.height;
+        offset: list.content-y;
+        scroll-to(y) => {
+            list.content-y = y;
+        }
+        overflow: list.content-height - list.visible-height;
+        active: root.visible;
+    }
+
     list := ListView {
         y: root.head-height;
         height: root.height - root.head-height;
-        // touches arrive as pointer events, like a mouse's
-        mouse-drag-pan-enabled: true;
 
         for week in CalendarLogic.weeks(root.pane): Rectangle {
             height: root.row-height;

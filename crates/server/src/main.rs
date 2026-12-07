@@ -144,7 +144,7 @@ async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
     let runtime = Runtime::start(
         store.subscribe(),
         secrets,
-        client,
+        client.clone(),
         Options::new(args.data_dir.join("cache")),
     )?;
 
@@ -157,7 +157,12 @@ async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
 
     let display_router = display_api::router(runtime.feed(), token);
     let config = Arc::new(ConfigAccess::new(&args.data_dir, store, secrets_tx));
-    let admin_state = AdminState::open(&args.data_dir, Arc::new(SystemClock), config)?;
+    let admin_state = AdminState::open(
+        &args.data_dir,
+        Arc::new(SystemClock),
+        config,
+        client.clone(),
+    )?;
     let admin_router = admin_app::router(
         admin_state,
         Arc::new(Embedded),

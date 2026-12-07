@@ -7,14 +7,17 @@ use std::time::Duration;
 use admin::{Admin, Browser, expect_error, json};
 use infokiosk_protocol::admin::{
     AdminConfig, ErrorCode, FieldKind, GeneralSettings, MovePage, MovePane, NewPane, PageInput,
-    PaneInput, PaneTypeInfo, SecretChange, paths,
+    PaneInput, PaneTypeInfo, SearchResult, SecretChange, paths,
 };
 use infokiosk_protocol::{DisplayEvent, Language};
 use infokiosk_server::config::{CONFIG_FILE, ConfigStore, SECRETS_FILE};
+use infokiosk_server::panes::departures::API;
 use reqwest::StatusCode;
 use serde_json::json;
 use tokio::sync::broadcast;
 use tokio::time::timeout;
+use wiremock::matchers::{path, query_param};
+use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const WAIT: Duration = Duration::from_secs(5);
 const SECRET: &str = "very-secret-token-7f3a";
@@ -601,4 +604,73 @@ async fn config_changes_need_a_session_and_a_changed_password() {
             "{status}"
         );
     }
+}
+
+#[tokio::test]
+async fn search_fields_ask_the_pane_types_source() {
+    let source = MockServer::start().await;
+    let locations = std::fs::read_to_string(format!(
+        "{}/tests/fixtures/departures/locations.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    Mock::given(path("/locations"))
+        .and(query_param("query", "Muster platz"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(locations))
+        .mount(&source)
+        .await;
+    Mock::given(path("/locations"))
+        .and(query_param("query", "kaputt"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&source)
+        .await;
+    let admin = Admin::start_redirected(API, &format!("{}/", source.uri())).await;
+    let mut browser = logged_in(&admin).await;
+
+    let found: Vec<SearchResult> = json(
+        browser
+            .get(&paths::field_search("departures", "stop", "Muster platz"))
+            .await,
+    )
+    .await;
+    let names: Vec<_> = found.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "S+U Musterplatz (Berlin)",
+            "Musterplatz/Ecke Beispielstr. (Berlin)"
+        ]
+    );
+    assert_eq!(found[0].id, "900000001");
+
+    expect_error(
+        browser
+            .get(&paths::field_search("departures", "stop", "kaputt"))
+            .await,
+        StatusCode::BAD_GATEWAY,
+        ErrorCode::SearchFailed,
+    )
+    .await;
+    for (pane_type, field) in [
+        ("departures", "lines"),
+        ("calendar", "calendars"),
+        ("nope", "stop"),
+    ] {
+        expect_error(
+            browser
+                .get(&paths::field_search(pane_type, field, "x"))
+                .await,
+            StatusCode::NOT_FOUND,
+            ErrorCode::NotFound,
+        )
+        .await;
+    }
+    let long = "x".repeat(101);
+    assert_eq!(
+        browser
+            .get(&paths::field_search("departures", "stop", &long))
+            .await
+            .status(),
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
 }

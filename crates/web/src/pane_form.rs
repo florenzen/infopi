@@ -1,7 +1,8 @@
 use std::collections::BTreeMap;
 
 use infokiosk_protocol::admin::{
-    AdminPane, FieldInfo, FieldKind, MovePane, NewPane, PaneInput, PaneTypeInfo, SecretChange,
+    AdminPane, FieldInfo, FieldKind, MovePane, NewPane, PaneInput, PaneTypeInfo, SearchResult,
+    SecretChange,
 };
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -103,7 +104,13 @@ struct Input {
     secret_set: bool,
     /// the entries of a records field
     rows: RwSignal<Vec<Row>>,
+    /// the choice of a search field, as `id` and `name`
+    picked: RwSignal<Option<(String, String)>>,
 }
+
+/// the pane type whose form this is, for its search fields
+#[derive(Clone)]
+struct FormPaneType(String);
 
 /// one entry of a records field
 #[derive(Clone)]
@@ -139,7 +146,9 @@ impl Input {
 
     fn new(field: FieldInfo, setting: Option<&Value>, secret_set: bool) -> Self {
         let value = match (&field.kind, setting) {
-            (FieldKind::Secret | FieldKind::Records { .. }, _) | (_, None) => String::new(),
+            (FieldKind::Secret | FieldKind::Records { .. } | FieldKind::Search, _) | (_, None) => {
+                String::new()
+            }
             (_, Some(Value::String(text))) => text.clone(),
             (_, Some(Value::Array(items))) => items
                 .iter()
@@ -160,12 +169,20 @@ impl Input {
             (FieldKind::Records { fields }, None) if field.required => vec![Row::new(fields, None)],
             _ => Vec::new(),
         };
+        let picked = match (&field.kind, setting) {
+            (FieldKind::Search, Some(Value::Object(table))) => {
+                let text = |key: &str| table.get(key).and_then(Value::as_str).map(str::to_owned);
+                text("id").zip(text("name"))
+            }
+            _ => None,
+        };
         Self {
             field,
             value: RwSignal::new(value),
             clear: RwSignal::new(false),
             secret_set,
             rows: RwSignal::new(rows),
+            picked: RwSignal::new(picked),
         }
     }
 
@@ -175,6 +192,12 @@ impl Input {
         let trimmed = text.trim();
         match self.field.kind {
             FieldKind::Secret => None,
+            FieldKind::Search => self.picked.get_untracked().map(|(id, name)| {
+                Value::Object(Map::from_iter([
+                    ("id".to_owned(), Value::String(id)),
+                    ("name".to_owned(), Value::String(name)),
+                ]))
+            }),
             FieldKind::Records { .. } => {
                 let rows = self.rows.get_untracked();
                 (!rows.is_empty()).then(|| {
@@ -258,6 +281,7 @@ fn PaneForm(info: PaneTypeInfo, page: String, pane: Option<AdminPane>) -> impl I
         .collect();
     let error = RwSignal::new(None::<api::Error>);
     let pending = RwSignal::new(false);
+    provide_context(FormPaneType(info.id.clone()));
     let pages = move || {
         config
             .loaded()
@@ -423,12 +447,16 @@ fn FieldInput(
         clear,
         secret_set,
         rows,
+        picked,
     } = input.clone();
     let required = field.required;
     let clearable = matches!(field.kind, FieldKind::Secret) && secret_set && !required;
     let control = match field.kind {
         FieldKind::Records { fields } => {
             return view! { <RecordsInput label=field.label rows fields error path /> }.into_any();
+        }
+        FieldKind::Search => {
+            return view! { <SearchInput field picked error path /> }.into_any();
         }
         FieldKind::Text => {
             view! { <input type="text" required=required bind:value=value /> }.into_any()
@@ -511,6 +539,116 @@ fn FieldInput(
         </Show>
     }
     .into_any()
+}
+
+/// the current choice, and a search whose results can be picked
+#[component]
+fn SearchInput(
+    field: FieldInfo,
+    picked: RwSignal<Option<(String, String)>>,
+    error: RwSignal<Option<api::Error>>,
+    path: String,
+) -> impl IntoView {
+    let i18n = use_i18n();
+    let pane_type = use_context::<FormPaneType>()
+        .map(|t| t.0)
+        .unwrap_or_default();
+    let query = RwSignal::new(String::new());
+    // `None` before the first search
+    let results = RwSignal::new(None::<Vec<SearchResult>>);
+    let failure = RwSignal::new(None::<api::Error>);
+    let searching = RwSignal::new(false);
+    let key = StoredValue::new(field.key.clone());
+    let search = move || {
+        let text = query.get_untracked();
+        if text.trim().is_empty() {
+            return;
+        }
+        let pane_type = pane_type.clone();
+        searching.set(true);
+        failure.set(None);
+        spawn_local(async move {
+            match api::search(&pane_type, &key.get_value(), &text).await {
+                Ok(found) => results.set(Some(found)),
+                Err(e) => {
+                    results.set(None);
+                    failure.set(Some(e));
+                }
+            }
+            searching.set(false);
+        });
+    };
+    let on_enter = {
+        let search = search.clone();
+        move |event: leptos::ev::KeyboardEvent| {
+            // Enter would submit the whole form
+            if event.key() == "Enter" {
+                event.prevent_default();
+                search();
+            }
+        }
+    };
+    let list = move || {
+        results.get().map(|found| {
+            if found.is_empty() {
+                return view! { <p class="hint">{move || i18n.t("pane-search-none")}</p> }
+                    .into_any();
+            }
+            view! {
+                <ul class="search-results">
+                    {found
+                        .into_iter()
+                        .map(|result| {
+                            let choice = (result.id.clone(), result.name.clone());
+                            view! {
+                                <li>
+                                    <button
+                                        type="button"
+                                        on:click=move |_| {
+                                            picked.set(Some(choice.clone()));
+                                            results.set(None);
+                                            query.set(String::new());
+                                        }
+                                    >
+                                        {result.name}
+                                        " "
+                                        <span class="hint">{result.detail}</span>
+                                    </button>
+                                </li>
+                            }
+                        })
+                        .collect_view()}
+                </ul>
+            }
+            .into_any()
+        })
+    };
+    view! {
+        <div class="search-field">
+            <span class="label">{field.label.clone()}</span>
+            <p class="picked">
+                {move || match picked.get() {
+                    Some((_, name)) => name,
+                    None => i18n.t("pane-search-nothing"),
+                }}
+            </p>
+            <div class="search-row">
+                <input
+                    type="search"
+                    aria-label=field.label.clone()
+                    placeholder=move || i18n.t("pane-search-placeholder")
+                    bind:value=query
+                    on:keydown=on_enter
+                />
+                <button type="button" disabled=searching on:click=move |_| search()>
+                    {move || i18n.t("pane-search")}
+                </button>
+            </div>
+            {list}
+            <FormError error=failure />
+            <ServerFieldError error field=path />
+        </div>
+    }
 }
 
 /// one fieldset per entry, to add, remove and reorder

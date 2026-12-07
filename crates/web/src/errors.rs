@@ -34,6 +34,7 @@ pub fn code_text(i18n: I18n, code: ErrorCode, retry_after_seconds: Option<u64>) 
         ErrorCode::PageNotEmpty => i18n.t("error-page-not-empty"),
         ErrorCode::NoSuchPage => i18n.t("error-no-such-page"),
         ErrorCode::NoSuchPane => i18n.t("error-no-such-pane"),
+        ErrorCode::SearchFailed => i18n.t("error-search-failed"),
         ErrorCode::Internal => i18n.t("error-internal"),
         ErrorCode::Unknown => i18n.t("error-unknown"),
     }

@@ -1,0 +1,18 @@
+{
+  "type": "stop",
+  "id": "900000001",
+  "name": "S+U Musterplatz (Berlin)",
+  "lines": [
+    { "type": "line", "name": "S7", "product": "suburban" },
+    { "type": "line", "name": "S7", "product": "suburban" },
+    { "type": "line", "name": "U2", "product": "subway" },
+    { "type": "line", "name": "M5", "product": "tram" },
+    { "type": "line", "name": "M48", "product": "bus" },
+    { "type": "line", "name": "300", "product": "bus" },
+    { "type": "line", "name": "N2", "product": "bus" },
+    { "type": "line", "name": "RE1", "product": "bus" },
+    { "type": "line", "name": "U2", "product": "bus" },
+    { "type": "line", "name": "100", "product": "bus" },
+    { "type": "line", "name": "RE1", "product": "regional" }
+  ]
+}

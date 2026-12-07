@@ -60,6 +60,16 @@ calendar-source = Kalender: { $name }
 # $date: already formatted by date-short
 calendar-at = { $date }, { $time }
 
+pane-departures = Abfahrten
+departures-stop = Haltestelle
+departures-lines = Nur diese Linien, eine pro Zeile (leer: alle)
+departures-directions = Nur Richtungen, die eines dieser Wörter enthalten (leer: alle)
+departures-at = Abfahrt { $time }
+departures-late-at = Abfahrt { $time } statt { $planned }
+departures-cancelled-at = Fällt aus, geplant { $time }
+departures-track = Gleis { $platform }
+departures-stand = Steig { $platform }
+
 pane-clock = Uhr
 pane-demo-http = Demo (HTTP)
 demo-http-url = Adresse
@@ -115,6 +125,7 @@ config-empty = Darf nicht leer sein
 config-not-text = Muss ein Text sein
 config-not-list = Muss eine Liste von Texten sein
 config-not-records = Muss eine Liste von Einträgen sein
+config-not-picked = Bitte aus den Suchergebnissen wählen
 config-version = Muss { $version } sein
 config-unknown-time-zone = Unbekannte Zeitzone, erwartet wird ein Name wie Europe/Berlin
 config-integer-range = Ganze Zahl von { $min } bis { $max }

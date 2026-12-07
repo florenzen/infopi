@@ -9,9 +9,9 @@ use infokiosk_display::backlight::Backlight;
 use infokiosk_display::state::{ClientState, Update};
 use infokiosk_display::ui::{MainWindow, Ui};
 use infokiosk_protocol::{
-    Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Detail, DisplayEvent,
-    DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus, PaneView, Snapshot,
-    TextLine,
+    Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Departure, Departures,
+    Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus,
+    PaneView, Product, Snapshot, StopLine, TextLine,
 };
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition};
@@ -95,6 +95,10 @@ impl Kiosk {
         let mut found = self.labeled(label);
         assert_eq!(found.len(), 1, "elements labeled {label:?}");
         found.remove(0)
+    }
+
+    pub fn labeled_y(&self, label: &str) -> Option<f32> {
+        self.labeled(label).first().map(|e| e.absolute_position().y)
     }
 
     pub fn has(&self, label: &str) -> bool {
@@ -422,4 +426,98 @@ fn event(calendar: u32, title: &str, all_day: bool, start: &str, end: &str) -> C
             ],
         },
     }
+}
+
+/// a departure in the form the server sends, on time and without remarks
+pub fn departure(time: &str, line: &str, product: Product, direction: &str) -> Departure {
+    Departure {
+        line: line.into(),
+        product,
+        direction: direction.into(),
+        time: time.into(),
+        delay: Some(0),
+        cancelled: false,
+        platform: String::new(),
+        note: false,
+        detail: Detail {
+            title: format!("{line} → {direction}"),
+            lines: vec![format!("Abfahrt {time}")],
+        },
+    }
+}
+
+/// the coming departures at a stop, on Sunday, 6 December 2026 at 16:18
+pub fn departures_snapshot() -> Snapshot {
+    let mut late = departure("16:21", "M5", Product::Tram, "S+U Hauptbahnhof");
+    late.delay = Some(3);
+    late.platform = "Pos. 1".into();
+    late.note = true;
+    late.detail.lines = vec![
+        "Abfahrt 16:24 statt 16:21".into(),
+        "Steig 1".into(),
+        String::new(),
+        "Bauarbeiten".into(),
+        "Zwischen Hackescher Markt und Hauptbahnhof Ersatzverkehr mit Bussen.".into(),
+    ];
+    let mut cancelled = departure("16:35", "S7", Product::Suburban, "S Ahrensfelde Bhf");
+    cancelled.cancelled = true;
+    cancelled.delay = None;
+    cancelled.platform = "3".into();
+    cancelled.note = true;
+    let mut subway = departure("16:20", "U2", Product::Subway, "U Pankow");
+    subway.platform = "2".into();
+    let departures = Departures {
+        stop: "S+U Musterplatz".into(),
+        from: "2026-12-06T16:18".into(),
+        departures: vec![
+            departure("16:19", "300", Product::Bus, "Tiergarten, Philharmonie"),
+            subway,
+            late,
+            departure("16:28", "RE1", Product::Regional, "Frankfurt (Oder)"),
+            cancelled,
+            departure("16:40", "U2", Product::Subway, "U Ruhleben"),
+            departure("16:41", "300", Product::Bus, "Tiergarten, Philharmonie"),
+            departure("16:44", "F10", Product::Ferry, "Kladow"),
+            departure("16:50", "ICE 1004", Product::Express, "München Hbf"),
+        ],
+        lines: [
+            ("S7", Product::Suburban),
+            ("U2", Product::Subway),
+            ("M5", Product::Tram),
+            ("100", Product::Bus),
+            ("300", Product::Bus),
+            ("M48", Product::Bus),
+            ("N2", Product::Bus),
+            ("RE1", Product::Regional),
+            ("F10", Product::Ferry),
+            ("ICE 1004", Product::Express),
+        ]
+        .into_iter()
+        .map(|(name, product)| StopLine {
+            name: name.into(),
+            product,
+        })
+        .collect(),
+    };
+    let pane = PaneView {
+        instance_id: InstanceId("stop".into()),
+        title: "Abfahrten".into(),
+        status: PaneStatus {
+            updated_at_text: Some("Stand: 16:18".into()),
+            refreshable: true,
+            ..PaneStatus::default()
+        },
+        layout: Layout::Departures(Box::new(departures)),
+    };
+    Snapshot::new(
+        DisplaySettings {
+            language: Language::De,
+            blank_timeout_seconds: 0,
+        },
+        vec![Page {
+            id: PageId("transport".into()),
+            title: "Abfahrten".into(),
+            panes: vec![pane],
+        }],
+    )
 }

@@ -7,6 +7,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::time::{sleep, timeout};
 
 use crate::calendar::RangeRequest;
+use crate::departures::DepartureRequest;
 use crate::state::Update;
 
 #[derive(Debug, Clone)]
@@ -54,8 +55,8 @@ enum Failure {
     /// the UI is gone
     #[error("the receiver was dropped")]
     Shutdown,
-    #[error("the answer is no calendar")]
-    NotACalendar,
+    #[error("the answer has another layout")]
+    WrongLayout,
     #[error(transparent)]
     Json(serde_json::Error),
 }
@@ -166,14 +167,64 @@ async fn fetch_calendar(
     options: &Options,
     request: &RangeRequest,
 ) -> Result<Box<infokiosk_protocol::Calendar>, Failure> {
-    let token = tokio::fs::read_to_string(&options.token_file)
-        .await
-        .map_err(Failure::Token)?;
     let path = paths::pane_calendar(
         &request.pane,
         &request.from.to_string(),
         &request.to.to_string(),
     );
+    match fetch_layout(client, options, &path).await? {
+        Layout::Calendar(calendar) => Ok(calendar),
+        _ => Err(Failure::WrongLayout),
+    }
+}
+
+/// Fetches the departures from the times the departures panes ask for and reports them
+/// to `updates`, until either side is dropped.
+pub async fn fetch_departures(
+    options: Options,
+    mut requests: UnboundedReceiver<DepartureRequest>,
+    updates: UnboundedSender<Update>,
+) {
+    // the server asks the transport API first
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(40))
+        .build()
+        .expect("the HTTP client builds with static settings");
+    while let Some(request) = requests.recv().await {
+        let at = request.at.strftime("%Y-%m-%dT%H:%M").to_string();
+        let path = paths::pane_departures(&request.pane, &at);
+        let departures = match fetch_layout(&client, &options, &path).await {
+            Ok(Layout::Departures(departures)) => Some(departures),
+            Ok(_) => {
+                tracing::warn!(
+                    pane = request.pane,
+                    "departures from {at}: {}",
+                    Failure::WrongLayout
+                );
+                None
+            }
+            Err(error) => {
+                tracing::warn!(pane = request.pane, "departures from {at}: {error}");
+                None
+            }
+        };
+        if updates
+            .send(Update::Departures(request, departures))
+            .is_err()
+        {
+            return;
+        }
+    }
+}
+
+async fn fetch_layout(
+    client: &reqwest::Client,
+    options: &Options,
+    path: &str,
+) -> Result<Layout, Failure> {
+    let token = tokio::fs::read_to_string(&options.token_file)
+        .await
+        .map_err(Failure::Token)?;
     let response = client
         .get(format!("{}{path}", options.server))
         .bearer_auth(token.trim())
@@ -184,11 +235,7 @@ async fn fetch_calendar(
         StatusCode::UNAUTHORIZED => return Err(Failure::Unauthorized),
         status => return Err(Failure::Status(status)),
     }
-    match serde_json::from_str(&response.text().await?) {
-        Ok(Layout::Calendar(calendar)) => Ok(calendar),
-        Ok(_) => Err(Failure::NotACalendar),
-        Err(error) => Err(Failure::Json(error)),
-    }
+    serde_json::from_str(&response.text().await?).map_err(Failure::Json)
 }
 
 async fn follow(

@@ -1,5 +1,6 @@
 use std::convert::Infallible;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::extract::{Path, Query, Request, State};
 use axum::http::StatusCode;
@@ -11,11 +12,11 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::stream::{self, Stream, StreamExt};
 use infokiosk_protocol::{DisplayEvent, InstanceId, Layout, Snapshot, paths};
-use jiff::civil::Date;
+use jiff::civil::{Date, DateTime};
 use serde::Deserialize;
 use tokio::sync::broadcast::error::RecvError;
 
-use crate::runtime::DisplayFeed;
+use crate::runtime::{AtError, DisplayFeed};
 use crate::token::DisplayToken;
 
 pub fn router(feed: DisplayFeed, token: Arc<DisplayToken>) -> Router {
@@ -24,6 +25,7 @@ pub fn router(feed: DisplayFeed, token: Arc<DisplayToken>) -> Router {
         .route(paths::EVENTS, get(events))
         .route(paths::PANE_REFRESH, post(refresh))
         .route(paths::PANE_CALENDAR, get(calendar))
+        .route(paths::PANE_DEPARTURES, get(departures))
         .layer(middleware::from_fn_with_state(token, require_token))
         .with_state(feed)
 }
@@ -80,6 +82,28 @@ async fn calendar(
         .await
         .map(Json)
         .ok_or(StatusCode::NOT_FOUND)
+}
+
+/// the display pages back and forth by hours, a day is plenty
+const MAX_BACK: Duration = Duration::from_secs(12 * 60 * 60);
+const MAX_AHEAD: Duration = Duration::from_secs(48 * 60 * 60);
+
+#[derive(Deserialize)]
+struct At {
+    at: DateTime,
+}
+
+async fn departures(
+    State(feed): State<DisplayFeed>,
+    Path(id): Path<String>,
+    Query(At { at }): Query<At>,
+) -> Result<Json<Layout>, StatusCode> {
+    match feed.at(InstanceId(id), at, MAX_BACK, MAX_AHEAD).await {
+        Ok(layout @ Layout::Departures(_)) => Ok(Json(layout)),
+        Ok(_) | Err(AtError::NotFound) => Err(StatusCode::NOT_FOUND),
+        Err(AtError::OutOfRange) => Err(StatusCode::BAD_REQUEST),
+        Err(AtError::Fetch(_)) => Err(StatusCode::BAD_GATEWAY),
+    }
 }
 
 async fn snapshot(State(feed): State<DisplayFeed>) -> Json<Snapshot> {

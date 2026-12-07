@@ -1,0 +1,160 @@
+// A Flickable takes a whole drag for itself and never hands it on. Lists inside a page
+// would either swallow drags meant for the page or never get any, so the page and the
+// lists in it scroll by the code here instead: a drag that starts on a list scrolls the
+// list until its end and then the page.
+
+export global Touch {
+    // counts the touches, each one is claimed anew
+    in-out property <int> count;
+    // where the current touch started, in window coordinates
+    in-out property <Point> at;
+    // per direction: the touch count when a list claimed the touch, 0 for none, and
+    // that list's scroll position, from 0 down to its minimum
+    in-out property <int> owner-x;
+    in-out property <length> inner-x;
+    in-out property <length> min-x;
+    in-out property <int> owner-y;
+    in-out property <length> inner-y;
+    in-out property <length> min-y;
+
+    // from the outermost gesture handler: an inner one does not see a press its
+    // parent takes at once
+    public function start(at: Point) {
+        self.owner-x = 0;
+        self.owner-y = 0;
+        self.at = at;
+        self.count += 1;
+    }
+
+    // moves the touched list as far as it goes; returns the rest for the page
+    public function take-x(d: length) -> length {
+        if self.owner-x == 0 || self.owner-x != self.count {
+            return d;
+        }
+        let before = self.inner-x;
+        self.inner-x = max(self.min-x, min(0px, self.inner-x + d));
+        return d - (self.inner-x - before);
+    }
+
+    public function take-y(d: length) -> length {
+        if self.owner-y == 0 || self.owner-y != self.count {
+            return d;
+        }
+        let before = self.inner-y;
+        self.inner-y = max(self.min-y, min(0px, self.inner-y + d));
+        return d - (self.inner-y - before);
+    }
+}
+
+// over a list that scrolls by itself, with the list's content-x or content-y as `offset`
+export component ScrollClaim inherits Rectangle {
+    in property <bool> horizontal;
+    in property <length> offset;
+    // how far the content reaches past the visible part
+    in property <length> overflow;
+    // false while hidden, a hidden list still has its geometry
+    in property <bool> active: true;
+    callback scroll-to(length);
+    property <int> count: Touch.count;
+    property <int> claim;
+    property <int> owner: root.horizontal ? Touch.owner-x : Touch.owner-y;
+    // 1px while another list or none is driven, scroll positions are never above 0
+    property <length> driven: root.claim == 0 || root.owner != root.claim ? 1px : root.horizontal ? Touch.inner-x : Touch.inner-y;
+
+    // on the press, not in a binding: the list moves under a finger that scrolls the page
+    changed count => {
+        if root.active && root.owner != Touch.count && root.overflow > 0 && Touch.at.x >= self.absolute-position.x && Touch.at.x < self.absolute-position.x + self.width && Touch.at.y >= self.absolute-position.y && Touch.at.y < self.absolute-position.y + self.height {
+            root.claim = Touch.count;
+            if root.horizontal {
+                Touch.owner-x = Touch.count;
+                Touch.inner-x = root.offset;
+                Touch.min-x = -root.overflow;
+            } else {
+                Touch.owner-y = Touch.count;
+                Touch.inner-y = root.offset;
+                Touch.min-y = -root.overflow;
+            }
+        }
+    }
+    changed driven => {
+        if root.driven <= 0 {
+            root.scroll-to(root.driven);
+        }
+    }
+}
+
+// a page scrolling vertically, with momentum after a flick
+export component PageScroll inherits Rectangle {
+    property <length> last-y;
+    property <duration> last-time;
+    // pixels per millisecond, positive moves the content down
+    property <float> velocity;
+    property <bool> dragging;
+
+    // the touched list first, the page by what is left; returns how far anything moved
+    function scroll-by(dy: length) -> length {
+        let rest = Touch.take-y(dy);
+        let before = page.content-y;
+        page.content-y = max(min(0px, page.height - page.content-height), min(0px, page.content-y + rest));
+        return (dy - rest) + (page.content-y - before);
+    }
+
+    gesture := SwipeGestureHandler {
+        handle-swipe-up: true;
+        handle-swipe-down: true;
+
+        changed pressed-position => {
+            fling.running = false;
+        }
+        moved => {
+            if !self.swiping {
+                return;
+            }
+            if !root.dragging {
+                root.dragging = true;
+                root.last-y = self.pressed-position.y;
+                root.last-time = animation-tick();
+                root.velocity = 0;
+            }
+            let dy = self.current-position.y - root.last-y;
+            let dt = (animation-tick() - root.last-time) / 1ms;
+            root.last-y = self.current-position.y;
+            root.last-time = animation-tick();
+            root.scroll-by(dy);
+            if dt > 0 {
+                root.velocity = 0.7 * dy / 1px / dt + 0.3 * root.velocity;
+            }
+        }
+        swiped => {
+            root.scroll-by(self.current-position.y - root.last-y);
+            root.dragging = false;
+            // a finger that stopped before it let go does not flick
+            fling.running = animation-tick() - root.last-time < 80ms && abs(root.velocity) > 0.1;
+        }
+        cancelled => {
+            root.dragging = false;
+        }
+
+        page := Flickable {
+            // the mouse wheel still scrolls it
+            interactive: false;
+
+            @children
+        }
+    }
+
+    fling := Timer {
+        interval: 16ms;
+        running: false;
+        triggered => {
+            let dt = (animation-tick() - root.last-time) / 1ms;
+            root.last-time = animation-tick();
+            let moved = root.scroll-by(root.velocity * dt * 1px);
+            // slows down to a third in about 270 ms
+            root.velocity = root.velocity * pow(0.996, dt);
+            if abs(moved) < 0.1px || abs(root.velocity) < 0.05 {
+                self.running = false;
+            }
+        }
+    }
+}

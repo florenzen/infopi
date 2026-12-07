@@ -46,6 +46,7 @@ pub struct Kiosk {
     pub store: ConfigStore,
     pub secrets: watch::Sender<Arc<Secrets>>,
     pub runtime: Option<Runtime>,
+    client: Arc<HttpClient>,
 }
 
 impl Kiosk {
@@ -59,7 +60,16 @@ impl Kiosk {
             store,
             secrets,
             runtime: None,
+            client: Arc::new(HttpClient::new(Duration::ZERO)),
         };
+        kiosk.restart();
+        kiosk
+    }
+
+    /// with requests for URLs starting with `from` sent to `to`, see [`HttpClient::redirect`]
+    pub fn start_redirected(config: &str, from: &str, to: &str) -> Self {
+        let mut kiosk = Self::start(config);
+        kiosk.client = Arc::new(HttpClient::new(Duration::ZERO).redirect(from, to));
         kiosk.restart();
         kiosk
     }
@@ -75,7 +85,7 @@ impl Kiosk {
             Runtime::start(
                 self.store.subscribe(),
                 self.secrets.subscribe(),
-                Arc::new(HttpClient::new(Duration::ZERO)),
+                self.client.clone(),
                 options,
             )
             .unwrap(),
@@ -116,6 +126,7 @@ pub fn lines(pane: &PaneView) -> Vec<&str> {
         Layout::Text { lines } => lines.iter().map(|l| l.text.as_str()).collect(),
         Layout::Timetable(_) => panic!("{} is a timetable", pane.instance_id.0),
         Layout::Calendar(_) => panic!("{} is a calendar", pane.instance_id.0),
+        Layout::Departures(_) => panic!("{} is a departure list", pane.instance_id.0),
     }
 }
 

@@ -98,6 +98,7 @@ pub enum Layout {
     Text { lines: Vec<TextLine> },
     Timetable(Timetable),
     Calendar(Box<Calendar>),
+    Departures(Box<Departures>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -254,4 +255,60 @@ pub struct CalendarEvent {
     /// exclusive, in the same form as `start`
     pub end: String,
     pub detail: Detail,
+}
+
+/// The departures from one stop, sorted by time. Other times the display asks for with
+/// [`crate::paths::pane_departures`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Departures {
+    pub stop: String,
+    /// in the kiosk's time zone, like `2026-12-06T16:30`; the display counts its time
+    /// steps from here
+    pub from: String,
+    /// the lines serving the stop, for switching them off on the kiosk; only in the
+    /// layout of the coming departures
+    #[serde(default)]
+    pub lines: Vec<StopLine>,
+    pub departures: Vec<Departure>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StopLine {
+    /// as in [`Departure::line`]
+    pub name: String,
+    pub product: Product,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Departure {
+    pub line: String,
+    pub product: Product,
+    pub direction: String,
+    /// the planned time, like `16:08`
+    pub time: String,
+    /// in minutes; `None` without real-time data
+    pub delay: Option<i32>,
+    pub cancelled: bool,
+    /// may be empty
+    pub platform: String,
+    /// there are remarks worth reading in the detail, like a disruption
+    pub note: bool,
+    pub detail: Detail,
+}
+
+/// the kind of vehicle, which also gives the line its colour
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Product {
+    Suburban,
+    Subway,
+    Tram,
+    Bus,
+    Ferry,
+    Regional,
+    Express,
+    /// from a newer server
+    #[default]
+    #[serde(other)]
+    Other,
 }

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use infokiosk_protocol::{
@@ -9,7 +9,7 @@ use infokiosk_protocol::{
     TextLine,
 };
 use jiff::Timestamp;
-use jiff::civil::Date;
+use jiff::civil::{Date, DateTime};
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
 use tokio::sync::{Notify, broadcast, mpsc, oneshot, watch};
@@ -24,6 +24,9 @@ use crate::pane::{self, FetchError, Instance, ViewContext};
 
 const CACHE_MODE: u32 = 0o600;
 const EVENT_BUFFER: usize = 64;
+/// data fetched for another time is used again this long, so paging back and forth
+/// does not ask the source each time
+const AT_CACHE_TTL: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone)]
 pub struct Options {
@@ -54,6 +57,34 @@ pub struct DisplayFeed {
     events: broadcast::Sender<DisplayEvent>,
     refresh: mpsc::UnboundedSender<InstanceId>,
     ranges: mpsc::UnboundedSender<RangeQuery>,
+    targets: mpsc::UnboundedSender<TargetQuery>,
+    client: Arc<HttpClient>,
+    fetched_at: Arc<Mutex<HashMap<AtKey, (Instant, serde_json::Value)>>>,
+}
+
+/// the instance, by generation since its settings may change, and the time asked for
+type AtKey = (InstanceId, u64, Timestamp);
+
+/// a running pane instance and what its views need
+struct Target {
+    generation: u64,
+    instance: Arc<dyn Instance>,
+    locale: Locale,
+}
+
+struct TargetQuery {
+    id: InstanceId,
+    reply: oneshot::Sender<Option<Target>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum AtError {
+    #[error("no such pane, or it only shows the present")]
+    NotFound,
+    #[error("too far from now")]
+    OutOfRange,
+    #[error(transparent)]
+    Fetch(#[from] FetchError),
 }
 
 struct RangeQuery {
@@ -101,6 +132,69 @@ impl DisplayFeed {
             .ok()?;
         answer.await.ok().flatten()
     }
+
+    /// The pane's layout from `at` on, a local time in the kiosk's time zone, fetched
+    /// now. Only for times from `back` before now until `ahead` after it.
+    pub async fn at(
+        &self,
+        id: InstanceId,
+        at: DateTime,
+        back: Duration,
+        ahead: Duration,
+    ) -> Result<Layout, AtError> {
+        let (reply, answer) = oneshot::channel();
+        self.targets
+            .send(TargetQuery {
+                id: id.clone(),
+                reply,
+            })
+            .map_err(|_| AtError::NotFound)?;
+        let target = answer.await.ok().flatten().ok_or(AtError::NotFound)?;
+        let now = Timestamp::now();
+        let at = at
+            .to_zoned_datetime(target.locale.time_zone.clone())
+            .map_err(|_| AtError::OutOfRange)?
+            .timestamp();
+        let distance = now.duration_since(at);
+        if distance > jiff::SignedDuration::try_from(back).unwrap_or_default()
+            || -distance > jiff::SignedDuration::try_from(ahead).unwrap_or_default()
+        {
+            return Err(AtError::OutOfRange);
+        }
+
+        let key = (id.clone(), target.generation, at);
+        let cached = {
+            let mut fetched = self.fetched_at.lock().expect("no panics while locked");
+            fetched.retain(|_, (when, _)| when.elapsed() < AT_CACHE_TTL);
+            fetched.get(&key).map(|(_, data)| data.clone())
+        };
+        let data = match cached {
+            Some(data) => data,
+            None => {
+                let data = target
+                    .instance
+                    .fetch_at(&self.client, at)
+                    .await
+                    .ok_or(AtError::NotFound)?
+                    .inspect_err(
+                        |error| warn!(instance = id.0, %error, "fetch for another time failed"),
+                    )?;
+                self.fetched_at
+                    .lock()
+                    .expect("no panics while locked")
+                    .insert(key, (Instant::now(), data.clone()));
+                data
+            }
+        };
+        let ctx = ViewContext {
+            locale: target.locale,
+            now,
+        };
+        target.instance.view(&data, &ctx).map_err(|error| {
+            warn!(instance = id.0, error, "fetched data does not fit the view");
+            AtError::Fetch(FetchError::InvalidData(error))
+        })
+    }
 }
 
 /// Runs one fetch task per enabled pane instance and keeps the display
@@ -122,11 +216,12 @@ impl Runtime {
         let (updates_tx, updates) = mpsc::unbounded_channel();
         let (refresh, refreshes) = mpsc::unbounded_channel();
         let (ranges, range_queries) = mpsc::unbounded_channel();
+        let (targets, target_queries) = mpsc::unbounded_channel();
         let (events, _) = broadcast::channel(EVENT_BUFFER);
         let mut actor = Actor {
             config,
             secrets,
-            client,
+            client: client.clone(),
             options,
             tasks: HashMap::new(),
             states: HashMap::new(),
@@ -150,8 +245,11 @@ impl Runtime {
             events,
             refresh,
             ranges,
+            targets,
+            client,
+            fetched_at: Arc::default(),
         };
-        let task = tokio::spawn(actor.run(updates, refreshes, range_queries));
+        let task = tokio::spawn(actor.run(updates, refreshes, range_queries, target_queries));
         Ok(Self { feed, task })
     }
 
@@ -227,6 +325,7 @@ impl Actor {
         mut updates: mpsc::UnboundedReceiver<Update>,
         mut refreshes: mpsc::UnboundedReceiver<InstanceId>,
         mut ranges: mpsc::UnboundedReceiver<RangeQuery>,
+        mut targets: mpsc::UnboundedReceiver<TargetQuery>,
     ) {
         loop {
             tokio::select! {
@@ -256,6 +355,15 @@ impl Actor {
                 }
                 Some(query) = ranges.recv() => {
                     let _ = query.reply.send(self.range(&query.id, query.from, query.to));
+                    continue;
+                }
+                Some(query) = targets.recv() => {
+                    let target = self.tasks.get(&query.id).map(|running| Target {
+                        generation: running.generation,
+                        instance: running.instance.clone(),
+                        locale: self.context(Timestamp::now()).locale,
+                    });
+                    let _ = query.reply.send(target);
                     continue;
                 }
                 () = sleep(until_next_minute(Timestamp::now())) => {}

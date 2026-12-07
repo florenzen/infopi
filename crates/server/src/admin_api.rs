@@ -13,7 +13,7 @@ use axum::{Extension, Json, Router};
 use infokiosk_protocol::admin::{
     AdminConfig, ApiError, ErrorCode, FieldError, FieldInfo, FieldKind, GeneralSettings,
     LoginRequest, MovePage, MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo,
-    PasswordChange, ServerInfo, SessionInfo, UserSummary, paths,
+    PasswordChange, SearchResult, ServerInfo, SessionInfo, UserSummary, paths,
 };
 use infokiosk_protocol::{API_VERSION, Language};
 use tokio::sync::Semaphore;
@@ -21,6 +21,7 @@ use tokio::sync::Semaphore;
 use crate::admin_config::{ConfigAccess, EditError};
 use crate::auth::{Clock, LoginLimiter, Session, SessionId, SessionStore, clear_cookie};
 use crate::config::User;
+use crate::http::HttpClient;
 use crate::locale;
 use crate::pane;
 use crate::users::{UserError, UserStore, verify_password};
@@ -36,6 +37,8 @@ pub struct AdminState {
     hashing: Arc<Semaphore>,
     clock: Arc<dyn Clock>,
     config: Arc<ConfigAccess>,
+    /// for search fields, which ask the pane type's source
+    client: Arc<HttpClient>,
 }
 
 impl AdminState {
@@ -44,6 +47,7 @@ impl AdminState {
         data_dir: &Path,
         clock: Arc<dyn Clock>,
         config: Arc<ConfigAccess>,
+        client: Arc<HttpClient>,
     ) -> std::io::Result<Self> {
         let sessions = SessionStore::open(data_dir)?;
         let left = sessions.purge(clock.now())?;
@@ -55,6 +59,7 @@ impl AdminState {
             hashing: Arc::new(Semaphore::new(PARALLEL_HASHES)),
             clock,
             config,
+            client,
         })
     }
 
@@ -81,6 +86,13 @@ pub fn router(state: AdminState) -> Router {
         .route(relative(paths::INFO), get(info))
         .route(relative(paths::PANE_TYPES), get(pane_types))
         .route(relative(paths::TIME_ZONES), get(time_zones))
+        .route(
+            &format!(
+                "{}/{{pane_type}}/fields/{{field}}/search",
+                relative(paths::PANE_TYPES)
+            ),
+            get(search),
+        )
         .route(relative(paths::CONFIG), get(config))
         .route(relative(paths::GENERAL), put(set_general))
         .route(relative(paths::PAGES), post(add_page))
@@ -650,10 +662,44 @@ fn field_infos(fields: &[pane::Field], text: &impl Fn(&str) -> String) -> Vec<Fi
                 pane::FieldKind::Records(fields) => FieldKind::Records {
                     fields: field_infos(fields, text),
                 },
+                pane::FieldKind::Search => FieldKind::Search,
             },
             required: field.required,
         })
         .collect()
+}
+
+#[derive(serde::Deserialize)]
+struct SearchQuery {
+    q: String,
+}
+
+/// at most this long, a search text is a name, not a document
+const MAX_SEARCH_LENGTH: usize = 100;
+
+async fn search(
+    State(state): State<AdminState>,
+    UrlPath((pane_type, field)): UrlPath<(String, String)>,
+    axum::extract::Query(query): axum::extract::Query<SearchQuery>,
+) -> Result<Json<Vec<SearchResult>>, Failure> {
+    let pane_type = pane::find(&pane_type)
+        .filter(|t| {
+            t.fields()
+                .iter()
+                .any(|f| f.key == field && f.kind == pane::FieldKind::Search)
+        })
+        .ok_or_else(|| Failure::new(StatusCode::NOT_FOUND, ErrorCode::NotFound))?;
+    if query.q.chars().count() > MAX_SEARCH_LENGTH {
+        return Err(Failure::field("q", ErrorCode::Invalid));
+    }
+    pane_type
+        .search(&field, &query.q, &state.client)
+        .await
+        .map(Json)
+        .map_err(|error| {
+            tracing::warn!(pane_type = pane_type.id(), %error, "search failed");
+            Failure::new(StatusCode::BAD_GATEWAY, ErrorCode::SearchFailed)
+        })
 }
 
 /// IANA names known to the system's time zone database, sorted

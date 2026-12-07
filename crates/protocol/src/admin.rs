@@ -26,6 +26,25 @@ pub mod paths {
     pub const PANE_TYPES: &str = "/api/v1/admin/pane-types";
     pub const TIME_ZONES: &str = "/api/v1/admin/time-zones";
 
+    /// `GET` with `?q=`: `Vec<SearchResult>` for a search field
+    pub fn field_search(pane_type: &str, field: &str, query: &str) -> String {
+        format!(
+            "{PANE_TYPES}/{pane_type}/fields/{field}/search?q={}",
+            urlencode(query)
+        )
+    }
+
+    fn urlencode(text: &str) -> String {
+        text.bytes()
+            .map(|b| match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                    (b as char).to_string()
+                }
+                _ => format!("%{b:02X}"),
+            })
+            .collect()
+    }
+
     pub fn user(name: &str) -> String {
         format!("{USERS}/{name}")
     }
@@ -184,6 +203,18 @@ pub enum FieldKind {
     Records {
         fields: Vec<FieldInfo>,
     },
+    /// picked from what the server finds for a text, like a stop; stored as a table
+    /// with `id` and `name`
+    Search,
+}
+
+/// one hit of a search field
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SearchResult {
+    pub id: String,
+    pub name: String,
+    /// helps telling similar names apart, like the lines that stop there
+    pub detail: String,
 }
 
 /// in characters
@@ -335,6 +366,8 @@ pub enum ErrorCode {
     PageNotEmpty,
     NoSuchPage,
     NoSuchPane,
+    /// the source a search field asks did not answer
+    SearchFailed,
     Internal,
     /// from a newer server
     #[serde(other)]
@@ -365,6 +398,7 @@ impl ErrorCode {
             Self::PageNotEmpty => "only a page without panes can be removed",
             Self::NoSuchPage => "no such page",
             Self::NoSuchPane => "no such pane",
+            Self::SearchFailed => "the search did not work, try again later",
             Self::Internal => "internal server error",
             Self::Unknown => "unknown error",
         }

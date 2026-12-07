@@ -391,3 +391,35 @@ label.check input {
     width: auto;
   }
 }
+
+.search-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.search-field > .label {
+  font-weight: 600;
+}
+
+.search-field .picked {
+  margin: 0;
+}
+
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.search-results {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results button {
+  width: 100%;
+  text-align: left;
+}
