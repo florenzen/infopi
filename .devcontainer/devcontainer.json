@@ -20,15 +20,21 @@
   },
   "remoteUser": "vscode",
   "containerEnv": {
-    "VNC_RESOLUTION": "1280x720x24"
+    "VNC_RESOLUTION": "1280x720x24",
+    // Ansible imports DSA support from cryptography, which warns on import, whatever the key
+    "PYTHONWARNINGS": "ignore:DSA is deprecated"
   },
   "mounts": [
     "source=infokiosk-cargo-registry,target=/usr/local/cargo/registry,type=volume",
     "source=infokiosk-cargo-git,target=/usr/local/cargo/git,type=volume",
     "source=infokiosk-claude-home,target=/home/vscode/.claude,type=volume",
     // build output off the host mount, which makes builds about 40 % slower
-    "source=infokiosk-target,target=${containerWorkspaceFolder}/target,type=volume"
+    "source=infokiosk-target,target=${containerWorkspaceFolder}/target,type=volume",
+    // the local CA's private key, outside the repo and kept on the Mac
+    "source=${localEnv:HOME}/.infokiosk-ca,target=/home/vscode/infokiosk-ca,type=bind"
   ],
+  // on the Mac: a bind mount fails if its source is missing
+  "initializeCommand": "mkdir -p \"$HOME/.infokiosk-ca\" && chmod 700 \"$HOME/.infokiosk-ca\"",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -48,6 +54,7 @@
         "stylelint.vscode-stylelint",
         "htmlhint.vscode-htmlhint",
         "dbaeumer.vscode-eslint",
+        "redhat.ansible",
         "ms-playwright.playwright"
       ]
     }

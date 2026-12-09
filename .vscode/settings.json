@@ -21,6 +21,18 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  // the Ansible extension lints with ansible-lint, which also runs yamllint with .yamllint.yaml
+  "files.associations": {
+    "ansible/**/*.yml": "ansible"
+  },
+  "ansible.python.interpreterPath": "/opt/venv/bin/python",
+  "ansible.validation.lint.path": "/opt/venv/bin/ansible-lint",
+  // prettier-vscode doesn't know the ansible language id, only the file pattern
+  "prettier.documentSelectors": ["ansible/**/*.yml"],
+  "[ansible]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
   "[yaml]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"

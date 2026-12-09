@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Infokiosk display API
+
+[Socket]
+# privileged port: no local user can take it over while the server restarts
+ListenStream=127.0.0.1:81
+FileDescriptorName=display
+Service=infokiosk.service
+
+[Install]
+WantedBy=sockets.target

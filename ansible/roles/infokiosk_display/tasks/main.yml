@@ -1,0 +1,45 @@
+- name: Binary
+  ansible.builtin.include_role:
+    name: infokiosk_binary
+  vars:
+    infokiosk_binary_name: infokiosk-display
+
+# the backlight files belong to root, but blanking switches them as the client user
+- name: Backlight writable by the client
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/90-infokiosk-backlight.rules
+    content: >
+      SUBSYSTEM=="backlight", ACTION=="add",
+      RUN+="/bin/chgrp infokiosk-display /sys%p/bl_power /sys%p/brightness",
+      RUN+="/bin/chmod g+w /sys%p/bl_power /sys%p/brightness"
+    mode: "0644"
+
+- name: Display overlay on the Pi
+  when: infokiosk_display_overlay is defined
+  ansible.builtin.lineinfile:
+    path: /boot/firmware/config.txt
+    regexp: ^dtoverlay=vc4-kms-dsi-
+    line: dtoverlay={{ infokiosk_display_overlay }}
+  notify: Reboot
+
+# the client draws on the screen, a login prompt on tty1 would fight it for the display
+- name: No login prompt on the screen
+  ansible.builtin.systemd_service:
+    name: getty@tty1
+    enabled: false
+    masked: true
+    state: stopped
+
+- name: Systemd unit
+  ansible.builtin.template:
+    src: infokiosk-display.service.j2
+    dest: /etc/systemd/system/infokiosk-display.service
+    mode: "0644"
+  notify: Restart infokiosk-display
+
+- name: Client, now and at boot
+  ansible.builtin.systemd_service:
+    name: infokiosk-display
+    enabled: true
+    state: started
+    daemon_reload: true

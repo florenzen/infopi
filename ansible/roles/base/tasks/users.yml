@@ -1,0 +1,30 @@
+- name: Server group
+  ansible.builtin.group:
+    name: infokiosk
+    system: true
+
+- name: Server user
+  ansible.builtin.user:
+    name: infokiosk
+    system: true
+    home: /var/lib/infokiosk
+    create_home: false
+    shell: /usr/sbin/nologin
+    group: infokiosk
+
+- name: Display client group
+  ansible.builtin.group:
+    name: infokiosk-display
+    system: true
+
+# reads the display token through the infokiosk group
+- name: Display client user
+  ansible.builtin.user:
+    name: infokiosk-display
+    system: true
+    home: /nonexistent
+    create_home: false
+    shell: /usr/sbin/nologin
+    group: infokiosk-display
+    groups: [video, input, render, infokiosk]
+    append: true

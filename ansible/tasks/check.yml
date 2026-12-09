@@ -1,0 +1,34 @@
+# through the admin interface and with the CA, so this checks the firewall and the certificate too
+- name: Server answers over HTTPS
+  ansible.builtin.uri:
+    url: https://{{ ansible_host }}/healthz
+    ca_path: "{{ infokiosk_ca_dir }}/ca.crt"
+    # while the server is down, systemd holds the port and queues the connection
+    timeout: 5
+  delegate_to: localhost
+  become: false
+  register: health
+  until: health.status == 200
+  retries: 15
+  delay: 2
+
+- name: Client running
+  ansible.builtin.systemd_service:
+    name: infokiosk-display
+  register: client
+  until: client.status.ActiveState == 'active'
+  retries: 10
+  delay: 2
+
+# it restarts on failure, so a crash only shows as a growing restart count
+- name: Time for the client to connect or crash
+  ansible.builtin.wait_for:
+    timeout: 10
+
+- name: Client still running without restarts
+  ansible.builtin.systemd_service:
+    name: infokiosk-display
+  register: client_later
+  failed_when: >-
+    client_later.status.ActiveState != 'active'
+    or client_later.status.NRestarts != client.status.NRestarts

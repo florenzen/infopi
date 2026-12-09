@@ -126,3 +126,23 @@ build:
         echo "$out/$bin: $(du -h "$out/$bin" | cut -f1), glibc $needed"
     done
     echo "version $version"
+
+# create the local CA in ~/.infokiosk-ca on the Mac and issue the server certificates
+[working-directory('ansible')]
+ca:
+    ansible-playbook ca.yml
+
+# set up a fresh host from the inventory, like `just site infokiosk-vm`
+[working-directory('ansible')]
+site host: build
+    ansible-playbook site.yml --limit {{ host }}
+
+# install the binaries from dist/ on a host, rolling back if they don't come up
+[working-directory('ansible')]
+deploy host: build
+    ansible-playbook deploy.yml --limit {{ host }}
+
+# set a new random password for an admin who is locked out
+[working-directory('ansible')]
+reset-password host user="admin":
+    ansible-playbook reset-password.yml --limit {{ host }} -e user={{ user }}

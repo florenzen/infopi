@@ -154,10 +154,14 @@ async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
         Options::new(args.data_dir.join("cache")),
     )?;
 
-    // socket 0 of infokiosk.socket is the display API, socket 1 the admin web app
     let mut sockets = ListenFd::from_env();
-    let display_listener = listener(sockets.take_tcp_listener(0)?, args.display_addr)?;
-    let admin_listener = listener(sockets.take_tcp_listener(1)?, args.admin_addr)?;
+    let names = std::env::var("LISTEN_FDNAMES").ok();
+    let mut take = |name, unnamed| match socket_index(names.as_deref(), name, unnamed) {
+        Some(index) => sockets.take_tcp_listener(index),
+        None => Ok(None),
+    };
+    let display_listener = listener(take("display", 0)?, args.display_addr)?;
+    let admin_listener = listener(take("admin", 1)?, args.admin_addr)?;
     info!(addr = %display_listener.local_addr()?, "display API listening");
     info!(addr = %admin_listener.local_addr()?, "admin app listening (HTTPS)");
 
@@ -206,6 +210,17 @@ async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
     tokio::try_join!(display, admin)?;
     info!("stopped");
     Ok(())
+}
+
+/// Which passed socket is which. The two ports come from two socket units, because the admin
+/// one is bound to a network interface, and systemd doesn't promise their order. The units
+/// name them with `FileDescriptorName=`; without names, like from `systemfd` in dev, the
+/// display API comes first.
+fn socket_index(names: Option<&str>, name: &str, unnamed: usize) -> Option<usize> {
+    match names {
+        Some(names) => names.split(':').position(|n| n == name),
+        None => Some(unnamed),
+    }
 }
 
 fn listener(
@@ -294,4 +309,17 @@ fn check_owner(data_dir: &Path) -> Result<(), Box<dyn Error>> {
         .into());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::socket_index;
+
+    #[test]
+    fn sockets_by_their_systemd_names() {
+        assert_eq!(socket_index(Some("admin:display"), "display", 0), Some(1));
+        assert_eq!(socket_index(Some("admin:display"), "admin", 1), Some(0));
+        assert_eq!(socket_index(Some("admin"), "display", 0), None);
+        assert_eq!(socket_index(None, "admin", 1), Some(1));
+    }
 }

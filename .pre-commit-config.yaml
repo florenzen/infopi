@@ -68,6 +68,12 @@ repos:
         entry: yamllint --strict
         language: system
         types: [yaml]
+      - id: ansible-lint
+        name: ansible-lint
+        entry: ansible-lint
+        language: system
+        files: ^(ansible/|\.ansible-lint$)
+        pass_filenames: false
       - id: dockerfmt
         name: dockerfmt
         entry: node_modules/.bin/dockerfmt --write

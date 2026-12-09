@@ -1,0 +1,47 @@
+- name: Local CA and server certificates
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    # group_vars don't apply to the implicit localhost
+    ca_dir: "{{ hostvars[groups['all'][0]].infokiosk_ca_dir }}"
+  tasks:
+    - name: CA directory
+      ansible.builtin.file:
+        path: "{{ ca_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: CA key
+      community.crypto.openssl_privatekey:
+        path: "{{ ca_dir }}/ca.key"
+        type: ECC
+        curve: secp256r1
+        mode: "0600"
+
+    - name: CA signing request
+      community.crypto.openssl_csr_pipe:
+        privatekey_path: "{{ ca_dir }}/ca.key"
+        common_name: Infokiosk local CA
+        basic_constraints: [CA:TRUE, pathlen:0]
+        basic_constraints_critical: true
+        key_usage: [keyCertSign, cRLSign]
+        key_usage_critical: true
+        use_common_name_for_san: false
+      changed_when: false
+      register: ca_csr
+
+    - name: CA certificate
+      community.crypto.x509_certificate:
+        path: "{{ ca_dir }}/ca.crt"
+        csr_content: "{{ ca_csr.csr }}"
+        privatekey_path: "{{ ca_dir }}/ca.key"
+        provider: selfsigned
+        selfsigned_not_after: +3650d
+        mode: "0644"
+
+    - name: Server certificates
+      ansible.builtin.include_tasks: tasks/server-certificate.yml
+      loop: "{{ groups['all'] }}"
+      loop_control:
+        loop_var: host

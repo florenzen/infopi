@@ -1,0 +1,39 @@
+- name: Server key for {{ host }}
+  community.crypto.openssl_privatekey:
+    path: "{{ ca_dir }}/{{ host }}.key"
+    type: ECC
+    curve: secp256r1
+    mode: "0600"
+
+- name: Server signing request for {{ host }}
+  community.crypto.openssl_csr_pipe:
+    privatekey_path: "{{ ca_dir }}/{{ host }}.key"
+    common_name: "{{ host }}"
+    subject_alt_name: >-
+      {{ hostvars[host].infokiosk_tls_dns_names | map('regex_replace', '^', 'DNS:') | list
+         + hostvars[host].infokiosk_tls_ips | map('regex_replace', '^', 'IP:') | list }}
+    extended_key_usage: [serverAuth]
+    use_common_name_for_san: false
+  changed_when: false
+  register: server_csr
+
+- name: Days left on the certificate of {{ host }}
+  community.crypto.x509_certificate_info:
+    path: "{{ ca_dir }}/{{ host }}.crt"
+    valid_at:
+      renew: +30d
+  register: server_cert_info
+  failed_when: false
+
+# Apple devices refuse server certificates valid for more than 825 days, even from a
+# CA installed by hand.
+- name: Server certificate for {{ host }}
+  community.crypto.x509_certificate:
+    path: "{{ ca_dir }}/{{ host }}.crt"
+    csr_content: "{{ server_csr.csr }}"
+    provider: ownca
+    ownca_path: "{{ ca_dir }}/ca.crt"
+    ownca_privatekey_path: "{{ ca_dir }}/ca.key"
+    ownca_not_after: +825d
+    force: "{{ not (server_cert_info.valid_at.renew | default(false)) }}"
+    mode: "0644"

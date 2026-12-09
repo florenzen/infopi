@@ -1,0 +1,2 @@
+# Touch Display 2: a Pi 3 B doesn't detect it; rotation and touch still unconfirmed on the real display
+infokiosk_display_overlay: vc4-kms-dsi-ili9881-7inch,rotation=90

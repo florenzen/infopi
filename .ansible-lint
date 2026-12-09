@@ -1,0 +1,14 @@
+profile: production
+# only the playbooks, not the rest of the repo
+exclude_paths:
+  - .devcontainer/
+  - .github/
+  - crates/
+  - e2e/
+  - node_modules/
+  - target/
+  - .pre-commit-config.yaml
+  - .yamllint.yaml
+  - .markdownlint.yaml
+  - .fluent-lint.yaml
+  - .hadolint.yaml

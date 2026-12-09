@@ -1,0 +1,8 @@
+infokiosk_admin_interface: enp0s1
+infokiosk_tls_dns_names: []
+infokiosk_tls_ips:
+  - "{{ ansible_host }}"
+# virtio-gpu without 3D: no OpenGL
+infokiosk_slint_backend: linuxkms-software
+# no backlight in a VM, blanking only draws black
+infokiosk_backlight: ""

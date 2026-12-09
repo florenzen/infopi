@@ -1,0 +1,83 @@
+# a wrong interface would lock SSH out at the firewall
+- name: Admin interface exists
+  ansible.builtin.assert:
+    that: infokiosk_admin_interface in ansible_facts.interfaces
+    fail_msg: >-
+      {{ infokiosk_admin_interface }} not found, the host has {{ ansible_facts.interfaces | join(', ') }}
+
+- name: Packages
+  ansible.builtin.apt:
+    name:
+      - avahi-daemon
+      - ca-certificates
+      - nftables
+      - systemd-timesyncd
+      - tzdata
+      - unattended-upgrades
+      # display client: KMS, input and OpenGL ES
+      - libdrm2
+      - libegl1
+      - libfontconfig1
+      - libgbm1
+      - libgl1-mesa-dri
+      - libgles2
+      - libinput10
+      - libudev1
+      - libxkbcommon0
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Service users
+  ansible.builtin.include_tasks: users.yml
+
+- name: Firewall
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0755"
+    validate: nft -c -f %s
+  notify: Reload nftables
+
+- name: Firewall at boot
+  ansible.builtin.systemd_service:
+    name: nftables
+    enabled: true
+    state: started
+
+- name: Time sync
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd
+    enabled: true
+    state: started
+
+- name: Security updates daily
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    mode: "0644"
+
+- name: Installed packages
+  ansible.builtin.package_facts:
+
+# Raspberry Pi OS sets up zram swap itself with rpi-swap
+- name: Zram swap
+  when: "'rpi-swap' not in ansible_facts.packages"
+  block:
+    - name: Zram generator
+      ansible.builtin.apt:
+        name: systemd-zram-generator
+
+    - name: Zram size
+      ansible.builtin.copy:
+        dest: /etc/systemd/zram-generator.conf
+        content: |
+          [zram0]
+          zram-size = ram / 2
+          compression-algorithm = zstd
+        mode: "0644"
+      notify: Start zram
+
+- name: Console blanking off
+  ansible.builtin.include_tasks: consoleblank.yml

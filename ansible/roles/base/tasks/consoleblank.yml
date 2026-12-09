@@ -1,0 +1,31 @@
+# the kernel would otherwise blank the screen after 10 minutes, independent of the client
+- name: Kernel command line on the Pi
+  ansible.builtin.stat:
+    path: /boot/firmware/cmdline.txt
+  register: base_pi_cmdline
+
+- name: No console blanking on the Pi
+  when: base_pi_cmdline.stat.exists
+  ansible.builtin.replace:
+    path: /boot/firmware/cmdline.txt
+    regexp: '^((?!.*\bconsoleblank=0\b).*?)\s*$'
+    replace: '\1 consoleblank=0'
+  notify: Reboot
+
+- name: GRUB settings directory
+  when: not base_pi_cmdline.stat.exists
+  ansible.builtin.file:
+    path: /etc/default/grub.d
+    state: directory
+    mode: "0755"
+
+- name: No console blanking with GRUB
+  when: not base_pi_cmdline.stat.exists
+  ansible.builtin.copy:
+    dest: /etc/default/grub.d/infokiosk.cfg
+    content: |
+      GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT consoleblank=0"
+    mode: "0644"
+  notify:
+    - Update GRUB
+    - Reboot

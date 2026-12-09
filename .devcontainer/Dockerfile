@@ -25,9 +25,13 @@ RUN apt-get update \
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH=${VIRTUAL_ENV}/bin:${PATH}
 COPY requirements-dev.txt /tmp/requirements-dev.txt
+COPY ansible/requirements.yml /tmp/ansible-requirements.yml
+# collections system-wide, where ansible and ansible-lint find them for every user
 RUN python3 -m venv ${VIRTUAL_ENV} \
     && ${VIRTUAL_ENV}/bin/pip install --no-cache-dir -r /tmp/requirements-dev.txt \
-    && rm /tmp/requirements-dev.txt \
+    && ${VIRTUAL_ENV}/bin/ansible-galaxy collection install \
+        -p /usr/share/ansible/collections -r /tmp/ansible-requirements.yml \
+    && rm /tmp/requirements-dev.txt /tmp/ansible-requirements.yml \
     && chown -R vscode:vscode ${VIRTUAL_ENV}
 
 # slint-lsp only serves as formatter, so no preview UI;
@@ -45,8 +49,8 @@ RUN mkdir -p /usr/local/cargo/registry /usr/local/cargo/git \
     && chown -R vscode:rustlang /usr/local/cargo/registry /usr/local/cargo/git
 
 # volume mount points must exist with the right owner, Docker would create them as root
-RUN mkdir -p /home/vscode/.claude \
-    && chown vscode:vscode /home/vscode/.claude
+RUN mkdir -p /home/vscode/.claude /home/vscode/infokiosk-ca \
+    && chown vscode:vscode /home/vscode/.claude /home/vscode/infokiosk-ca
 
 # vscode user, uid 1000 in the devcontainers base image
 USER 1000

@@ -1,0 +1,51 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Infokiosk server
+Requires=infokiosk-display-api.socket infokiosk-admin.socket
+After=infokiosk-display-api.socket infokiosk-admin.socket network-online.target
+Wants=network-online.target
+# a kiosk never gives up; an explicit restart during a crash loop would otherwise stop it for good
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/infokiosk-server serve
+Sockets=infokiosk-display-api.socket infokiosk-admin.socket
+Environment=INFOKIOSK_DATA_DIR=/var/lib/infokiosk
+Environment=INFOKIOSK_TLS_CERT=/etc/infokiosk/tls/server.crt
+Environment=INFOKIOSK_TLS_KEY=/etc/infokiosk/tls/server.key
+Environment=INFOKIOSK_CA_CERT=/etc/infokiosk/tls/ca.crt
+User=infokiosk
+Group=infokiosk
+Restart=on-failure
+RestartSec=1
+RestartSteps=5
+RestartMaxDelaySec=30
+
+# both ports come bound from the socket units, so no privileges at all
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/infokiosk
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
