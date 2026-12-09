@@ -45,11 +45,26 @@ msgstr "Der Server nutzt Display-API v{0}, diese Anzeige braucht v{1}"
 msgid "Connection to the server lost"
 msgstr "Verbindung zum Server unterbrochen"
 
+msgid "Shut down"
+msgstr "Herunterfahren"
+
+msgid "Turn off screen"
+msgstr "Bildschirm aus"
+
 msgid "No pages configured"
 msgstr "Keine Seiten eingerichtet"
 
 msgid "Connecting to the server …"
 msgstr "Verbinde mit dem Server …"
+
+msgid "Shut down the kiosk?"
+msgstr "Kiosk herunterfahren?"
+
+msgid "Wait half a minute before unplugging the power."
+msgstr "Warte eine halbe Minute, bevor du den Stecker ziehst."
+
+msgid "Shutting down …"
+msgstr "Fährt herunter …"
 
 msgid "{0}, outdated"
 msgstr "{0}, veraltet"
@@ -84,8 +99,11 @@ msgstr "Luftdruck"
 msgid "Sunset"
 msgstr "Sonnenuntergang"
 
-msgid "Turn off screen"
-msgstr "Bildschirm aus"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "OK"
+msgstr "OK"
 
 msgid "Refresh"
 msgstr "Aktualisieren"

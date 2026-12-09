@@ -31,6 +31,9 @@ struct Args {
     /// first one in /sys/class/backlight; without it blanking only draws black
     #[arg(long, env = "INFOKIOSK_BACKLIGHT")]
     backlight: Option<String>,
+    /// let the shutdown button really power off the system; without it, it only logs
+    #[arg(long, env = "INFOKIOSK_POWER_OFF")]
+    power_off: bool,
 }
 
 fn open_backlight(choice: Option<&str>) -> Result<Box<dyn Backlight>, Box<dyn Error>> {
@@ -83,6 +86,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     ui.set_departure_requests(departure_requests);
     window.on_refresh_pane(move |id| {
         let _ = refreshes.send(id.to_string());
+    });
+    let weak = window.as_weak();
+    let power_off = args.power_off;
+    window.on_power_off(move || {
+        tracing::info!("powering off");
+        if let Err(error) = infokiosk_display::power::power_off(power_off) {
+            tracing::error!("cannot power off: {error}");
+            if let Some(window) = weak.upgrade() {
+                window.set_shutting_down(false);
+            }
+        }
     });
     let options = Options::new(args.server, args.token_file);
     // Slint owns the main thread, the connection gets its own runtime

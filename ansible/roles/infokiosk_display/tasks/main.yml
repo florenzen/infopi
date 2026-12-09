@@ -14,6 +14,26 @@
       RUN+="/bin/chmod g+w /sys%p/bl_power /sys%p/brightness"
     mode: "0644"
 
+# the shutdown button: systemctl poweroff as an unprivileged user goes through logind,
+# which asks polkit
+- name: Polkit
+  ansible.builtin.apt:
+    name: [dbus, polkitd]
+
+- name: Power off allowed for the client
+  ansible.builtin.copy:
+    dest: /etc/polkit-1/rules.d/50-infokiosk-power-off.rules
+    content: |
+      // the kiosk's shutdown button; an SSH login counts as another session
+      polkit.addRule(function (action, subject) {
+          if (subject.user == "infokiosk-display" &&
+              (action.id == "org.freedesktop.login1.power-off" ||
+               action.id == "org.freedesktop.login1.power-off-multiple-sessions")) {
+              return polkit.Result.YES;
+          }
+      });
+    mode: "0644"
+
 - name: Display overlay on the Pi
   when: infokiosk_display_overlay is defined
   ansible.builtin.lineinfile:

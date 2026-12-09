@@ -160,6 +160,13 @@ fn details_overlay() {
 }
 
 #[test]
+fn shutdown_dialog() {
+    let mut kiosk = Kiosk::with_snapshot(snapshot());
+    kiosk.tap_on("Herunterfahren");
+    in_both_languages(&mut kiosk, "shutdown");
+}
+
+#[test]
 fn connection_lost() {
     let mut kiosk = Kiosk::with_snapshot(snapshot());
     in_both_languages_then(&mut kiosk, "connection-lost", |kiosk| {

@@ -40,11 +40,12 @@ export component Tab inherits Rectangle {
     }
 }
 
-export component BlankButton inherits Rectangle {
+// set accessible-label where it is used, the tests find the button by it
+export component BarButton inherits Rectangle {
+    in property <string> icon;
     callback clicked;
 
     accessible-role: button;
-    accessible-label: @tr("Turn off screen");
     width: Theme.touch;
 
     Path {
@@ -54,12 +55,110 @@ export component BlankButton inherits Rectangle {
         viewbox-height: 24;
         stroke: Theme.text;
         stroke-width: 3px;
-        commands: "M 6.3 6.3 A 8 8 0 1 0 17.7 6.3 M 12 2 L 12 12";
+        commands: root.icon;
     }
 
     TouchArea {
         clicked => {
             root.clicked();
+        }
+    }
+}
+
+export global Icons {
+    out property <string> power: "M 6.3 6.3 A 8 8 0 1 0 17.7 6.3 M 12 2 L 12 12";
+    // a crescent moon
+    out property <string> darken: "M 21 12.8 A 9 9 0 1 1 11.2 3 A 7 7 0 0 0 21 12.8 Z";
+}
+
+component DialogButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    min-width: 200px;
+    height: Theme.touch;
+    border-radius: Theme.radius;
+    background: touch.pressed ? Theme.surface-pressed : root.primary ? Theme.alert : Theme.surface;
+
+    Text {
+        text: root.label;
+        font-size: Theme.font-body;
+        font-weight: 700;
+        color: Theme.text;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component ConfirmDialog inherits Rectangle {
+    in property <string> question;
+    in property <string> note;
+    callback confirmed;
+    callback cancelled;
+
+    background: #000000b0;
+
+    // a tap outside the card cancels
+    TouchArea {
+        clicked => {
+            root.cancelled();
+        }
+    }
+
+    Rectangle {
+        width: 640px;
+        height: content.preferred-height;
+        background: Theme.surface-raised;
+        border-radius: 16px;
+
+        // swallows taps on the card so they don't cancel
+        TouchArea { }
+
+        content := VerticalLayout {
+            padding: 32px;
+            spacing: 24px;
+
+            Text {
+                text: root.question;
+                font-size: Theme.font-title;
+                font-weight: 700;
+                color: Theme.text;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: root.note;
+                font-size: Theme.font-body;
+                color: Theme.text-muted;
+                wrap: word-wrap;
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 16px;
+
+                DialogButton {
+                    label: @tr("Cancel");
+                    clicked => {
+                        root.cancelled();
+                    }
+                }
+
+                DialogButton {
+                    label: @tr("OK");
+                    primary: true;
+                    clicked => {
+                        root.confirmed();
+                    }
+                }
+            }
         }
     }
 }

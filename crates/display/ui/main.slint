@@ -32,7 +32,13 @@ import {
     WeekData,
 } from "data.slint";
 import { PaneCard } from "pane.slint";
-import { BlankButton, DetailOverlay, Tab } from "widgets.slint";
+import {
+    BarButton,
+    ConfirmDialog,
+    DetailOverlay,
+    Icons,
+    Tab,
+} from "widgets.slint";
 import { PageScroll, Touch } from "scroll.slint";
 // embedded, so the client looks the same everywhere and screenshot tests match
 import "fonts/NotoSans-Regular.ttf";
@@ -85,8 +91,12 @@ export component MainWindow inherits Window {
     out property <bool> blanked: false;
     callback blanked-changed(bool);
     callback refresh-pane(string);
+    // set back to false when powering off fails
+    in-out property <bool> shutting-down: false;
+    callback power-off();
 
     property <LineData> detail;
+    property <bool> confirm-power-off: false;
     property <length> drag-offset: 0px;
     property <bool> dragging: false;
     property <length> last-x;
@@ -139,6 +149,14 @@ export component MainWindow inherits Window {
                 padding-right: Theme.gap;
                 spacing: 8px;
 
+                BarButton {
+                    icon: Icons.power;
+                    accessible-label: @tr("Shut down");
+                    clicked => {
+                        root.confirm-power-off = true;
+                    }
+                }
+
                 for page[i] in root.pages: tab := Tab {
                     label: page.title;
                     active: i == root.current-page;
@@ -151,7 +169,9 @@ export component MainWindow inherits Window {
                     horizontal-stretch: 1;
                 }
 
-                blank := BlankButton {
+                blank := BarButton {
+                    icon: Icons.darken;
+                    accessible-label: @tr("Turn off screen");
                     clicked => {
                         root.blanked = true;
                     }
@@ -281,6 +301,32 @@ export component MainWindow inherits Window {
             line: root.detail;
             close => {
                 root.detail-open = false;
+            }
+        }
+
+        if root.confirm-power-off: ConfirmDialog {
+            question: @tr("Shut down the kiosk?");
+            note: @tr("Wait half a minute before unplugging the power.");
+            confirmed => {
+                root.confirm-power-off = false;
+                root.shutting-down = true;
+                root.power-off();
+            }
+            cancelled => {
+                root.confirm-power-off = false;
+            }
+        }
+
+        // swallows all touches, there is nothing left to do
+        if root.shutting-down: Rectangle {
+            background: black;
+
+            TouchArea { }
+
+            Text {
+                text: @tr("Shutting down …");
+                font-size: Theme.font-title;
+                color: Theme.text-muted;
             }
         }
 
