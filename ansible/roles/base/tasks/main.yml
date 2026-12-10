@@ -58,6 +58,24 @@
       APT::Periodic::Unattended-Upgrade "1";
     mode: "0644"
 
+- name: Journal settings directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+# on disk, to see what happened before a crash or power loss; journald writes in batches,
+# so the SD card sees little
+- name: Journal on disk, at most 50 MB
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/infokiosk.conf
+    content: |
+      [Journal]
+      Storage=persistent
+      SystemMaxUse=50M
+    mode: "0644"
+  notify: Restart journald
+
 - name: Installed packages
   ansible.builtin.package_facts:
 
