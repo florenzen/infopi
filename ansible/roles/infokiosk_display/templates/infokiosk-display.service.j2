@@ -10,6 +10,8 @@ StartLimitIntervalSec=0
 ExecStart=/usr/local/bin/infokiosk-display --token-file /var/lib/infokiosk/display-token --power-off{% if infokiosk_backlight %} --backlight {{ infokiosk_backlight }}{% endif %}
 
 Environment=SLINT_BACKEND={{ infokiosk_slint_backend }}
+# rotates only the picture, the touch input is rotated by the udev rule
+Environment=SLINT_KMS_ROTATION={{ infokiosk_rotation }}
 # Mesa's shader cache and fontconfig's cache, the user has no home
 CacheDirectory=infokiosk-display
 Environment=XDG_CACHE_HOME=/var/cache/infokiosk-display

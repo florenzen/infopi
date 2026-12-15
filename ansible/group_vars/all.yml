@@ -12,3 +12,5 @@ infokiosk_dist_dir: "{{ playbook_dir }}/../dist/aarch64-unknown-linux-gnu"
 
 infokiosk_slint_backend: linuxkms-femtovg
 infokiosk_backlight: auto
+# clockwise, in degrees
+infokiosk_rotation: 0

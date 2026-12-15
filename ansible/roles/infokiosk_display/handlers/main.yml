@@ -1,3 +1,13 @@
+- name: Reload udev rules
+  ansible.builtin.command: udevadm control --reload
+  changed_when: true
+  listen: Apply udev rules
+
+- name: Apply udev rules to the devices
+  ansible.builtin.command: udevadm trigger --action=add --subsystem-match=input --subsystem-match=backlight
+  changed_when: true
+  listen: Apply udev rules
+
 - name: Restart infokiosk-display
   ansible.builtin.systemd_service:
     name: infokiosk-display

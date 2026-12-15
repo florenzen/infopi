@@ -13,6 +13,7 @@
       RUN+="/bin/chgrp infokiosk-display /sys%p/bl_power /sys%p/brightness",
       RUN+="/bin/chmod g+w /sys%p/bl_power /sys%p/brightness"
     mode: "0644"
+  notify: Apply udev rules
 
 # the shutdown button: systemctl poweroff as an unprivileged user goes through logind,
 # which asks polkit
@@ -33,6 +34,25 @@
           }
       });
     mode: "0644"
+
+# Slint maps raw touch coordinates onto the rotated window, so libinput has to turn them
+- name: Touch input rotated with the picture
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/90-infokiosk-touch.rules
+    content: >
+      ENV{ID_INPUT_TOUCHSCREEN}=="1",
+      ENV{LIBINPUT_CALIBRATION_MATRIX}="{{ infokiosk_touch_matrix[infokiosk_rotation | int] }}"
+    mode: "0644"
+  vars:
+    # 90 and 270 swapped against the libinput documentation: its rotation turns the other way than SLINT_KMS_ROTATION
+    infokiosk_touch_matrix:
+      0: 1 0 0 0 1 0
+      90: 0 1 0 -1 0 1
+      180: -1 0 1 0 -1 1
+      270: 0 -1 1 1 0 0
+  notify:
+    - Apply udev rules
+    - Restart infokiosk-display
 
 - name: Display overlay on the Pi
   when: infokiosk_display_overlay is defined
