@@ -35,6 +35,22 @@
     - infokiosk-admin.socket
     - infokiosk.service
 
+# remote_tmp for tasks as infokiosk; /tmp is empty after each boot, and Ansible warns when it has to create it
+- name: Ansible temp directory at boot
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/infokiosk-ansible.conf
+    content: |
+      d /tmp/.ansible-infokiosk 0700 infokiosk infokiosk -
+    mode: "0644"
+
+- name: Ansible temp directory now
+  ansible.builtin.file:
+    path: /tmp/.ansible-infokiosk
+    state: directory
+    owner: infokiosk
+    group: infokiosk
+    mode: "0700"
+
 - name: Admin users
   ansible.builtin.command: infokiosk-server user list
   become: true
