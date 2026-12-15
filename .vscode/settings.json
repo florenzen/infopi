@@ -23,7 +23,8 @@
   },
   // the Ansible extension lints with ansible-lint, which also runs yamllint with .yamllint.yaml
   "files.associations": {
-    "ansible/**/*.yml": "ansible"
+    "ansible/**/*.yml": "ansible",
+    ".ansible-lint": "yaml"
   },
   "ansible.python.interpreterPath": "/opt/venv/bin/python",
   "ansible.validation.lint.path": "/opt/venv/bin/ansible-lint",
