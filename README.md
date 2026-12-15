@@ -4,7 +4,7 @@
 
 The kiosk runs on a Raspberry Pi 3 B with the Raspberry Pi Touch Display 2. Once the Pi is reachable over SSH, Ansible from the DevContainer sets up the rest, including the display rotation and the touch input.
 
-### 1. Write the SD card
+### Write the SD card
 
 In the Raspberry Pi Imager:
 
@@ -19,7 +19,7 @@ In the Raspberry Pi Imager:
 
 Don't set any display or kernel options here; Ansible takes care of them.
 
-### 2. Prepare the Pi
+### Prepare the Pi
 
 1. **Network:** connect the Pi over Wi-Fi only. The firewall allows SSH only on `wlan0` (`infokiosk_admin_interface`), so an Ethernet connection gets cut off during the first playbook run.
 2. **sudo without a password:** log in once with `ssh pi@infokiosk.local` and allow it for `pi`. Sudo ignores files in `/etc/sudoers.d` whose names contain a dot.
@@ -32,7 +32,7 @@ Don't set any display or kernel options here; Ansible takes care of them.
 
    `sudo -n true` must then succeed without asking for a password.
 
-### 3. Run Ansible
+### Run Ansible
 
 1. **Address:** if the DevContainer can't resolve `infokiosk.local`, set `ansible_host` of `infokiosk` in `ansible/inventory.yml` to the Pi's IP address instead, make it fixed in the router, and add it to `infokiosk_tls_ips` in `ansible/group_vars/pi.yml`. The playbook checks the server over HTTPS by that address.
 2. **Host key:** in a DevContainer terminal, log in once and answer `yes` to the host key question. Ansible can't ask, and without the key it fails with "Host key verification failed". A login from the host machine doesn't count: the DevContainer has its own `known_hosts`.
@@ -51,7 +51,7 @@ Don't set any display or kernel options here; Ansible takes care of them.
    - **Picture:** it must be landscape. If it is upside down, set `infokiosk_rotation: 270` in `ansible/group_vars/pi.yml` and run `just site infokiosk` again. That setting rotates both the picture and the touch input.
    - **Touch:** tapping a tab must hit that tab, and swiping must follow your finger.
 
-### 4. Later
+### Later
 
 - **New version:** `just deploy infokiosk` installs new binaries. It rolls back if they don't come up.
 - **Locked out of the admin app:** `just reset-password infokiosk` sets a new random password for `admin`.
