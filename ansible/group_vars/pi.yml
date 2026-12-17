@@ -1,4 +1,4 @@
-# Touch Display 2: a Pi 3 B doesn't detect it by itself
+# Touch Display 2: a Pi 3 doesn't detect it by itself
 infokiosk_display_overlay: vc4-kms-dsi-ili9881-7inch
-# the panel is portrait; 270 if the picture is upside down
-infokiosk_rotation: 90
+# the panel is portrait; 90 or 270, depending on which way up the display is mounted
+infokiosk_rotation: 270

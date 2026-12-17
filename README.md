@@ -48,7 +48,7 @@ Don't set any display or kernel options here; Ansible takes care of them.
    - It installs everything and reboots the Pi once, for `config.txt` and the kernel command line.
    - It prints the password of the first admin user, `admin`. Change it after the first login.
 4. **Check the display:**
-   - **Picture:** it must be landscape. If it is upside down, set `infokiosk_rotation: 270` in `ansible/group_vars/pi.yml` and run `just site infokiosk` again. That setting rotates both the picture and the touch input.
+   - **Picture:** it must be landscape. If it is upside down, switch `infokiosk_rotation` between `90` and `270` in `ansible/group_vars/pi.yml` and run `just site infokiosk` again. That setting rotates both the picture and the touch input.
    - **Touch:** tapping a tab must hit that tab, and swiping must follow your finger.
 
 ### Later
