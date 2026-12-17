@@ -20,7 +20,10 @@
   },
   "remoteUser": "vscode",
   "containerEnv": {
-    "VNC_RESOLUTION": "1280x720x24",
+    "VNC_RESOLUTION": "1280x720x24"
+  },
+  // remoteEnv, not containerEnv: a window reload applies it, no rebuild needed
+  "remoteEnv": {
     // Ansible imports DSA support from cryptography, which warns on import, whatever the key
     "PYTHONWARNINGS": "ignore:DSA is deprecated"
   },
