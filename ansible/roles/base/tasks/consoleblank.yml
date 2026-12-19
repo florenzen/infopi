@@ -22,7 +22,7 @@
 - name: No console blanking with GRUB
   when: not base_pi_cmdline.stat.exists
   ansible.builtin.copy:
-    dest: /etc/default/grub.d/infokiosk.cfg
+    dest: /etc/default/grub.d/infopi.cfg
     content: |
       GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT consoleblank=0"
     mode: "0644"

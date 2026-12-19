@@ -24,7 +24,7 @@ impl HttpClient {
     pub fn new(per_host: Duration) -> Self {
         let client = reqwest::Client::builder()
             .timeout(TIMEOUT)
-            .user_agent(concat!("infokiosk/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("infopi/", env!("CARGO_PKG_VERSION")))
             .build()
             .expect("TLS backend initializes");
         Self {

@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use infokiosk_protocol::{DisplayEvent, EventError, Layout, SseParser, VersionMismatch, paths};
+use infopi_protocol::{DisplayEvent, EventError, Layout, SseParser, VersionMismatch, paths};
 use reqwest::StatusCode;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::time::{sleep, timeout};
@@ -169,7 +169,7 @@ async fn fetch_calendar(
     client: &reqwest::Client,
     options: &Options,
     request: &RangeRequest,
-) -> Result<Box<infokiosk_protocol::Calendar>, Failure> {
+) -> Result<Box<infopi_protocol::Calendar>, Failure> {
     let path = paths::pane_calendar(
         &request.pane,
         &request.from.to_string(),

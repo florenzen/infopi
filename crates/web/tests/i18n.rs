@@ -4,8 +4,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use fluent_syntax::ast::{Entry, Expression, InlineExpression, Pattern, PatternElement};
-use infokiosk_protocol::Language;
-use infokiosk_web::i18n::{LANGUAGES, ftl_source, text};
+use infopi_protocol::Language;
+use infopi_web::i18n::{LANGUAGES, ftl_source, text};
 
 /// message ID → variables it uses
 fn messages(language: Language) -> BTreeMap<String, BTreeSet<String>> {

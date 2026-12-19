@@ -1,22 +1,22 @@
 # {{ ansible_managed }}
 [Unit]
-Description=Infokiosk display client
-Wants=infokiosk.service
-After=infokiosk.service
+Description=InfoPi display client
+Wants=infopi.service
+After=infopi.service
 Conflicts=getty@tty1.service
 StartLimitIntervalSec=0
 
 [Service]
-ExecStart=/usr/local/bin/infokiosk-display --token-file /var/lib/infokiosk/display-token --power-off{% if infokiosk_backlight %} --backlight {{ infokiosk_backlight }}{% endif %}
+ExecStart=/usr/local/bin/infopi-display --token-file /var/lib/infopi/display-token --power-off{% if infopi_backlight %} --backlight {{ infopi_backlight }}{% endif %}
 
-Environment=SLINT_BACKEND={{ infokiosk_slint_backend }}
+Environment=SLINT_BACKEND={{ infopi_slint_backend }}
 # rotates only the picture, the touch input is rotated by the udev rule
-Environment=SLINT_KMS_ROTATION={{ infokiosk_rotation }}
+Environment=SLINT_KMS_ROTATION={{ infopi_rotation }}
 # Mesa's shader cache and fontconfig's cache, the user has no home
-CacheDirectory=infokiosk-display
-Environment=XDG_CACHE_HOME=/var/cache/infokiosk-display
-User=infokiosk-display
-Group=infokiosk-display
+CacheDirectory=infopi-display
+Environment=XDG_CACHE_HOME=/var/cache/infopi-display
+User=infopi-display
+Group=infopi-display
 Restart=always
 RestartSec=1
 RestartSteps=5

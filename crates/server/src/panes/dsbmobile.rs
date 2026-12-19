@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use fluent_bundle::FluentArgs;
-use infokiosk_protocol::{Detail, Layout, TextLine};
+use infopi_protocol::{Detail, Layout, TextLine};
 use jiff::civil::Date;
 use reqwest::Url;
 use scraper::{CaseSensitivity, ElementRef, Html, Selector};

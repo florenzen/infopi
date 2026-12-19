@@ -1,9 +1,9 @@
 # a wrong interface would lock SSH out at the firewall
 - name: Admin interface exists
   ansible.builtin.assert:
-    that: infokiosk_admin_interface in ansible_facts.interfaces
+    that: infopi_admin_interface in ansible_facts.interfaces
     fail_msg: >-
-      {{ infokiosk_admin_interface }} not found, the host has {{ ansible_facts.interfaces | join(', ') }}
+      {{ infopi_admin_interface }} not found, the host has {{ ansible_facts.interfaces | join(', ') }}
 
 - name: Packages
   ansible.builtin.apt:
@@ -68,7 +68,7 @@
 # so the SD card sees little
 - name: Journal on disk, at most 50 MB
   ansible.builtin.copy:
-    dest: /etc/systemd/journald.conf.d/infokiosk.conf
+    dest: /etc/systemd/journald.conf.d/infopi.conf
     content: |
       [Journal]
       Storage=persistent

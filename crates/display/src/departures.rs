@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use infokiosk_protocol::{Departure, Departures, Product};
+use infopi_protocol::{Departure, Departures, Product};
 use jiff::SignedDuration;
 use jiff::civil::DateTime;
 use slint::{ModelRc, SharedString, VecModel};

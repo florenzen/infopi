@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource, FluentValue};
-use infokiosk_protocol::Language;
+use infopi_protocol::Language;
 use leptos::prelude::*;
 
 pub const LANGUAGES: [Language; 2] = [Language::De, Language::En];

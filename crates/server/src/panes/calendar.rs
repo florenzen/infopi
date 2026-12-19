@@ -8,7 +8,7 @@ mod ics;
 use std::time::Duration;
 
 use fluent_bundle::FluentArgs;
-use infokiosk_protocol::{
+use infopi_protocol::{
     Calendar as CalendarView, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Detail,
     Layout,
 };

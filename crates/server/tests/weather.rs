@@ -7,11 +7,11 @@
 
 use std::time::Duration;
 
-use infokiosk_protocol::{Language, Layout, WarningSeverity, Weather as WeatherView, WeatherIcon};
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::locale::Locale;
-use infokiosk_server::pane::{FetchError, Nothing, PaneType, ViewContext, find};
-use infokiosk_server::panes::weather::{
+use infopi_protocol::{Language, Layout, WarningSeverity, Weather as WeatherView, WeatherIcon};
+use infopi_server::http::HttpClient;
+use infopi_server::locale::Locale;
+use infopi_server::pane::{FetchError, Nothing, PaneType, ViewContext, find};
+use infopi_server::panes::weather::{
     Data, FORECAST_API, PLACES_API, Settings, WARNINGS_API, Weather,
 };
 use jiff::civil::date;

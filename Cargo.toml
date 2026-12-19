@@ -11,7 +11,7 @@ license = "MIT"
 
 [workspace.dependencies]
 argon2 = "0.6.0"
-infokiosk-protocol = { path = "crates/protocol" }
+infopi-protocol = { path = "crates/protocol" }
 axum = "0.8.9"
 axum-server = { version = "0.9.2", features = ["tls-rustls"] }
 chrono = { version = "0.4.45", default-features = false }

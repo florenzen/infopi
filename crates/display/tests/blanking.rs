@@ -6,7 +6,7 @@ mod common;
 use std::time::Duration;
 
 use common::{Kiosk, center, line, snapshot, wait};
-use infokiosk_protocol::{DisplayEvent, Layout};
+use infopi_protocol::{DisplayEvent, Layout};
 
 const TIMEOUT: Duration = Duration::from_secs(300);
 const MS: Duration = Duration::from_millis(1);

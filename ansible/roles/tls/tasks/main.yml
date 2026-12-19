@@ -1,28 +1,28 @@
 - name: TLS directory
   ansible.builtin.file:
-    path: /etc/infokiosk/tls
+    path: /etc/infopi/tls
     state: directory
     owner: root
-    group: infokiosk
+    group: infopi
     mode: "0750"
 
 - name: CA and server certificate
   ansible.builtin.copy:
-    src: "{{ infokiosk_ca_dir }}/{{ item.src }}"
-    dest: /etc/infokiosk/tls/{{ item.dest }}
+    src: "{{ infopi_ca_dir }}/{{ item.src }}"
+    dest: /etc/infopi/tls/{{ item.dest }}
     owner: root
-    group: infokiosk
+    group: infopi
     mode: "0644"
   loop:
     - { src: ca.crt, dest: ca.crt }
     - { src: "{{ inventory_hostname }}.crt", dest: server.crt }
-  notify: Restart infokiosk-server
+  notify: Restart infopi-server
 
 - name: Server key
   ansible.builtin.copy:
-    src: "{{ infokiosk_ca_dir }}/{{ inventory_hostname }}.key"
-    dest: /etc/infokiosk/tls/server.key
+    src: "{{ infopi_ca_dir }}/{{ inventory_hostname }}.key"
+    dest: /etc/infopi/tls/server.key
     owner: root
-    group: infokiosk
+    group: infopi
     mode: "0640"
-  notify: Restart infokiosk-server
+  notify: Restart infopi-server

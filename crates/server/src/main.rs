@@ -13,17 +13,17 @@ use std::time::Duration;
 
 use axum_server::tls_rustls::RustlsConfig;
 use clap::{Parser, Subcommand};
-use infokiosk_server::admin_api::AdminState;
-use infokiosk_server::admin_config::ConfigAccess;
-use infokiosk_server::auth::SystemClock;
-use infokiosk_server::config::{ConfigStore, load_secrets};
-use infokiosk_server::frontend::Embedded;
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::runtime::{Options, Runtime};
-use infokiosk_server::tls::{self, TlsFiles};
-use infokiosk_server::token::DisplayToken;
-use infokiosk_server::users::{UserStore, random_password};
-use infokiosk_server::{admin_app, display_api};
+use infopi_server::admin_api::AdminState;
+use infopi_server::admin_config::ConfigAccess;
+use infopi_server::auth::SystemClock;
+use infopi_server::config::{ConfigStore, load_secrets};
+use infopi_server::frontend::Embedded;
+use infopi_server::http::HttpClient;
+use infopi_server::runtime::{Options, Runtime};
+use infopi_server::tls::{self, TlsFiles};
+use infopi_server::token::DisplayToken;
+use infopi_server::users::{UserStore, random_password};
+use infopi_server::{admin_app, display_api};
 use listenfd::ListenFd;
 use tokio::sync::watch;
 use tracing::{info, warn};
@@ -51,7 +51,7 @@ enum Command {
 
 #[derive(Debug, clap::Args)]
 struct UserArgs {
-    #[arg(long, env = "INFOKIOSK_DATA_DIR", default_value = "/var/lib/infokiosk")]
+    #[arg(long, env = "INFOPI_DATA_DIR", default_value = "/var/lib/infopi")]
     data_dir: PathBuf,
     #[command(subcommand)]
     command: UserCommand,
@@ -79,25 +79,25 @@ enum UserCommand {
 
 #[derive(Debug, clap::Args)]
 struct ServeArgs {
-    #[arg(long, env = "INFOKIOSK_DATA_DIR", default_value = "/var/lib/infokiosk")]
+    #[arg(long, env = "INFOPI_DATA_DIR", default_value = "/var/lib/infopi")]
     data_dir: PathBuf,
     /// only used without systemd socket activation; port 81 needs privileges the server does not have
-    #[arg(long, env = "INFOKIOSK_DISPLAY_ADDR", default_value = "127.0.0.1:8081")]
+    #[arg(long, env = "INFOPI_DISPLAY_ADDR", default_value = "127.0.0.1:8081")]
     display_addr: SocketAddr,
     /// only used without systemd socket activation, which binds the admin interface on the Pi
-    #[arg(long, env = "INFOKIOSK_ADMIN_ADDR", default_value = "0.0.0.0:8443")]
+    #[arg(long, env = "INFOPI_ADMIN_ADDR", default_value = "0.0.0.0:8443")]
     admin_addr: SocketAddr,
-    #[arg(long, env = "INFOKIOSK_TLS_CERT", requires = "tls_key")]
+    #[arg(long, env = "INFOPI_TLS_CERT", requires = "tls_key")]
     tls_cert: Option<PathBuf>,
-    #[arg(long, env = "INFOKIOSK_TLS_KEY", requires = "tls_cert")]
+    #[arg(long, env = "INFOPI_TLS_KEY", requires = "tls_cert")]
     tls_key: Option<PathBuf>,
     /// the local CA's certificate, offered for download as /ca.crt
-    #[arg(long, env = "INFOKIOSK_CA_CERT")]
+    #[arg(long, env = "INFOPI_CA_CERT")]
     ca_cert: Option<PathBuf>,
     /// another origin that may send changing requests to the admin API, like trunk's dev server
     #[arg(
         long = "allowed-origin",
-        env = "INFOKIOSK_ALLOWED_ORIGINS",
+        env = "INFOPI_ALLOWED_ORIGINS",
         value_delimiter = ','
     )]
     allowed_origins: Vec<String>,
@@ -127,8 +127,8 @@ async fn main() -> ExitCode {
 
 async fn serve(args: ServeArgs) -> Result<(), Box<dyn Error>> {
     info!(
-        version = infokiosk_protocol::VERSION,
-        api_version = infokiosk_protocol::API_VERSION,
+        version = infopi_protocol::VERSION,
+        api_version = infopi_protocol::API_VERSION,
         data_dir = %args.data_dir.display(),
         "starting"
     );
@@ -303,7 +303,7 @@ fn check_owner(data_dir: &Path) -> Result<(), Box<dyn Error>> {
     let me = std::fs::metadata("/proc/self")?.uid();
     if owner != me {
         return Err(format!(
-            "{} belongs to another user; run this as that user, like `sudo -u infokiosk infokiosk-server user …`",
+            "{} belongs to another user; run this as that user, like `sudo -u infopi infopi-server user …`",
             data_dir.display()
         )
         .into());

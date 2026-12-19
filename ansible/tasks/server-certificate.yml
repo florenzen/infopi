@@ -10,8 +10,8 @@
     privatekey_path: "{{ ca_dir }}/{{ host }}.key"
     common_name: "{{ host }}"
     subject_alt_name: >-
-      {{ hostvars[host].infokiosk_tls_dns_names | map('regex_replace', '^', 'DNS:') | list
-         + hostvars[host].infokiosk_tls_ips | map('regex_replace', '^', 'IP:') | list }}
+      {{ hostvars[host].infopi_tls_dns_names | map('regex_replace', '^', 'DNS:') | list
+         + hostvars[host].infopi_tls_ips | map('regex_replace', '^', 'IP:') | list }}
     extended_key_usage: [serverAuth]
     use_common_name_for_san: false
   changed_when: false

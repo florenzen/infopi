@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::admin::{AdminConfig, AdminPage, AdminPane, PaneTypeInfo};
+use infopi_protocol::admin::{AdminConfig, AdminPage, AdminPane, PaneTypeInfo};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 

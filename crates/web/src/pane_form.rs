@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use infokiosk_protocol::admin::{
+use infopi_protocol::admin::{
     AdminPane, FieldInfo, FieldKind, MovePane, NewPane, PaneInput, PaneTypeInfo, SearchResult,
     SecretChange,
 };

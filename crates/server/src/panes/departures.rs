@@ -6,8 +6,8 @@
 
 use std::time::Duration;
 
-use infokiosk_protocol::admin::SearchResult;
-use infokiosk_protocol::{
+use infopi_protocol::admin::SearchResult;
+use infopi_protocol::{
     Departure as DepartureView, Departures as DeparturesView, Detail, Layout, Product, StopLine,
 };
 use jiff::Timestamp;
@@ -20,7 +20,7 @@ use crate::pane::{FetchError, Field, FieldKind, PaneType, Schedule, ViewContext}
 
 pub const API: &str = "https://v6.bvg.transport.rest/";
 /// another instance of the API, like a self-hosted one, or a mock in end-to-end tests
-const API_VARIABLE: &str = "INFOKIOSK_BVG_API";
+const API_VARIABLE: &str = "INFOPI_BVG_API";
 const REFRESH: Duration = Duration::from_secs(60);
 const STALE_AFTER: Duration = Duration::from_secs(5 * 60);
 /// minutes of departures per fetch
@@ -415,7 +415,7 @@ async fn find_stops(query: &str, client: &HttpClient) -> Result<Vec<SearchResult
 
 /// the parts of the API's answers that are used
 mod api {
-    use infokiosk_protocol::Product;
+    use infopi_protocol::Product;
     use jiff::Timestamp;
     use serde::Deserialize;
 

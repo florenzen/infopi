@@ -4,13 +4,11 @@
 //! The WebUntis pane against a mock server that answers with responses recorded from a
 //! real school in December 2026.
 
-use infokiosk_protocol::{
-    Language, Layout, LessonState, Timetable, TimetableLesson, TimetableWeek,
-};
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::locale::Locale;
-use infokiosk_server::pane::{FetchError, PaneType, ViewContext};
-use infokiosk_server::panes::webuntis::{Data, Holiday, Secrets, Settings, WebUntis};
+use infopi_protocol::{Language, Layout, LessonState, Timetable, TimetableLesson, TimetableWeek};
+use infopi_server::http::HttpClient;
+use infopi_server::locale::Locale;
+use infopi_server::pane::{FetchError, PaneType, ViewContext};
+use infopi_server::panes::webuntis::{Data, Holiday, Secrets, Settings, WebUntis};
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
 use std::time::Duration;

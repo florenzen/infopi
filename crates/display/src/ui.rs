@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use infokiosk_protocol::{
+use infopi_protocol::{
     API_VERSION, Departures, Detail, Language, Layout, Page, PaneView, TextLine, Timetable,
     TimetableLesson, TimetableWeek, WarningSeverity, Weather, WeatherIcon as Icon,
 };
@@ -49,7 +49,7 @@ impl Ui {
         let pages = Rc::new(VecModel::default());
         window.set_pages(pages.clone().into());
         window.set_client_api_version(API_VERSION as i32);
-        window.set_version(infokiosk_protocol::VERSION.into());
+        window.set_version(infopi_protocol::VERSION.into());
         let calendars = Calendars::new();
         connect_calendars(&window, &calendars);
         let departures = departures::Store::new();
@@ -98,7 +98,7 @@ impl Ui {
     pub fn add_calendar_range(
         &self,
         request: &RangeRequest,
-        calendar: Option<&infokiosk_protocol::Calendar>,
+        calendar: Option<&infopi_protocol::Calendar>,
     ) {
         let changed = self.calendars.borrow_mut().add_range(
             &request.pane,
@@ -174,7 +174,7 @@ impl View {
     }
 
     fn show_calendars(&mut self, language: Language, pages: &[Page]) {
-        let shown: Vec<(&str, &infokiosk_protocol::Calendar)> = pages
+        let shown: Vec<(&str, &infopi_protocol::Calendar)> = pages
             .iter()
             .flat_map(|page| &page.panes)
             .filter_map(|pane| match &pane.layout {
@@ -493,9 +493,9 @@ fn lesson_data(lesson: &TimetableLesson) -> LessonData {
         teacher: lesson.teacher.as_str().into(),
         room: lesson.room.as_str().into(),
         state: match lesson.state {
-            infokiosk_protocol::LessonState::Regular => LessonState::Regular,
-            infokiosk_protocol::LessonState::Changed => LessonState::Changed,
-            infokiosk_protocol::LessonState::Cancelled => LessonState::Cancelled,
+            infopi_protocol::LessonState::Regular => LessonState::Regular,
+            infopi_protocol::LessonState::Changed => LessonState::Changed,
+            infopi_protocol::LessonState::Cancelled => LessonState::Cancelled,
         },
         note: lesson.note,
         detail: detail_data(&lesson.detail),

@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
-use infokiosk_protocol::Language;
+use infopi_protocol::Language;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, civil};
 

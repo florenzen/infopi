@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::{
+use infopi_protocol::{
     API_VERSION, Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Detail,
     DisplayEvent, DisplaySettings, EventError, InstanceId, Language, Layout, LessonState, Page,
     PageId, PaneStatus, PaneView, Snapshot, TextLine, Timetable, TimetableDay, TimetableLesson,
@@ -157,9 +157,9 @@ fn wire_format() {
 #[test]
 fn paths_carry_the_version() {
     let prefix = format!("/api/v{API_VERSION}/display/");
-    assert!(infokiosk_protocol::paths::SNAPSHOT.starts_with(&prefix));
-    assert!(infokiosk_protocol::paths::EVENTS.starts_with(&prefix));
-    assert!(infokiosk_protocol::paths::PANE_REFRESH.starts_with(&prefix));
+    assert!(infopi_protocol::paths::SNAPSHOT.starts_with(&prefix));
+    assert!(infopi_protocol::paths::EVENTS.starts_with(&prefix));
+    assert!(infopi_protocol::paths::PANE_REFRESH.starts_with(&prefix));
 }
 
 #[test]
@@ -234,7 +234,7 @@ fn pane_status_without_refresh_fields_is_not_refreshable() {
 #[test]
 fn pane_refresh_path_has_the_id() {
     assert_eq!(
-        infokiosk_protocol::paths::pane_refresh("news"),
+        infopi_protocol::paths::pane_refresh("news"),
         "/api/v1/display/panes/news/refresh"
     );
 }
@@ -335,7 +335,7 @@ fn calendar_wire_format() {
 #[test]
 fn pane_calendar_path_has_the_id_and_range() {
     assert_eq!(
-        infokiosk_protocol::paths::pane_calendar("cal", "2027-05-01", "2027-06-01"),
+        infopi_protocol::paths::pane_calendar("cal", "2027-05-01", "2027-06-01"),
         "/api/v1/display/panes/cal/calendar?from=2027-05-01&to=2027-06-01"
     );
 }

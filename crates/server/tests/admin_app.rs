@@ -12,17 +12,17 @@ use std::time::Duration;
 
 use admin::{Admin, PASSWORD, TestAssets, expect_error, json, no_assets};
 use axum_server::tls_rustls::RustlsConfig;
-use infokiosk_protocol::API_VERSION;
-use infokiosk_protocol::admin::{ErrorCode, LoginRequest, ServerInfo, paths};
-use infokiosk_server::admin_api::AdminState;
-use infokiosk_server::admin_app::{self, Options};
-use infokiosk_server::admin_config::ConfigAccess;
-use infokiosk_server::auth::SystemClock;
-use infokiosk_server::config::{ConfigStore, Secrets};
-use infokiosk_server::frontend::Assets;
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::tls;
-use infokiosk_server::users::UserStore;
+use infopi_protocol::API_VERSION;
+use infopi_protocol::admin::{ErrorCode, LoginRequest, ServerInfo, paths};
+use infopi_server::admin_api::AdminState;
+use infopi_server::admin_app::{self, Options};
+use infopi_server::admin_config::ConfigAccess;
+use infopi_server::auth::SystemClock;
+use infopi_server::config::{ConfigStore, Secrets};
+use infopi_server::frontend::Assets;
+use infopi_server::http::HttpClient;
+use infopi_server::tls;
+use infopi_server::users::UserStore;
 use reqwest::StatusCode;
 use tokio::sync::watch;
 
@@ -103,7 +103,7 @@ async fn serves_the_api_over_https_with_the_dev_certificate() {
             .unwrap();
         assert_eq!(response.status(), StatusCode::OK, "{host}");
         let info: ServerInfo = json(response).await;
-        assert_eq!(info.version, infokiosk_protocol::VERSION);
+        assert_eq!(info.version, infopi_protocol::VERSION);
         assert_eq!(info.display_api_version, API_VERSION);
     }
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::{Calendar, Departures, DisplayEvent, Snapshot, VersionMismatch};
+use infopi_protocol::{Calendar, Departures, DisplayEvent, Snapshot, VersionMismatch};
 
 use crate::calendar::RangeRequest;
 use crate::departures::DepartureRequest;

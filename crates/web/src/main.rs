@@ -3,5 +3,5 @@
 
 fn main() {
     console_error_panic_hook::set_once();
-    leptos::mount::mount_to_body(infokiosk_web::app::App);
+    leptos::mount::mount_to_body(infopi_web::app::App);
 }

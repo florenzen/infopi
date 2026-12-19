@@ -1,0 +1,40 @@
+# deploy.yml rolls back to the previous binary on failure
+- name: Built {{ infopi_binary_name }}
+  ansible.builtin.stat:
+    path: "{{ infopi_dist_dir }}/{{ infopi_binary_name }}"
+  delegate_to: localhost
+  become: false
+  register: infopi_binary_built
+
+- name: Built binary exists
+  ansible.builtin.assert:
+    that: infopi_binary_built.stat.exists
+    fail_msg: no {{ infopi_dist_dir }}/{{ infopi_binary_name }}, run `just build` first
+
+- name: Installed {{ infopi_binary_name }}
+  ansible.builtin.stat:
+    path: /usr/local/bin/{{ infopi_binary_name }}
+  register: infopi_binary_installed
+
+- name: Directory for previous binaries
+  ansible.builtin.file:
+    path: /usr/local/lib/infopi
+    state: directory
+    mode: "0755"
+
+- name: Keep the previous {{ infopi_binary_name }}
+  when:
+    - infopi_binary_installed.stat.exists
+    - infopi_binary_installed.stat.checksum != infopi_binary_built.stat.checksum
+  ansible.builtin.copy:
+    src: /usr/local/bin/{{ infopi_binary_name }}
+    dest: /usr/local/lib/infopi/{{ infopi_binary_name }}.previous
+    remote_src: true
+    mode: "0755"
+
+- name: Install {{ infopi_binary_name }}
+  ansible.builtin.copy:
+    src: "{{ infopi_dist_dir }}/{{ infopi_binary_name }}"
+    dest: /usr/local/bin/{{ infopi_binary_name }}
+    mode: "0755"
+  notify: Restart {{ infopi_binary_name }}

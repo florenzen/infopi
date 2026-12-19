@@ -2,7 +2,7 @@
 default:
     @just --list
 
-# config, token and cache of the dev server, instead of /var/lib/infokiosk
+# config, token and cache of the dev server, instead of /var/lib/infopi
 data_dir := ".dev/data"
 # the dev server binds its own port, port 81 needs privileges
 server_url := "http://127.0.0.1:8081"
@@ -11,19 +11,19 @@ display_args := "--server " + server_url + " --token-file " + data_dir + "/displ
 TARGET := "aarch64-unknown-linux-gnu"
 # Debian Trixie's
 GLIBC_MAX := "2.41"
-translations := "crates/display/ui/translations/*/LC_MESSAGES/infokiosk-display.po"
+translations := "crates/display/ui/translations/*/LC_MESSAGES/infopi-display.po"
 # `just web` serves the app from there and proxies the API, so the server must accept its requests
 server_args := "serve --dev --data-dir " + data_dir + " --allowed-origin http://localhost:8080,http://127.0.0.1:8080"
 
 # run the server, with a self-signed certificate for the admin app on https://127.0.0.1:8443
 server: web-build
     mkdir -p {{ data_dir }}
-    cargo run -p infokiosk-server -- {{ server_args }}
+    cargo run -p infopi-server -- {{ server_args }}
 
 # manage the dev server's admin users, like `just user add admin` or `just user list`
 user *args:
     mkdir -p {{ data_dir }}
-    cargo run -q -p infokiosk-server -- user --data-dir {{ data_dir }} {{ args }}
+    cargo run -q -p infopi-server -- user --data-dir {{ data_dir }} {{ args }}
 
 # serve the admin web app on http://127.0.0.1:8080, rebuilding on change; needs `just server` for the API
 [working-directory('crates/web')]
@@ -38,19 +38,19 @@ web-build:
 
 # run the display client in the virtual desktop, reloading .slint files on change
 display:
-    SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -p infokiosk-display --features live-preview -- {{ display_args }}
+    SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -p infopi-display --features live-preview -- {{ display_args }}
 
 # run server and display client together, Ctrl+C stops both
 dev:
     #!/usr/bin/env bash
     set -euo pipefail
     (cd crates/web && trunk build)
-    cargo build -p infokiosk-server
-    SLINT_LIVE_PREVIEW=1 cargo build -p infokiosk-display --features live-preview
+    cargo build -p infopi-server
+    SLINT_LIVE_PREVIEW=1 cargo build -p infopi-display --features live-preview
     trap 'kill 0' EXIT
     mkdir -p {{ data_dir }}
-    cargo run -q -p infokiosk-server -- {{ server_args }} &
-    SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -q -p infokiosk-display --features live-preview -- {{ display_args }}
+    cargo run -q -p infopi-server -- {{ server_args }} &
+    SLINT_LIVE_PREVIEW=1 dbus-run-session -- cargo run -q -p infopi-display --features live-preview -- {{ display_args }}
 
 # show what the display client receives, live
 events:
@@ -63,7 +63,7 @@ test:
 
 # run the browser tests against a server of their own, with a fresh data directory in target/
 e2e *args: web-build
-    cargo build -p infokiosk-server
+    cargo build -p infopi-server
     npx playwright test {{ args }}
 
 # add new @tr strings of the display client to its translations, after changing .slint files
@@ -111,11 +111,11 @@ build:
     (cd crates/web && trunk build --release --cargo-profile wasm-release)
     # a release tag like v1.2.0 shows as 1.2.0, without tags it's the commit hash
     version=$(git describe --tags --always --dirty | sed 's/^v//')
-    INFOKIOSK_VERSION=$version cargo build --release --target {{ TARGET }} \
-        -p infokiosk-server -p infokiosk-display
+    INFOPI_VERSION=$version cargo build --release --target {{ TARGET }} \
+        -p infopi-server -p infopi-display
     out=dist/{{ TARGET }}
     mkdir -p "$out"
-    for bin in infokiosk-server infokiosk-display; do
+    for bin in infopi-server infopi-display; do
         cp target/{{ TARGET }}/release/$bin "$out/"
         # the Pi runs Debian Trixie: a newer glibc symbol would fail at startup there
         needed=$(objdump -T "$out/$bin" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
@@ -127,12 +127,12 @@ build:
     done
     echo "version $version"
 
-# create the local CA in ~/.infokiosk-ca on the Mac and issue the server certificates
+# create the local CA in ~/.infopi-ca on the Mac and issue the server certificates
 [working-directory('ansible')]
 ca:
     ansible-playbook ca.yml
 
-# set up a fresh host from the inventory, like `just site infokiosk-vm`
+# set up a fresh host from the inventory, like `just site infopi-vm`
 [working-directory('ansible')]
 site host: build
     ansible-playbook site.yml --limit {{ host }}

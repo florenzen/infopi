@@ -8,8 +8,8 @@ mod common;
 use std::time::Duration;
 
 use common::{Kiosk, all_day, calendar_snapshot, settle, wait};
-use infokiosk_display::calendar::RangeRequest;
-use infokiosk_protocol::{Calendar, Layout};
+use infopi_display::calendar::RangeRequest;
+use infopi_protocol::{Calendar, Layout};
 use jiff::civil::date;
 use tokio::sync::mpsc;
 

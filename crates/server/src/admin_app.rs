@@ -11,7 +11,7 @@ use axum::http::header::CONTENT_TYPE;
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
-use infokiosk_protocol::admin::{ErrorCode, paths};
+use infopi_protocol::admin::{ErrorCode, paths};
 
 use crate::admin_api::{self, AdminState};
 use crate::auth::origin_allowed;

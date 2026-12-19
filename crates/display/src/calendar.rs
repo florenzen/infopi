@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
 
-use infokiosk_protocol::{Calendar, CalendarColor, Language};
+use infopi_protocol::{Calendar, CalendarColor, Language};
 use jiff::ToSpan;
 use jiff::civil::{Date, DateTime, Time, date};
 use slint::{Model, ModelNotify, ModelRc, ModelTracker, SharedString, VecModel};
@@ -86,7 +86,7 @@ struct Event {
 }
 
 impl Event {
-    fn parse(event: &infokiosk_protocol::CalendarEvent) -> Option<Self> {
+    fn parse(event: &infopi_protocol::CalendarEvent) -> Option<Self> {
         let (start, end) = if event.all_day {
             let start: Date = event.start.parse().ok()?;
             let end: Date = event.end.parse().ok()?;

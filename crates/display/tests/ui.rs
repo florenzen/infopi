@@ -4,8 +4,8 @@
 mod common;
 
 use common::{Kiosk, center, line, page, pane, snapshot};
-use infokiosk_display::state::Update;
-use infokiosk_protocol::{DisplayEvent, Language, VersionMismatch};
+use infopi_display::state::Update;
+use infopi_protocol::{DisplayEvent, Language, VersionMismatch};
 
 #[test]
 fn swipes_change_pages() {
@@ -107,7 +107,7 @@ fn pane_updates_change_only_their_pane() {
     let news_row = kiosk.find("Meldung 4");
 
     let mut clock = snapshot().pages[0].panes[0].clone();
-    clock.layout = infokiosk_protocol::Layout::Text {
+    clock.layout = infopi_protocol::Layout::Text {
         lines: vec![line("14:06"), line("Mo., 2. März")],
     };
     kiosk.event(DisplayEvent::PaneUpdated(clock));

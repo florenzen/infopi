@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::{SseMessage, SseParser};
+use infopi_protocol::{SseMessage, SseParser};
 
 fn message(event: &str, data: &str) -> SseMessage {
     SseMessage {

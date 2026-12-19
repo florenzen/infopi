@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::admin::{BLANK_TIMEOUT_RANGE, GeneralSettings};
+use infopi_protocol::admin::{BLANK_TIMEOUT_RANGE, GeneralSettings};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 

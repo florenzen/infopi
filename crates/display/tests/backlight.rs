@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::Path;
 
-use infokiosk_display::backlight::{Backlight, SysfsBacklight};
+use infopi_display::backlight::{Backlight, SysfsBacklight};
 use tempfile::TempDir;
 
 fn device(class: &Path, name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {

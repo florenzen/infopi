@@ -1,5 +1,5 @@
 {
-  "name": "infokiosk",
+  "name": "infopi",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
@@ -28,16 +28,16 @@
     "PYTHONWARNINGS": "ignore:DSA is deprecated"
   },
   "mounts": [
-    "source=infokiosk-cargo-registry,target=/usr/local/cargo/registry,type=volume",
-    "source=infokiosk-cargo-git,target=/usr/local/cargo/git,type=volume",
-    "source=infokiosk-claude-home,target=/home/vscode/.claude,type=volume",
+    "source=infopi-cargo-registry,target=/usr/local/cargo/registry,type=volume",
+    "source=infopi-cargo-git,target=/usr/local/cargo/git,type=volume",
+    "source=infopi-claude-home,target=/home/vscode/.claude,type=volume",
     // build output off the host mount, which makes builds about 40 % slower
-    "source=infokiosk-target,target=${containerWorkspaceFolder}/target,type=volume",
+    "source=infopi-target,target=${containerWorkspaceFolder}/target,type=volume",
     // the local CA's private key, outside the repo and kept on the Mac
-    "source=${localEnv:HOME}/.infokiosk-ca,target=/home/vscode/infokiosk-ca,type=bind"
+    "source=${localEnv:HOME}/.infopi-ca,target=/home/vscode/infopi-ca,type=bind"
   ],
   // on the Mac: a bind mount fails if its source is missing
-  "initializeCommand": "mkdir -p \"$HOME/.infokiosk-ca\" && chmod 700 \"$HOME/.infokiosk-ca\"",
+  "initializeCommand": "mkdir -p \"$HOME/.infopi-ca\" && chmod 700 \"$HOME/.infopi-ca\"",
   "customizations": {
     "vscode": {
       "extensions": [

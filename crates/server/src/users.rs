@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 use argon2::Argon2;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::password_hash::{PasswordHasher, PasswordVerifier};
-use infokiosk_protocol::admin::{ErrorCode, password_problem};
+use infopi_protocol::admin::{ErrorCode, password_problem};
 
 use crate::config::{ConfigError, User, Users, is_valid_id, load_users, save_users};
 

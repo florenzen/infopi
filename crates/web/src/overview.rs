@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::admin::{AdminPage, AdminPane, MovePane, PageInput, PaneTypeInfo};
+use infopi_protocol::admin::{AdminPage, AdminPane, MovePane, PageInput, PaneTypeInfo};
 use leptos::prelude::*;
 use leptos_router::components::A;
 

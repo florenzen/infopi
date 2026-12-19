@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use infokiosk_protocol::admin::{
+use infopi_protocol::admin::{
     AdminConfig, AdminPage, AdminPane, GeneralSettings, MovePane, NewPane, PageInput, PaneInput,
     SecretChange,
 };
@@ -298,7 +298,7 @@ impl Inner {
         table: Option<toml::Table>,
     ) -> Result<(), EditError> {
         let mut secrets = Secrets::clone(&self.secrets.borrow());
-        let key = infokiosk_protocol::InstanceId(id.to_owned());
+        let key = infopi_protocol::InstanceId(id.to_owned());
         let changed = match table {
             Some(table) => secrets.0.insert(key, table.clone()) != Some(table),
             None => secrets.0.remove(&key).is_some(),
@@ -350,10 +350,10 @@ fn admin_config(config: &Config, secrets: &Secrets) -> AdminConfig {
     }
 }
 
-fn language_code(language: infokiosk_protocol::Language) -> &'static str {
+fn language_code(language: infopi_protocol::Language) -> &'static str {
     match language {
-        infokiosk_protocol::Language::De => "de",
-        infokiosk_protocol::Language::En => "en",
+        infopi_protocol::Language::De => "de",
+        infopi_protocol::Language::En => "en",
     }
 }
 

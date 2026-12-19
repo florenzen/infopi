@@ -69,7 +69,7 @@ const server = spawn(
   ],
   {
     stdio: "inherit",
-    env: { ...process.env, INFOKIOSK_BVG_API: `http://${BVG_ADDR}/` },
+    env: { ...process.env, INFOPI_BVG_API: `http://${BVG_ADDR}/` },
   },
 );
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

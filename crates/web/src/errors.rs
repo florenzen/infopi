@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::admin::{ErrorCode, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
+use infopi_protocol::admin::{ErrorCode, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH};
 use leptos::prelude::*;
 
 use crate::api;

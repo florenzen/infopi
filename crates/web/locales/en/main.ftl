@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Florian Lorenzen
 # SPDX-License-Identifier: MIT
 
-app-title = Infokiosk
+app-title = InfoPi
 app-subtitle = Administration
 language = Language
 status-loading = Loading …
@@ -70,7 +70,7 @@ login-username = User name
 login-password = Password
 login-submit = Log in
 login-certificate-title = Certificate
-login-certificate-text = For the browser to trust this infokiosk without a warning, install the certificate of the local certificate authority once on each device.
+login-certificate-text = For the browser to trust this infopi without a warning, install the certificate of the local certificate authority once on each device.
 login-certificate-link = Download the certificate (ca.crt)
 
 password-title = Change password

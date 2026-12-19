@@ -13,11 +13,11 @@ table inet filter {
         # neighbour discovery, path MTU, ping
         meta l4proto { icmp, ipv6-icmp } accept
 
-        iifname "{{ infokiosk_admin_interface }}" tcp dport { 22, 443 } accept
-        # mDNS, so phones find infokiosk.local
-        iifname "{{ infokiosk_admin_interface }}" udp dport 5353 accept
+        iifname "{{ infopi_admin_interface }}" tcp dport { 22, 443 } accept
+        # mDNS, so phones find infopi.local
+        iifname "{{ infopi_admin_interface }}" udp dport 5353 accept
         # DHCPv6 replies
-        iifname "{{ infokiosk_admin_interface }}" udp dport 546 accept
+        iifname "{{ infopi_admin_interface }}" udp dport 546 accept
     }
 
     chain forward {

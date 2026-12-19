@@ -11,12 +11,10 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use admin::{Admin, Browser, PASSWORD, expect_error, json};
-use infokiosk_protocol::admin::{
-    ErrorCode, NewUser, PasswordChange, SessionInfo, UserSummary, paths,
-};
-use infokiosk_server::admin_app::Options;
-use infokiosk_server::auth::{FAILED_LOGIN_WINDOW, MAX_FAILED_LOGINS};
-use infokiosk_server::users::verify_password;
+use infopi_protocol::admin::{ErrorCode, NewUser, PasswordChange, SessionInfo, UserSummary, paths};
+use infopi_server::admin_app::Options;
+use infopi_server::auth::{FAILED_LOGIN_WINDOW, MAX_FAILED_LOGINS};
+use infopi_server::users::verify_password;
 use reqwest::StatusCode;
 
 const DAY: Duration = Duration::from_secs(24 * 3600);
@@ -103,7 +101,7 @@ async fn every_api_route_but_login_needs_a_session() {
     }
     assert_eq!(browser.session().await, None);
     // a made-up session ID neither
-    browser.cookie = Some(format!("infokiosk-session={}", "ab".repeat(32)));
+    browser.cookie = Some(format!("infopi-session={}", "ab".repeat(32)));
     assert_eq!(
         browser.get(paths::INFO).await.status(),
         StatusCode::UNAUTHORIZED
@@ -464,7 +462,7 @@ async fn users_can_be_listed_added_and_removed() {
 #[test]
 fn hashes_verify_only_the_right_password() {
     let dir = tempfile::tempdir().unwrap();
-    let users = infokiosk_server::users::UserStore::new(dir.path());
+    let users = infopi_server::users::UserStore::new(dir.path());
     users.add("anna", PASSWORD, false).unwrap();
     let anna = users.get("anna").unwrap().unwrap();
     assert!(verify_password(Some(&anna), PASSWORD));
@@ -473,7 +471,7 @@ fn hashes_verify_only_the_right_password() {
 }
 
 fn cli(data_dir: &std::path::Path, args: &[&str], stdin: &str) -> (bool, String) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_infokiosk-server"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_infopi-server"))
         .arg("user")
         .arg("--data-dir")
         .arg(data_dir)
@@ -499,7 +497,7 @@ fn cli(data_dir: &std::path::Path, args: &[&str], stdin: &str) -> (bool, String)
 fn the_cli_manages_users() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path();
-    let users = infokiosk_server::users::UserStore::new(path);
+    let users = infopi_server::users::UserStore::new(path);
 
     let (ok, _) = cli(
         path,

@@ -8,10 +8,10 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use i_slint_backend_testing::{ElementHandle, TestingBackend, TestingBackendOptions};
-use infokiosk_display::backlight::Backlight;
-use infokiosk_display::state::{ClientState, Update};
-use infokiosk_display::ui::{MainWindow, Ui};
-use infokiosk_protocol::{
+use infopi_display::backlight::Backlight;
+use infopi_display::state::{ClientState, Update};
+use infopi_display::ui::{MainWindow, Ui};
+use infopi_protocol::{
     Calendar, CalendarColor, CalendarEvent, CalendarInfo, CalendarLabels, Departure, Departures,
     Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, Page, PageId, PaneStatus,
     PaneView, Product, Snapshot, StopLine, TextLine, WarningSeverity, Weather, WeatherDay,

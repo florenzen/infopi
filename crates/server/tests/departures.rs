@@ -6,11 +6,11 @@
 
 use std::time::Duration;
 
-use infokiosk_protocol::{Departure, Departures as DeparturesView, Language, Layout, Product};
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::locale::Locale;
-use infokiosk_server::pane::{FetchError, Nothing, PaneType, ViewContext, find};
-use infokiosk_server::panes::departures::{API, Departures, Settings};
+use infopi_protocol::{Departure, Departures as DeparturesView, Language, Layout, Product};
+use infopi_server::http::HttpClient;
+use infopi_server::locale::Locale;
+use infopi_server::pane::{FetchError, Nothing, PaneType, ViewContext, find};
+use infopi_server::panes::departures::{API, Departures, Settings};
 use jiff::Timestamp;
 use jiff::civil::date;
 use jiff::tz::TimeZone;

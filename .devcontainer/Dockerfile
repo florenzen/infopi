@@ -49,8 +49,8 @@ RUN mkdir -p /usr/local/cargo/registry /usr/local/cargo/git \
     && chown -R vscode:rustlang /usr/local/cargo/registry /usr/local/cargo/git
 
 # volume mount points must exist with the right owner, Docker would create them as root
-RUN mkdir -p /home/vscode/.claude /home/vscode/infokiosk-ca \
-    && chown vscode:vscode /home/vscode/.claude /home/vscode/infokiosk-ca
+RUN mkdir -p /home/vscode/.claude /home/vscode/infopi-ca \
+    && chown vscode:vscode /home/vscode/.claude /home/vscode/infopi-ca
 
 # vscode user, uid 1000 in the devcontainers base image
 USER 1000

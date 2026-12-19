@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use fluent_bundle::FluentArgs;
-use infokiosk_protocol::{
+use infopi_protocol::{
     Detail, Layout, LessonState, Timetable, TimetableDay, TimetableLesson, TimetablePeriod,
     TimetableWeek,
 };
@@ -184,7 +184,7 @@ impl PaneType for WebUntis {
                 json!({
                     "user": settings.username,
                     "password": password,
-                    "client": "infokiosk",
+                    "client": "infopi",
                 }),
             )
             .await?;

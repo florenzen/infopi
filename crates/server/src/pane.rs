@@ -7,8 +7,8 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
-use infokiosk_protocol::Layout;
-use infokiosk_protocol::admin::SearchResult;
+use infopi_protocol::Layout;
+use infopi_protocol::admin::SearchResult;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde::de::DeserializeOwned;

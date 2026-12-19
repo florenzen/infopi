@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use fluent_bundle::FluentArgs;
-use infokiosk_protocol::{Detail, Layout, TextLine};
+use infopi_protocol::{Detail, Layout, TextLine};
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 

@@ -6,10 +6,10 @@ use std::io::IsTerminal;
 use std::path::PathBuf;
 
 use clap::Parser;
-use infokiosk_display::backlight::{self, Backlight, NoBacklight, SysfsBacklight};
-use infokiosk_display::connection::{self, Options};
-use infokiosk_display::state::{ClientState, Update};
-use infokiosk_display::ui::{MainWindow, Ui};
+use infopi_display::backlight::{self, Backlight, NoBacklight, SysfsBacklight};
+use infopi_display::connection::{self, Options};
+use infopi_display::state::{ClientState, Update};
+use infopi_display::ui::{MainWindow, Ui};
 use slint::ComponentHandle;
 use tokio::sync::mpsc;
 use tracing_subscriber::EnvFilter;
@@ -18,21 +18,21 @@ use tracing_subscriber::EnvFilter;
 #[command(version, about)]
 struct Args {
     /// base URL of the server's display API
-    #[arg(long, env = "INFOKIOSK_SERVER", default_value = "http://127.0.0.1:81")]
+    #[arg(long, env = "INFOPI_SERVER", default_value = "http://127.0.0.1:81")]
     server: String,
     /// bearer token for the display API, written by the server
     #[arg(
         long,
-        env = "INFOKIOSK_TOKEN_FILE",
-        default_value = "/var/lib/infokiosk/display-token"
+        env = "INFOPI_TOKEN_FILE",
+        default_value = "/var/lib/infopi/display-token"
     )]
     token_file: PathBuf,
     /// sysfs backlight device to switch off while the screen is blank, or `auto` for the
     /// first one in /sys/class/backlight; without it blanking only draws black
-    #[arg(long, env = "INFOKIOSK_BACKLIGHT")]
+    #[arg(long, env = "INFOPI_BACKLIGHT")]
     backlight: Option<String>,
     /// let the shutdown button really power off the system; without it, it only logs
-    #[arg(long, env = "INFOKIOSK_POWER_OFF")]
+    #[arg(long, env = "INFOPI_POWER_OFF")]
     power_off: bool,
 }
 
@@ -65,8 +65,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         .init();
     let args = Args::parse();
     tracing::info!(
-        version = infokiosk_protocol::VERSION,
-        api_version = infokiosk_protocol::API_VERSION,
+        version = infopi_protocol::VERSION,
+        api_version = infopi_protocol::API_VERSION,
         server = args.server,
         "starting"
     );
@@ -91,7 +91,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let power_off = args.power_off;
     window.on_power_off(move || {
         tracing::info!("powering off");
-        if let Err(error) = infokiosk_display::power::power_off(power_off) {
+        if let Err(error) = infopi_display::power::power_off(power_off) {
             tracing::error!("cannot power off: {error}");
             if let Some(window) = weak.upgrade() {
                 window.set_shutting_down(false);

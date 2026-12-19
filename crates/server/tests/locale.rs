@@ -4,8 +4,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use fluent_syntax::ast::{Entry, Expression, InlineExpression, Pattern, PatternElement};
-use infokiosk_protocol::Language;
-use infokiosk_server::locale::{LANGUAGES, Locale, ftl_source};
+use infopi_protocol::Language;
+use infopi_server::locale::{LANGUAGES, Locale, ftl_source};
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 

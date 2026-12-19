@@ -2,11 +2,11 @@ all:
   children:
     pi:
       hosts:
-        infokiosk:
-          ansible_host: infokiosk.local
+        infopi:
+          ansible_host: infopi.local
           ansible_user: pi
     vm:
       hosts:
-        infokiosk-vm:
+        infopi-vm:
           ansible_host: 192.168.64.11
           ansible_user: pi

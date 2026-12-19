@@ -1,6 +1,6 @@
 [package]
-name = "infokiosk-server"
-description = "Fetches pane data, holds config and serves the infokiosk admin web app."
+name = "infopi-server"
+description = "Fetches pane data, holds config and serves the infopi admin web app."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,7 +16,7 @@ clap.workspace = true
 fluent-bundle.workspace = true
 futures-util.workspace = true
 getrandom.workspace = true
-infokiosk-protocol.workspace = true
+infopi-protocol.workspace = true
 jiff.workspace = true
 listenfd.workspace = true
 mime_guess.workspace = true

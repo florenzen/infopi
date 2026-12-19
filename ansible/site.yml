@@ -7,8 +7,8 @@
   roles:
     - base
     - tls
-    - infokiosk_server
-    - infokiosk_display
+    - infopi_server
+    - infopi_display
   post_tasks:
     - name: Running
       ansible.builtin.include_tasks: tasks/check.yml

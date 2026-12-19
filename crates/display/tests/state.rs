@@ -4,8 +4,8 @@
 mod common;
 
 use common::{line, snapshot};
-use infokiosk_display::state::{ClientState, Connection, Update};
-use infokiosk_protocol::{DisplayEvent, InstanceId, Language, Layout, VersionMismatch};
+use infopi_display::state::{ClientState, Connection, Update};
+use infopi_protocol::{DisplayEvent, InstanceId, Language, Layout, VersionMismatch};
 
 fn connected() -> ClientState {
     let mut state = ClientState::default();

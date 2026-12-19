@@ -3285,14 +3285,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "infokiosk-display"
+name = "infopi-display"
 version = "0.1.0"
 dependencies = [
  "axum",
  "clap",
  "futures-util",
  "i-slint-backend-testing",
- "infokiosk-protocol",
+ "infopi-protocol",
  "jiff",
  "png",
  "reqwest",
@@ -3307,7 +3307,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "infokiosk-protocol"
+name = "infopi-protocol"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -3316,7 +3316,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "infokiosk-server"
+name = "infopi-server"
 version = "0.1.0"
 dependencies = [
  "argon2",
@@ -3328,7 +3328,7 @@ dependencies = [
  "fluent-syntax",
  "futures-util",
  "getrandom 0.4.3",
- "infokiosk-protocol",
+ "infopi-protocol",
  "jiff",
  "listenfd",
  "mime_guess",
@@ -3352,14 +3352,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "infokiosk-web"
+name = "infopi-web"
 version = "0.1.0"
 dependencies = [
  "console_error_panic_hook",
  "fluent-bundle",
  "fluent-syntax",
  "gloo-net 0.8.0",
- "infokiosk-protocol",
+ "infopi-protocol",
  "leptos",
  "leptos_router",
  "serde",

@@ -1,16 +1,16 @@
 - name: Binary
   ansible.builtin.include_role:
-    name: infokiosk_binary
+    name: infopi_binary
   vars:
-    infokiosk_binary_name: infokiosk-display
+    infopi_binary_name: infopi-display
 
 # the backlight files belong to root, but blanking switches them as the client user
 - name: Backlight writable by the client
   ansible.builtin.copy:
-    dest: /etc/udev/rules.d/90-infokiosk-backlight.rules
+    dest: /etc/udev/rules.d/90-infopi-backlight.rules
     content: >
       SUBSYSTEM=="backlight", ACTION=="add",
-      RUN+="/bin/chgrp infokiosk-display /sys%p/bl_power /sys%p/brightness",
+      RUN+="/bin/chgrp infopi-display /sys%p/bl_power /sys%p/brightness",
       RUN+="/bin/chmod g+w /sys%p/bl_power /sys%p/brightness"
     mode: "0644"
   notify: Apply udev rules
@@ -23,11 +23,11 @@
 
 - name: Power off allowed for the client
   ansible.builtin.copy:
-    dest: /etc/polkit-1/rules.d/50-infokiosk-power-off.rules
+    dest: /etc/polkit-1/rules.d/50-infopi-power-off.rules
     content: |
       // the kiosk's shutdown button; an SSH login counts as another session
       polkit.addRule(function (action, subject) {
-          if (subject.user == "infokiosk-display" &&
+          if (subject.user == "infopi-display" &&
               (action.id == "org.freedesktop.login1.power-off" ||
                action.id == "org.freedesktop.login1.power-off-multiple-sessions")) {
               return polkit.Result.YES;
@@ -38,28 +38,28 @@
 # Slint maps raw touch coordinates onto the rotated window, so libinput has to turn them
 - name: Touch input rotated with the picture
   ansible.builtin.copy:
-    dest: /etc/udev/rules.d/90-infokiosk-touch.rules
+    dest: /etc/udev/rules.d/90-infopi-touch.rules
     content: >
       ENV{ID_INPUT_TOUCHSCREEN}=="1",
-      ENV{LIBINPUT_CALIBRATION_MATRIX}="{{ infokiosk_touch_matrix[infokiosk_rotation | int] }}"
+      ENV{LIBINPUT_CALIBRATION_MATRIX}="{{ infopi_touch_matrix[infopi_rotation | int] }}"
     mode: "0644"
   vars:
     # 90 and 270 swapped against the libinput documentation: its rotation turns the other way than SLINT_KMS_ROTATION
-    infokiosk_touch_matrix:
+    infopi_touch_matrix:
       0: 1 0 0 0 1 0
       90: 0 1 0 -1 0 1
       180: -1 0 1 0 -1 1
       270: 0 -1 1 1 0 0
   notify:
     - Apply udev rules
-    - Restart infokiosk-display
+    - Restart infopi-display
 
 - name: Display overlay on the Pi
-  when: infokiosk_display_overlay is defined
+  when: infopi_display_overlay is defined
   ansible.builtin.lineinfile:
     path: /boot/firmware/config.txt
     regexp: ^dtoverlay=vc4-kms-dsi-
-    line: dtoverlay={{ infokiosk_display_overlay }}
+    line: dtoverlay={{ infopi_display_overlay }}
   notify: Reboot
 
 # the client draws on the screen, a login prompt on tty1 would fight it for the display
@@ -72,14 +72,14 @@
 
 - name: Systemd unit
   ansible.builtin.template:
-    src: infokiosk-display.service.j2
-    dest: /etc/systemd/system/infokiosk-display.service
+    src: infopi-display.service.j2
+    dest: /etc/systemd/system/infopi-display.service
     mode: "0644"
-  notify: Restart infokiosk-display
+  notify: Restart infopi-display
 
 - name: Client, now and at boot
   ansible.builtin.systemd_service:
-    name: infokiosk-display
+    name: infopi-display
     enabled: true
     state: started
     daemon_reload: true

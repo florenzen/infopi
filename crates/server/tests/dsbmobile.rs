@@ -6,11 +6,11 @@
 
 use std::time::Duration;
 
-use infokiosk_protocol::{Language, Layout, TextLine};
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::locale::Locale;
-use infokiosk_server::pane::{FetchError, PaneType, ViewContext};
-use infokiosk_server::panes::dsbmobile::{Data, Day, DsbMobile, Entry, Secrets, Settings};
+use infopi_protocol::{Language, Layout, TextLine};
+use infopi_server::http::HttpClient;
+use infopi_server::locale::Locale;
+use infopi_server::pane::{FetchError, PaneType, ViewContext};
+use infopi_server::panes::dsbmobile::{Data, Day, DsbMobile, Entry, Secrets, Settings};
 use jiff::civil::date;
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};

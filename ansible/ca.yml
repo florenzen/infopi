@@ -4,7 +4,7 @@
   gather_facts: false
   vars:
     # group_vars don't apply to the implicit localhost
-    ca_dir: "{{ hostvars[groups['all'][0]].infokiosk_ca_dir }}"
+    ca_dir: "{{ hostvars[groups['all'][0]].infopi_ca_dir }}"
   tasks:
     - name: CA directory
       ansible.builtin.file:
@@ -22,7 +22,7 @@
     - name: CA signing request
       community.crypto.openssl_csr_pipe:
         privatekey_path: "{{ ca_dir }}/ca.key"
-        common_name: Infokiosk local CA
+        common_name: InfoPi local CA
         basic_constraints: [CA:TRUE, pathlen:0]
         basic_constraints_critical: true
         key_usage: [keyCertSign, cRLSign]

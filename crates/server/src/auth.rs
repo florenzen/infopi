@@ -19,7 +19,7 @@ use crate::config::{User, create_private_dir, write_atomic};
 use crate::users::password_salt;
 
 pub const SESSIONS_DIR: &str = "sessions";
-pub const SESSION_COOKIE: &str = "infokiosk-session";
+pub const SESSION_COOKIE: &str = "infopi-session";
 pub const SESSION_LIFETIME: Duration = Duration::from_secs(30 * 24 * 3600);
 /// a session in use is extended, but its file is rewritten at most once a day
 const RENEW_AFTER: Duration = Duration::from_secs(24 * 3600);

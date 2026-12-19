@@ -14,7 +14,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::stream::{self, Stream, StreamExt};
-use infokiosk_protocol::{DisplayEvent, InstanceId, Layout, Snapshot, paths};
+use infopi_protocol::{DisplayEvent, InstanceId, Layout, Snapshot, paths};
 use jiff::civil::{Date, DateTime};
 use serde::Deserialize;
 use tokio::sync::broadcast::error::RecvError;

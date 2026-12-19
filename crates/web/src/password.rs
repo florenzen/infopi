@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::admin::{MIN_PASSWORD_LENGTH, password_problem};
+use infopi_protocol::admin::{MIN_PASSWORD_LENGTH, password_problem};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 

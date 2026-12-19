@@ -1,13 +1,13 @@
 # {{ ansible_managed }}
 [Unit]
-Description=Infokiosk admin web app
+Description=InfoPi admin web app
 
 [Socket]
 ListenStream=443
 # a unit of its own, because this applies to all of a unit's sockets
-BindToDevice={{ infokiosk_admin_interface }}
+BindToDevice={{ infopi_admin_interface }}
 FileDescriptorName=admin
-Service=infokiosk.service
+Service=infopi.service
 
 [Install]
 WantedBy=sockets.target

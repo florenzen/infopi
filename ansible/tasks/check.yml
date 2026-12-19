@@ -2,7 +2,7 @@
 - name: Server answers over HTTPS
   ansible.builtin.uri:
     url: https://{{ ansible_host }}/healthz
-    ca_path: "{{ infokiosk_ca_dir }}/ca.crt"
+    ca_path: "{{ infopi_ca_dir }}/ca.crt"
     # while the server is down, systemd holds the port and queues the connection
     timeout: 5
   delegate_to: localhost
@@ -14,7 +14,7 @@
 
 - name: Client running
   ansible.builtin.systemd_service:
-    name: infokiosk-display
+    name: infopi-display
   register: client
   until: client.status.ActiveState == 'active'
   retries: 10
@@ -27,7 +27,7 @@
 
 - name: Client still running without restarts
   ansible.builtin.systemd_service:
-    name: infokiosk-display
+    name: infopi-display
   register: client_later
   failed_when: >-
     client_later.status.ActiveState != 'active'

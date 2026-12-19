@@ -8,8 +8,8 @@ use std::io::{BufReader, BufWriter};
 use std::path::{Path, PathBuf};
 
 use common::{Kiosk, snapshot};
-use infokiosk_display::state::Update;
-use infokiosk_protocol::{
+use infopi_display::state::Update;
+use infopi_protocol::{
     Departures, Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, LessonState,
     Page, PageId, PaneStatus, PaneView, Product, Snapshot, Timetable, TimetableDay,
     TimetableLesson, TimetablePeriod, TimetableWeek,

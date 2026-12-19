@@ -5,8 +5,8 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use infokiosk_protocol::{InstanceId, Language, PageId};
-use infokiosk_server::config::{
+use infopi_protocol::{InstanceId, Language, PageId};
+use infopi_server::config::{
     BACKUP_DIR, CONFIG_FILE, CURRENT_VERSION, ConfigError, ConfigStore, SECRETS_FILE, Secrets,
     User, Users, is_valid_id, load_secrets, load_users, new_id, save_secrets, save_users,
     set_value,

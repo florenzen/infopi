@@ -7,10 +7,10 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
 
-use infokiosk_protocol::{DisplayEvent, Layout, PaneView, Snapshot, SseMessage, SseParser};
-use infokiosk_server::config::{CONFIG_FILE, ConfigStore, Secrets};
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::runtime::{DisplayFeed, Options, Runtime};
+use infopi_protocol::{DisplayEvent, Layout, PaneView, Snapshot, SseMessage, SseParser};
+use infopi_server::config::{CONFIG_FILE, ConfigStore, Secrets};
+use infopi_server::http::HttpClient;
+use infopi_server::runtime::{DisplayFeed, Options, Runtime};
 use tempfile::TempDir;
 use tokio::sync::watch;
 use tokio::time::timeout;

@@ -1,5 +1,5 @@
 BEGIN:VCALENDAR
-PRODID:-//infokiosk//test fixture//EN
+PRODID:-//infopi//test fixture//EN
 VERSION:2.0
 BEGIN:VEVENT
 UID:conference@example.org

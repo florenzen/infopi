@@ -8,13 +8,13 @@ use std::fs;
 use std::time::Duration;
 
 use admin::{Admin, Browser, expect_error, json};
-use infokiosk_protocol::admin::{
+use infopi_protocol::admin::{
     AdminConfig, ErrorCode, FieldKind, GeneralSettings, MovePage, MovePane, NewPane, PageInput,
     PaneInput, PaneTypeInfo, SearchResult, SecretChange, paths,
 };
-use infokiosk_protocol::{DisplayEvent, Language};
-use infokiosk_server::config::{CONFIG_FILE, ConfigStore, SECRETS_FILE};
-use infokiosk_server::panes::departures::API;
+use infopi_protocol::{DisplayEvent, Language};
+use infopi_server::config::{CONFIG_FILE, ConfigStore, SECRETS_FILE};
+use infopi_server::panes::departures::API;
 use reqwest::StatusCode;
 use serde_json::json;
 use tokio::sync::broadcast;

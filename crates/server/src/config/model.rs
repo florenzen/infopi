@@ -4,13 +4,13 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 
-use infokiosk_protocol::{InstanceId, Language, PageId};
+use infopi_protocol::{InstanceId, Language, PageId};
 use serde::{Deserialize, Serialize};
 
 use super::migrate::CURRENT_VERSION;
 use crate::locale::Message;
 
-pub use infokiosk_protocol::admin::BLANK_TIMEOUT_RANGE;
+pub use infopi_protocol::admin::BLANK_TIMEOUT_RANGE;
 
 // deny_unknown_fields everywhere: a typo in a hand-edited file is an error, not a silent default
 

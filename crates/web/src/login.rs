@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::admin::paths;
+use infopi_protocol::admin::paths;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 
@@ -71,7 +71,7 @@ pub fn Login() -> impl IntoView {
         <section class="card narrow">
             <h2>{move || i18n.t("login-certificate-title")}</h2>
             <p class="muted">{move || i18n.t("login-certificate-text")}</p>
-            <a href=paths::CA_CERT download="infokiosk-ca.crt" rel="external">
+            <a href=paths::CA_CERT download="infopi-ca.crt" rel="external">
                 {move || i18n.t("login-certificate-link")}
             </a>
         </section>

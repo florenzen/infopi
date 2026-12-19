@@ -1,0 +1,78 @@
+- name: Data directory
+  ansible.builtin.file:
+    path: /var/lib/infopi
+    state: directory
+    owner: infopi
+    group: infopi
+    # the display client reads the token through the group
+    mode: "0750"
+
+- name: Binary
+  ansible.builtin.include_role:
+    name: infopi_binary
+  vars:
+    infopi_binary_name: infopi-server
+
+- name: Systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /etc/systemd/system/{{ item }}
+    mode: "0644"
+  loop:
+    - infopi-display-api.socket
+    - infopi-admin.socket
+    - infopi.service
+  notify: Restart infopi-server
+
+- name: Sockets and server, now and at boot
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop:
+    - infopi-display-api.socket
+    - infopi-admin.socket
+    - infopi.service
+
+# remote_tmp for tasks as infopi; /tmp is empty after each boot, and Ansible warns when it has to create it
+- name: Ansible temp directory at boot
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/infopi-ansible.conf
+    content: |
+      d /tmp/.ansible-infopi 0700 infopi infopi -
+    mode: "0644"
+
+- name: Ansible temp directory now
+  ansible.builtin.file:
+    path: /tmp/.ansible-infopi
+    state: directory
+    owner: infopi
+    group: infopi
+    mode: "0700"
+
+- name: Admin users
+  ansible.builtin.command: infopi-server user list
+  become: true
+  become_user: infopi
+  environment:
+    INFOPI_DATA_DIR: /var/lib/infopi
+  register: infopi_server_users
+  changed_when: false
+
+- name: First admin
+  when: infopi_server_users.stdout | length == 0
+  block:
+    - name: Add admin with a random password
+      ansible.builtin.command: infopi-server user add admin
+      become: true
+      become_user: infopi
+      environment:
+        INFOPI_DATA_DIR: /var/lib/infopi
+      register: infopi_server_first_admin
+      changed_when: true
+      no_log: true
+
+    - name: Show the admin password, only this once
+      ansible.builtin.debug:
+        msg: "{{ infopi_server_first_admin.stdout_lines }}"

@@ -8,8 +8,8 @@
 use std::time::Duration;
 
 use fluent_bundle::FluentArgs;
-use infokiosk_protocol::admin::SearchResult;
-use infokiosk_protocol::{
+use infopi_protocol::admin::SearchResult;
+use infopi_protocol::{
     Detail, Language, Layout, WarningSeverity, Weather as WeatherView, WeatherDay as DayView,
     WeatherHour as HourView, WeatherIcon, WeatherNow as NowView, WeatherWarning as WarningView,
 };
@@ -540,8 +540,8 @@ async fn find_places(query: &str, client: &HttpClient) -> Result<Vec<SearchResul
 
 /// the parts of the sources' answers that are used
 mod api {
-    use infokiosk_protocol::WarningSeverity;
-    use infokiosk_protocol::admin::SearchResult;
+    use infopi_protocol::WarningSeverity;
+    use infopi_protocol::admin::SearchResult;
     use jiff::Timestamp;
     use serde::Deserialize;
 

@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use infokiosk_protocol::{
+use infopi_protocol::{
     DisplayEvent, DisplaySettings, InstanceId, Layout, Page, PaneStatus, PaneView, Snapshot,
     TextLine,
 };

@@ -1,16 +1,16 @@
 # the only interface where SSH and the admin app are reachable
-infokiosk_admin_interface: wlan0
+infopi_admin_interface: wlan0
 
 # names and addresses in the server certificate; the IP only if it doesn't change
-infokiosk_tls_dns_names:
-  - infokiosk.local
-infokiosk_tls_ips: []
+infopi_tls_dns_names:
+  - infopi.local
+infopi_tls_ips: []
 
 # outside the repo, mounted from the Mac by the DevContainer; the key never goes to the Pi
-infokiosk_ca_dir: /home/vscode/infokiosk-ca
-infokiosk_dist_dir: "{{ playbook_dir }}/../dist/aarch64-unknown-linux-gnu"
+infopi_ca_dir: /home/vscode/infopi-ca
+infopi_dist_dir: "{{ playbook_dir }}/../dist/aarch64-unknown-linux-gnu"
 
-infokiosk_slint_backend: linuxkms-femtovg
-infokiosk_backlight: auto
+infopi_slint_backend: linuxkms-femtovg
+infopi_backlight: auto
 # clockwise, in degrees
-infokiosk_rotation: 0
+infopi_rotation: 0

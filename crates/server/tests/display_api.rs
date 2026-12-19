@@ -9,11 +9,11 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use common::{EventReader, Kiosk, clock_pane, config, demo_pane, lines};
-use infokiosk_protocol::{DisplayEvent, Layout, Snapshot, paths};
-use infokiosk_server::config::set_value;
-use infokiosk_server::display_api;
-use infokiosk_server::panes::departures::API;
-use infokiosk_server::token::{DisplayToken, TOKEN_FILE};
+use infopi_protocol::{DisplayEvent, Layout, Snapshot, paths};
+use infopi_server::config::set_value;
+use infopi_server::display_api;
+use infopi_server::panes::departures::API;
+use infopi_server::token::{DisplayToken, TOKEN_FILE};
 use reqwest::StatusCode;
 use wiremock::matchers::path;
 use wiremock::{Mock, MockServer, ResponseTemplate};

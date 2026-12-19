@@ -20,7 +20,7 @@ pub use view::{
 pub const API_VERSION: u32 = 1;
 
 /// `git describe` output when built with `just build`, the crate version otherwise
-pub const VERSION: &str = match option_env!("INFOKIOSK_VERSION") {
+pub const VERSION: &str = match option_env!("INFOPI_VERSION") {
     Some(version) => version,
     None => env!("CARGO_PKG_VERSION"),
 };

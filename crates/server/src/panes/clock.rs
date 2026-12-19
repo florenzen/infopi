@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Florian Lorenzen
 // SPDX-License-Identifier: MIT
 
-use infokiosk_protocol::{Layout, TextLine};
+use infopi_protocol::{Layout, TextLine};
 
 use crate::http::HttpClient;
 use crate::pane::{FetchError, Field, Nothing, PaneType, Schedule, ViewContext};

@@ -4,8 +4,8 @@
 use std::cell::Cell;
 
 use gloo_net::http::{Request, RequestBuilder, Response};
-use infokiosk_protocol::Language;
-use infokiosk_protocol::admin::{
+use infopi_protocol::Language;
+use infopi_protocol::admin::{
     AdminConfig, ApiError, ErrorCode, FieldError, GeneralSettings, LoginRequest, MovePage,
     MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo, PasswordChange, SearchResult,
     ServerInfo, SessionInfo, UserSummary, paths,

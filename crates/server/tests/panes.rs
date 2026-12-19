@@ -3,12 +3,12 @@
 
 use std::collections::HashSet;
 
-use infokiosk_protocol::{Detail, Language, Layout, TextLine};
-use infokiosk_server::config::is_valid_id;
-use infokiosk_server::locale::{LANGUAGES, Locale};
-use infokiosk_server::pane::{FetchError, PANE_TYPES, PaneType, ViewContext, find};
-use infokiosk_server::panes::clock::Clock;
-use infokiosk_server::panes::demo_http::{Data, DemoHttp, Settings};
+use infopi_protocol::{Detail, Language, Layout, TextLine};
+use infopi_server::config::is_valid_id;
+use infopi_server::locale::{LANGUAGES, Locale};
+use infopi_server::pane::{FetchError, PANE_TYPES, PaneType, ViewContext, find};
+use infopi_server::panes::clock::Clock;
+use infopi_server::panes::demo_http::{Data, DemoHttp, Settings};
 use jiff::tz::TimeZone;
 
 fn ctx(language: Language) -> ViewContext {

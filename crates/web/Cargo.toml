@@ -1,6 +1,6 @@
 [package]
-name = "infokiosk-web"
-description = "Admin web frontend of infokiosk, rendered in the browser (WebAssembly)."
+name = "infopi-web"
+description = "Admin web frontend of infopi, rendered in the browser (WebAssembly)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ license.workspace = true
 console_error_panic_hook.workspace = true
 fluent-bundle.workspace = true
 gloo-net.workspace = true
-infokiosk-protocol.workspace = true
+infopi-protocol.workspace = true
 leptos.workspace = true
 leptos_router.workspace = true
 serde.workspace = true

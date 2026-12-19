@@ -8,8 +8,8 @@ mod common;
 use std::time::Duration;
 
 use common::{Kiosk, departure, departures_snapshot, wait};
-use infokiosk_display::departures::DepartureRequest;
-use infokiosk_protocol::{Departures, Layout, Product, StopLine};
+use infopi_display::departures::DepartureRequest;
+use infopi_protocol::{Departures, Layout, Product, StopLine};
 use jiff::civil::date;
 use tokio::sync::mpsc;
 

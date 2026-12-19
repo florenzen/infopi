@@ -13,12 +13,12 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum::{Extension, Json, Router};
-use infokiosk_protocol::admin::{
+use infopi_protocol::admin::{
     AdminConfig, ApiError, ErrorCode, FieldError, FieldInfo, FieldKind, GeneralSettings,
     LoginRequest, MovePage, MovePane, NewPane, NewUser, PageInput, PaneInput, PaneTypeInfo,
     PasswordChange, SearchResult, ServerInfo, SessionInfo, UserSummary, paths,
 };
-use infokiosk_protocol::{API_VERSION, Language};
+use infopi_protocol::{API_VERSION, Language};
 use tokio::sync::Semaphore;
 
 use crate::admin_config::{ConfigAccess, EditError};
@@ -389,7 +389,7 @@ async fn change_password(
 
 async fn info() -> Json<ServerInfo> {
     Json(ServerInfo {
-        version: infokiosk_protocol::VERSION.to_owned(),
+        version: infopi_protocol::VERSION.to_owned(),
         display_api_version: API_VERSION,
     })
 }

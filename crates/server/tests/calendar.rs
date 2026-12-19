@@ -6,13 +6,11 @@
 
 use std::time::Duration;
 
-use infokiosk_protocol::{
-    Calendar as CalendarView, CalendarColor, CalendarEvent, Language, Layout,
-};
-use infokiosk_server::http::HttpClient;
-use infokiosk_server::locale::Locale;
-use infokiosk_server::pane::{FetchError, Nothing, PaneType, ViewContext, find};
-use infokiosk_server::panes::calendar::{Calendar, Data, Settings};
+use infopi_protocol::{Calendar as CalendarView, CalendarColor, CalendarEvent, Language, Layout};
+use infopi_server::http::HttpClient;
+use infopi_server::locale::Locale;
+use infopi_server::pane::{FetchError, Nothing, PaneType, ViewContext, find};
+use infopi_server::panes::calendar::{Calendar, Data, Settings};
 use jiff::civil::date;
 use jiff::tz::TimeZone;
 use wiremock::matchers::{method, path};

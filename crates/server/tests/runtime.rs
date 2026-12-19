@@ -7,9 +7,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use common::{Kiosk, clock_pane, config, demo_pane, lines, pane, pane_lines};
-use infokiosk_protocol::{InstanceId, Language};
-use infokiosk_server::config::{Secrets, set_value};
-use infokiosk_server::runtime::until_next_minute;
+use infopi_protocol::{InstanceId, Language};
+use infopi_server::config::{Secrets, set_value};
+use infopi_server::runtime::until_next_minute;
 use jiff::Timestamp;
 use toml_edit::{ArrayOfTables, Table, value};
 use wiremock::matchers::{header, method, path};
