@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=InfoPi Wi-Fi watchdog, every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1min
+
+[Install]
+WantedBy=timers.target

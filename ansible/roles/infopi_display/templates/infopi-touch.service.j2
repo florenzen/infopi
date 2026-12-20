@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+[Unit]
+Description=InfoPi touch controller, attached once the panel has power
+After=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for i in $$(seq 30); do \
+    [ -e /sys/bus/i2c/devices/{{ infopi_touch_device }}/driver ] && exit 0; \
+    echo {{ infopi_touch_device }} > /sys/bus/i2c/drivers/Goodix-TS/bind 2>/dev/null; \
+    sleep 1; \
+done; exit 1'
+
+[Install]
+WantedBy=multi-user.target

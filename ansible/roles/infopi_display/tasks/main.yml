@@ -62,6 +62,26 @@
     line: dtoverlay={{ infopi_display_overlay }}
   notify: Reboot
 
+# The touch driver gives up when it probes before the panel powers the controller, which
+# happens on some boots. The overlay doesn't tell the kernel about that dependency, so this
+# retries until the driver has the device. The client picks up the touchscreen whenever it
+# appears.
+- name: Touch controller attached once the panel has power
+  when: infopi_touch_device is defined
+  block:
+    - name: Touch retry unit
+      ansible.builtin.template:
+        src: infopi-touch.service.j2
+        dest: /etc/systemd/system/infopi-touch.service
+        mode: "0644"
+
+    - name: Touch retry, now and at boot
+      ansible.builtin.systemd_service:
+        name: infopi-touch
+        enabled: true
+        state: started
+        daemon_reload: true
+
 # the client draws on the screen, a login prompt on tty1 would fight it for the display
 - name: No login prompt on the screen
   ansible.builtin.systemd_service:

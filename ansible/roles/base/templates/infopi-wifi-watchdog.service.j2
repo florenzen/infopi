@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=InfoPi Wi-Fi watchdog, reconnects when NetworkManager has given up
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'if nmcli -t -f DEVICE,STATE device \
+    | grep -qx "{{ infopi_wifi_interface }}:disconnected"; then \
+    echo "{{ infopi_wifi_interface }} disconnected, reconnecting"; \
+    nmcli device connect {{ infopi_wifi_interface }}; \
+fi'

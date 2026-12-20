@@ -1,4 +1,10 @@
 # Touch Display 2: a Pi 3 doesn't detect it by itself
 infopi_display_overlay: vc4-kms-dsi-ili9881-7inch
+# its touch controller, on the panel's I2C bus
+infopi_touch_device: 10-005d
+infopi_wifi_interface: wlan0
+# 2.4 GHz only: the router's band steering moved the Pi to an access point whose WPA2/WPA3
+# announcement didn't match its key exchange, and the Pi dropped the connection
+infopi_wifi_band: bg
 # the panel is portrait; 90 or 270, depending on which way up the display is mounted
 infopi_rotation: 270

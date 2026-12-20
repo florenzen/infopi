@@ -99,3 +99,7 @@
 
 - name: Console blanking off
   ansible.builtin.include_tasks: consoleblank.yml
+
+- name: Wi-Fi
+  when: infopi_wifi_interface is defined
+  ansible.builtin.include_tasks: wifi.yml

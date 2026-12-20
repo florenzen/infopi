@@ -1,0 +1,38 @@
+- name: Wi-Fi connections
+  ansible.builtin.command: nmcli -g UUID,TYPE connection show
+  register: base_wifi_connections
+  changed_when: false
+
+- name: Wi-Fi bands
+  ansible.builtin.command: nmcli -g 802-11-wireless.band connection show {{ item }}
+  loop: "{{ base_wifi_uuids }}"
+  register: base_wifi_bands
+  changed_when: false
+  vars:
+    base_wifi_uuids: >-
+      {{ base_wifi_connections.stdout_lines | select('search', ':802-11-wireless$')
+         | map('regex_replace', ':.*$', '') | list }}
+
+- name: Wi-Fi pinned to one band
+  ansible.builtin.command: nmcli connection modify {{ item.item }} 802-11-wireless.band {{ infopi_wifi_band }}
+  loop: "{{ base_wifi_bands.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stdout != infopi_wifi_band
+  changed_when: true
+
+# NetworkManager takes a failed key exchange for a wrong password, asks for a new one and,
+# with nobody to type it in, stops trying until the next boot
+- name: Wi-Fi watchdog
+  ansible.builtin.template:
+    src: infopi-wifi-watchdog.{{ item }}.j2
+    dest: /etc/systemd/system/infopi-wifi-watchdog.{{ item }}
+    mode: "0644"
+  loop: [service, timer]
+
+- name: Wi-Fi watchdog, now and at boot
+  ansible.builtin.systemd_service:
+    name: infopi-wifi-watchdog.timer
+    enabled: true
+    state: started
+    daemon_reload: true
