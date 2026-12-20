@@ -57,8 +57,8 @@ msgstr "Keine Seiten eingerichtet"
 msgid "Connecting to the server …"
 msgstr "Verbinde mit dem Server …"
 
-msgid "Shut down the kiosk?"
-msgstr "Kiosk herunterfahren?"
+msgid "Shut down InfoPi?"
+msgstr "InfoPi herunterfahren?"
 
 msgid "Wait half a minute before unplugging the power."
 msgstr "Warte eine halbe Minute, bevor du den Stecker ziehst."

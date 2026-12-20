@@ -136,7 +136,7 @@ impl DisplayFeed {
         answer.await.ok().flatten()
     }
 
-    /// The pane's layout from `at` on, a local time in the kiosk's time zone, fetched
+    /// The pane's layout from `at` on, a local time in InfoPi's time zone, fetched
     /// now. Only for times from `back` before now until `ahead` after it.
     pub async fn at(
         &self,

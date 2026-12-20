@@ -4,7 +4,7 @@ Description=InfoPi server
 Requires=infopi-display-api.socket infopi-admin.socket
 After=infopi-display-api.socket infopi-admin.socket network-online.target
 Wants=network-online.target
-# a kiosk never gives up; an explicit restart during a crash loop would otherwise stop it for good
+# InfoPi never gives up; an explicit restart during a crash loop would otherwise stop it for good
 StartLimitIntervalSec=0
 
 [Service]

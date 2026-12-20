@@ -6,7 +6,7 @@ mod common;
 use std::sync::Arc;
 use std::time::Duration;
 
-use common::{Kiosk, clock_pane, config, demo_pane, lines, pane, pane_lines};
+use common::{InfoPi, clock_pane, config, demo_pane, lines, pane, pane_lines};
 use infopi_protocol::{InstanceId, Language};
 use infopi_server::config::{Secrets, set_value};
 use infopi_server::runtime::until_next_minute;
@@ -51,14 +51,14 @@ async fn instances_of_one_type_run_independently() {
     let server = MockServer::start().await;
     serve_text(&server, "/a", "a1\n\n  a2  \n").await;
     serve_status(&server, "/b", 500).await;
-    let kiosk = Kiosk::start(&config(&format!(
+    let infopi = InfoPi::start(&config(&format!(
         "{}{}{}",
         demo_pane("pane-a", &format!("{}/a", server.uri()), 60),
         demo_pane("pane-b", &format!("{}/b", server.uri()), 60),
         clock_pane("clock"),
     )));
 
-    let snapshot = kiosk
+    let snapshot = infopi
         .wait_for("both demo panes fetched", |s| {
             pane_lines(s, "pane-a") == Some(vec!["a1".into(), "a2".into()])
                 && pane(s, "pane-b").is_some_and(|p| p.status.error_text.is_some())
@@ -99,29 +99,29 @@ async fn instances_follow_config_changes_live() {
     serve_text(&server, "/a", "alpha").await;
     serve_text(&server, "/b", "bravo").await;
     serve_text(&server, "/c", "charlie").await;
-    let mut kiosk = Kiosk::start(&config(&demo_pane(
+    let mut infopi = InfoPi::start(&config(&demo_pane(
         "pane-a",
         &format!("{}/a", server.uri()),
         60,
     )));
-    kiosk
+    infopi
         .wait_for("pane-a", |s| {
             pane_lines(s, "pane-a") == Some(vec!["alpha".into()])
         })
         .await;
 
     let uri = server.uri();
-    kiosk
+    infopi
         .store
         .update(|doc| panes(doc).push(demo_table("pane-b", &format!("{uri}/b"))))
         .unwrap();
-    kiosk
+    infopi
         .wait_for("pane-b added", |s| {
             pane_lines(s, "pane-b") == Some(vec!["bravo".into()])
         })
         .await;
 
-    kiosk
+    infopi
         .store
         .update(|doc| {
             set_value(
@@ -130,62 +130,62 @@ async fn instances_follow_config_changes_live() {
             )
         })
         .unwrap();
-    kiosk
+    infopi
         .wait_for("pane-a changed", |s| {
             pane_lines(s, "pane-a") == Some(vec!["charlie".into()])
         })
         .await;
 
-    kiosk
+    infopi
         .store
         .update(|doc| {
             panes(doc).remove(0);
         })
         .unwrap();
-    let snapshot = kiosk
+    let snapshot = infopi
         .wait_for("pane-a removed", |s| pane(s, "pane-a").is_none())
         .await;
     assert_eq!(pane_lines(&snapshot, "pane-b"), Some(vec!["bravo".into()]));
 
-    kiosk
+    infopi
         .store
         .update(|doc| set_value(&mut panes(doc).get_mut(0).unwrap()["enabled"], false))
         .unwrap();
-    kiosk
+    infopi
         .wait_for("pane-b disabled", |s| s.pages[0].panes.is_empty())
         .await;
 
-    kiosk
+    infopi
         .store
         .update(|doc| set_value(&mut doc["pages"][0]["enabled"], false))
         .unwrap();
-    kiosk
+    infopi
         .wait_for("page disabled", |s| s.pages.is_empty())
         .await;
 
-    kiosk
+    infopi
         .store
         .update(|doc| set_value(&mut doc["general"]["language"], "en"))
         .unwrap();
-    kiosk
+    infopi
         .wait_for("language switched", |s| s.settings.language == Language::En)
         .await;
 }
 
 #[tokio::test]
 async fn titles_and_status_follow_the_language() {
-    let mut kiosk = Kiosk::start(&config(&clock_pane("clock")));
-    kiosk
+    let mut infopi = InfoPi::start(&config(&clock_pane("clock")));
+    infopi
         .wait_for("clock", |s| {
             pane(s, "clock").is_some_and(|p| p.title == "Uhr")
         })
         .await;
 
-    kiosk
+    infopi
         .store
         .update(|doc| set_value(&mut doc["general"]["language"], "en"))
         .unwrap();
-    kiosk
+    infopi
         .wait_for("English title", |s| {
             pane(s, "clock").is_some_and(|p| p.title == "Clock")
         })
@@ -201,18 +201,18 @@ async fn marks_data_stale_when_the_source_fails() {
         .mount(&server)
         .await;
     serve_status(&server, "/flaky", 503).await;
-    let kiosk = Kiosk::start(&config(&demo_pane(
+    let infopi = InfoPi::start(&config(&demo_pane(
         "flaky",
         &format!("{}/flaky", server.uri()),
         1,
     )));
 
-    kiosk
+    infopi
         .wait_for("first fetch", |s| {
             pane_lines(s, "flaky") == Some(vec!["fresh".into()])
         })
         .await;
-    let snapshot = kiosk
+    let snapshot = infopi
         .wait_for("stale after failed refresh", |s| {
             pane(s, "flaky").is_some_and(|p| p.status.stale)
         })
@@ -231,12 +231,12 @@ async fn marks_data_stale_when_the_source_fails() {
 async fn shows_cached_data_after_a_restart() {
     let server = MockServer::start().await;
     serve_text(&server, "/news", "cached line").await;
-    let mut kiosk = Kiosk::start(&config(&demo_pane(
+    let mut infopi = InfoPi::start(&config(&demo_pane(
         "news",
         &format!("{}/news", server.uri()),
         60,
     )));
-    let before = kiosk
+    let before = infopi
         .wait_for("fetch", |s| {
             pane_lines(s, "news") == Some(vec!["cached line".into()])
         })
@@ -249,9 +249,9 @@ async fn shows_cached_data_after_a_restart() {
 
     server.reset().await;
     serve_status(&server, "/news", 500).await;
-    kiosk.restart();
+    infopi.restart();
 
-    let snapshot = kiosk
+    let snapshot = infopi
         .wait_for("cached data, marked stale", |s| {
             pane(s, "news").is_some_and(|p| p.status.stale)
         })
@@ -266,20 +266,20 @@ async fn cache_is_ignored_when_settings_changed() {
     let server = MockServer::start().await;
     serve_text(&server, "/old", "old").await;
     serve_status(&server, "/new", 500).await;
-    let mut kiosk = Kiosk::start(&config(&demo_pane(
+    let mut infopi = InfoPi::start(&config(&demo_pane(
         "news",
         &format!("{}/old", server.uri()),
         60,
     )));
-    kiosk
+    infopi
         .wait_for("fetch", |s| {
             pane_lines(s, "news") == Some(vec!["old".into()])
         })
         .await;
 
-    kiosk.runtime = None;
+    infopi.runtime = None;
     let uri = server.uri();
-    kiosk
+    infopi
         .store
         .update(|doc| {
             set_value(
@@ -288,9 +288,9 @@ async fn cache_is_ignored_when_settings_changed() {
             )
         })
         .unwrap();
-    kiosk.restart();
+    infopi.restart();
 
-    let snapshot = kiosk
+    let snapshot = infopi
         .wait_for("error without data", |s| {
             pane(s, "news").is_some_and(|p| p.status.error_text.is_some())
         })
@@ -307,12 +307,12 @@ async fn secrets_apply_live_and_stay_out_of_the_snapshot() {
         .mount(&server)
         .await;
     serve_status(&server, "/private", 401).await;
-    let kiosk = Kiosk::start(&config(&demo_pane(
+    let infopi = InfoPi::start(&config(&demo_pane(
         "private",
         &format!("{}/private", server.uri()),
         60,
     )));
-    kiosk
+    infopi
         .wait_for("unauthorized", |s| {
             pane(s, "private").and_then(|p| p.status.error_text.as_deref())
                 == Some("Datenquelle meldet Fehler 401")
@@ -323,9 +323,9 @@ async fn secrets_apply_live_and_stay_out_of_the_snapshot() {
     let mut table = toml::Table::new();
     table.insert("token".into(), "s3cret".into());
     secrets.0.insert(InstanceId("private".into()), table);
-    kiosk.secrets.send_replace(Arc::new(secrets));
+    infopi.secrets.send_replace(Arc::new(secrets));
 
-    let snapshot = kiosk
+    let snapshot = infopi
         .wait_for("authorized", |s| {
             pane_lines(s, "private") == Some(vec!["inside".into()])
         })
@@ -335,7 +335,7 @@ async fn secrets_apply_live_and_stay_out_of_the_snapshot() {
             .unwrap()
             .contains("s3cret")
     );
-    let cache = std::fs::read_to_string(kiosk.dir.path().join("cache/private.json")).unwrap();
+    let cache = std::fs::read_to_string(infopi.dir.path().join("cache/private.json")).unwrap();
     assert!(!cache.contains("s3cret"));
 }
 

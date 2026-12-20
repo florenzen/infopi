@@ -1,7 +1,7 @@
 - name: CA
   ansible.builtin.import_playbook: ca.yml
 
-- name: Kiosk from a fresh install
+- name: InfoPi from a fresh install
   hosts: all
   become: true
   roles:

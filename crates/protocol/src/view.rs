@@ -254,7 +254,7 @@ pub struct CalendarEvent {
     pub calendar: u32,
     pub title: String,
     pub all_day: bool,
-    /// in the kiosk's time zone: `2026-12-05T18:30`, or `2026-12-05` for all-day events
+    /// in InfoPi's time zone: `2026-12-05T18:30`, or `2026-12-05` for all-day events
     pub start: String,
     /// exclusive, in the same form as `start`
     pub end: String,
@@ -266,10 +266,10 @@ pub struct CalendarEvent {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Departures {
     pub stop: String,
-    /// in the kiosk's time zone, like `2026-12-06T16:30`; the display counts its time
+    /// in InfoPi's time zone, like `2026-12-06T16:30`; the display counts its time
     /// steps from here
     pub from: String,
-    /// the lines serving the stop, for switching them off on the kiosk; only in the
+    /// the lines serving the stop, for switching them off on InfoPi; only in the
     /// layout of the coming departures
     #[serde(default)]
     pub lines: Vec<StopLine>,

@@ -8,7 +8,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::{EventReader, Kiosk, clock_pane, config, demo_pane, lines};
+use common::{EventReader, InfoPi, clock_pane, config, demo_pane, lines};
 use infopi_protocol::{DisplayEvent, Layout, Snapshot, paths};
 use infopi_server::config::set_value;
 use infopi_server::display_api;
@@ -19,23 +19,23 @@ use wiremock::matchers::path;
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 /// serves the display API on a free port, returns its base URL and the token
-async fn serve(kiosk: &Kiosk) -> (String, String) {
-    let token = DisplayToken::load_or_create(kiosk.dir.path()).unwrap();
-    let text = fs::read_to_string(kiosk.dir.path().join(TOKEN_FILE))
+async fn serve(infopi: &InfoPi) -> (String, String) {
+    let token = DisplayToken::load_or_create(infopi.dir.path()).unwrap();
+    let text = fs::read_to_string(infopi.dir.path().join(TOKEN_FILE))
         .unwrap()
         .trim()
         .to_owned();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
-    let router = display_api::router(kiosk.feed(), Arc::new(token));
+    let router = display_api::router(infopi.feed(), Arc::new(token));
     tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     (base, text)
 }
 
 #[tokio::test]
 async fn rejects_requests_without_the_right_token() {
-    let kiosk = Kiosk::start(&config(&clock_pane("clock")));
-    let (base, token) = serve(&kiosk).await;
+    let infopi = InfoPi::start(&config(&clock_pane("clock")));
+    let (base, token) = serve(&infopi).await;
     let client = reqwest::Client::new();
 
     for target in [paths::SNAPSHOT, paths::EVENTS] {
@@ -79,8 +79,8 @@ async fn rejects_requests_without_the_right_token() {
 
 #[tokio::test]
 async fn serves_the_snapshot() {
-    let kiosk = Kiosk::start(&config(&clock_pane("clock")));
-    let (base, token) = serve(&kiosk).await;
+    let infopi = InfoPi::start(&config(&clock_pane("clock")));
+    let (base, token) = serve(&infopi).await;
 
     let response = reqwest::Client::new()
         .get(format!("{base}{}", paths::SNAPSHOT))
@@ -108,12 +108,12 @@ async fn streams_the_snapshot_then_updates() {
         .respond_with(ResponseTemplate::new(200).set_body_string("arrived"))
         .mount(&server)
         .await;
-    let mut kiosk = Kiosk::start(&config(&format!(
+    let mut infopi = InfoPi::start(&config(&format!(
         "{}{}",
         clock_pane("clock"),
         demo_pane("later", &format!("{}/later", server.uri()), 1)
     )));
-    let (base, token) = serve(&kiosk).await;
+    let (base, token) = serve(&infopi).await;
 
     let response = reqwest::Client::new()
         .get(format!("{base}{}", paths::EVENTS))
@@ -139,7 +139,7 @@ async fn streams_the_snapshot_then_updates() {
     assert_eq!(pane.instance_id.0, "later");
     assert_eq!(pane.status.error_text, None);
 
-    kiosk
+    infopi
         .store
         .update(|doc| set_value(&mut doc["general"]["blank_timeout_seconds"], 600))
         .unwrap();
@@ -151,7 +151,7 @@ async fn streams_the_snapshot_then_updates() {
     };
     assert_eq!(settings.blank_timeout_seconds, 600);
 
-    kiosk
+    infopi
         .store
         .update(|doc| set_value(&mut doc["pages"][0]["title"], "Flur"))
         .unwrap();
@@ -166,8 +166,8 @@ async fn streams_the_snapshot_then_updates() {
 
 #[tokio::test]
 async fn the_stream_ends_when_the_runtime_stops() {
-    let mut kiosk = Kiosk::start(&config(&clock_pane("clock")));
-    let (base, token) = serve(&kiosk).await;
+    let mut infopi = InfoPi::start(&config(&clock_pane("clock")));
+    let (base, token) = serve(&infopi).await;
     let mut response = reqwest::Client::new()
         .get(format!("{base}{}", paths::EVENTS))
         .bearer_auth(&token)
@@ -176,7 +176,7 @@ async fn the_stream_ends_when_the_runtime_stops() {
         .unwrap();
     assert!(response.chunk().await.unwrap().is_some());
 
-    kiosk.runtime = None;
+    infopi.runtime = None;
 
     let end = tokio::time::timeout(std::time::Duration::from_secs(5), async {
         while response.chunk().await.unwrap().is_some() {}
@@ -218,9 +218,9 @@ async fn a_refresh_fetches_right_away_but_not_too_often() {
         demo_pane("news", &format!("{}/news.txt", source.uri()), 3600) + &clock_pane("clock");
     // the second fetch cannot come sooner than the minimum interval after the first
     let started = Instant::now();
-    let kiosk = Kiosk::start(&config(&panes));
-    let (base, token) = serve(&kiosk).await;
-    let snapshot = kiosk
+    let infopi = InfoPi::start(&config(&panes));
+    let (base, token) = serve(&infopi).await;
+    let snapshot = infopi
         .wait_for("the first fetch", |s| {
             s.pages[0].panes[0].status.updated_at_text.is_some()
         })
@@ -279,8 +279,8 @@ async fn serves_calendar_events_of_other_months() {
         "\n[[pages.panes]]\nid = \"cal\"\ntype = \"calendar\"\n[[pages.panes.settings.calendars]]\nname = \"Familie\"\nurl = \"{}/cal.ics\"\n",
         source.uri()
     ) + &clock_pane("clock");
-    let kiosk = Kiosk::start(&config(&panes));
-    let (base, token) = serve(&kiosk).await;
+    let infopi = InfoPi::start(&config(&panes));
+    let (base, token) = serve(&infopi).await;
     let client = reqwest::Client::new();
     let get = |id: &str, from: &str, to: &str| {
         client
@@ -296,7 +296,7 @@ async fn serves_calendar_events_of_other_months() {
             .status(),
         StatusCode::NOT_FOUND
     );
-    kiosk
+    infopi
         .wait_for("the calendar", |s| {
             matches!(&s.pages[0].panes[0].layout, Layout::Calendar(_))
         })
@@ -367,9 +367,9 @@ async fn serves_departures_from_another_time() {
         settings = { stop = { id = \"900000001\", name = \"Musterplatz\" } }\n"
         .to_owned()
         + &clock_pane("clock");
-    let kiosk = Kiosk::start_redirected(&config(&panes), API, &format!("{}/", source.uri()));
-    let (base, token) = serve(&kiosk).await;
-    kiosk
+    let infopi = InfoPi::start_redirected(&config(&panes), API, &format!("{}/", source.uri()));
+    let (base, token) = serve(&infopi).await;
+    infopi
         .wait_for("the departures", |s| {
             matches!(&s.pages[0].panes[0].layout, Layout::Departures(_))
         })

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! The departures panes. The snapshot holds the coming departures; for other times this
-//! asks the server, and it keeps the lines picked on the kiosk until a restart.
+//! asks the server, and it keeps the lines picked on InfoPi until a restart.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -24,7 +24,7 @@ pub const MAX_AHEAD: i32 = 24 * 60;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DepartureRequest {
     pub pane: String,
-    /// in the kiosk's time zone, to the minute
+    /// in InfoPi's time zone, to the minute
     pub at: DateTime,
 }
 

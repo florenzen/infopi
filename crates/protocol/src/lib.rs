@@ -46,7 +46,7 @@ pub mod paths {
         format!("{}?from={from}&to={to}", PANE_CALENDAR.replace("{id}", id))
     }
 
-    /// GET: a `Layout::Departures` from `at` on, like `2026-12-06T17:00` in the kiosk's
+    /// GET: a `Layout::Departures` from `at` on, like `2026-12-06T17:00` in InfoPi's
     /// time zone; 404 for panes without departures, 502 when the source fails
     pub fn pane_departures(id: &str, at: &str) -> String {
         format!("{}?at={at}", PANE_DEPARTURES.replace("{id}", id))

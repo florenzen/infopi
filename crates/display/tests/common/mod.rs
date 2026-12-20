@@ -26,7 +26,7 @@ pub const HEIGHT: f32 = 720.;
 /// A UI on the testing backend with the software renderer, so text has real metrics
 /// and screenshots work, and with mock time, so animations run only on request.
 /// Each test thread gets its own backend.
-pub struct Kiosk {
+pub struct InfoPi {
     pub ui: Ui,
     pub state: ClientState,
     pub backlight: Switches,
@@ -49,7 +49,7 @@ impl Backlight for Switches {
     }
 }
 
-impl Kiosk {
+impl InfoPi {
     pub fn new() -> Self {
         slint::platform::set_platform(Box::new(TestingBackend::new(TestingBackendOptions {
             mock_time: true,
@@ -65,19 +65,19 @@ impl Kiosk {
             .window()
             .set_size(slint::LogicalSize::new(WIDTH, HEIGHT));
         ui.window().show().unwrap();
-        let kiosk = Self {
+        let infopi = Self {
             ui,
             state: ClientState::default(),
             backlight,
         };
-        kiosk.ui.show(&kiosk.state);
-        kiosk
+        infopi.ui.show(&infopi.state);
+        infopi
     }
 
     pub fn with_snapshot(snapshot: Snapshot) -> Self {
-        let mut kiosk = Self::new();
-        kiosk.event(DisplayEvent::LayoutChanged(snapshot));
-        kiosk
+        let mut infopi = Self::new();
+        infopi.event(DisplayEvent::LayoutChanged(snapshot));
+        infopi
     }
 
     pub fn window(&self) -> &MainWindow {

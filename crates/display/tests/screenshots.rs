@@ -7,7 +7,7 @@ use std::fs::File;
 use std::io::{BufReader, BufWriter};
 use std::path::{Path, PathBuf};
 
-use common::{Kiosk, snapshot};
+use common::{InfoPi, snapshot};
 use infopi_display::state::Update;
 use infopi_protocol::{
     Departures, Detail, DisplayEvent, DisplaySettings, InstanceId, Language, Layout, LessonState,
@@ -33,8 +33,8 @@ fn reference(name: &str) -> PathBuf {
         .join(format!("{name}.png"))
 }
 
-fn take(kiosk: &Kiosk) -> Image {
-    let buffer = kiosk.window().window().take_snapshot().unwrap();
+fn take(infopi: &InfoPi) -> Image {
+    let buffer = infopi.window().window().take_snapshot().unwrap();
     Image {
         width: buffer.width(),
         height: buffer.height(),
@@ -83,8 +83,8 @@ fn read(path: &Path) -> Image {
 
 /// Compares the window with `tests/screenshots/<name>.png`. With `UPDATE_SCREENSHOTS`
 /// set, the reference is rewritten instead; review the change in the commit.
-fn check(kiosk: &Kiosk, name: &str) {
-    let actual = take(kiosk);
+fn check(infopi: &InfoPi, name: &str) {
+    let actual = take(infopi);
     let path = reference(name);
     if std::env::var_os("UPDATE_SCREENSHOTS").is_some() {
         write(&path, &actual);
@@ -121,63 +121,63 @@ fn check(kiosk: &Kiosk, name: &str) {
     }
 }
 
-fn in_both_languages(kiosk: &mut Kiosk, name: &str) {
-    in_both_languages_then(kiosk, name, |_| {});
+fn in_both_languages(infopi: &mut InfoPi, name: &str) {
+    in_both_languages_then(infopi, name, |_| {});
 }
 
 /// `prepare` runs after each language switch, which as an event also counts as connected
-fn in_both_languages_then(kiosk: &mut Kiosk, name: &str, prepare: impl Fn(&mut Kiosk)) {
+fn in_both_languages_then(infopi: &mut InfoPi, name: &str, prepare: impl Fn(&mut InfoPi)) {
     for (language, code) in [(Language::De, "de"), (Language::En, "en")] {
         let mut settings = snapshot().settings;
         settings.language = language;
-        kiosk.event(DisplayEvent::SettingsChanged(settings));
-        prepare(kiosk);
-        check(kiosk, &format!("{name}-{code}"));
+        infopi.event(DisplayEvent::SettingsChanged(settings));
+        prepare(infopi);
+        check(infopi, &format!("{name}-{code}"));
     }
 }
 
 #[test]
 fn text_layout() {
-    let mut kiosk = Kiosk::with_snapshot(snapshot());
-    in_both_languages(&mut kiosk, "text");
+    let mut infopi = InfoPi::with_snapshot(snapshot());
+    in_both_languages(&mut infopi, "text");
 }
 
 #[test]
 fn stale_and_error_markers() {
-    let mut kiosk = Kiosk::with_snapshot(snapshot());
-    kiosk.tap_on("Verkehr");
-    in_both_languages(&mut kiosk, "stale");
-    kiosk.tap_on("Schule");
-    in_both_languages(&mut kiosk, "error");
+    let mut infopi = InfoPi::with_snapshot(snapshot());
+    infopi.tap_on("Verkehr");
+    in_both_languages(&mut infopi, "stale");
+    infopi.tap_on("Schule");
+    in_both_languages(&mut infopi, "error");
 }
 
 #[test]
 fn details_overlay() {
-    let mut kiosk = Kiosk::with_snapshot(snapshot());
-    kiosk.tap_on("Meldung 2");
-    assert!(kiosk.window().get_detail_open());
-    in_both_languages(&mut kiosk, "detail");
+    let mut infopi = InfoPi::with_snapshot(snapshot());
+    infopi.tap_on("Meldung 2");
+    assert!(infopi.window().get_detail_open());
+    in_both_languages(&mut infopi, "detail");
 }
 
 #[test]
 fn shutdown_dialog() {
-    let mut kiosk = Kiosk::with_snapshot(snapshot());
-    kiosk.tap_on("Herunterfahren");
-    in_both_languages(&mut kiosk, "shutdown");
+    let mut infopi = InfoPi::with_snapshot(snapshot());
+    infopi.tap_on("Herunterfahren");
+    in_both_languages(&mut infopi, "shutdown");
 }
 
 #[test]
 fn connection_lost() {
-    let mut kiosk = Kiosk::with_snapshot(snapshot());
-    in_both_languages_then(&mut kiosk, "connection-lost", |kiosk| {
-        kiosk.apply(Update::Lost);
+    let mut infopi = InfoPi::with_snapshot(snapshot());
+    in_both_languages_then(&mut infopi, "connection-lost", |infopi| {
+        infopi.apply(Update::Lost);
     });
 }
 
 #[test]
 fn connecting() {
-    let kiosk = Kiosk::new();
-    check(&kiosk, "connecting-de");
+    let infopi = InfoPi::new();
+    check(&infopi, "connecting-de");
 }
 
 fn lesson(day: u32, period: u32, span: u32, subject: &str, room: &str) -> TimetableLesson {
@@ -331,69 +331,69 @@ fn timetable() -> Snapshot {
 
 #[test]
 fn timetable_layout() {
-    let kiosk = Kiosk::with_snapshot(timetable());
-    check(&kiosk, "timetable");
+    let infopi = InfoPi::with_snapshot(timetable());
+    check(&infopi, "timetable");
 
-    kiosk.tap_on("ma T1 · 212");
-    assert!(kiosk.window().get_detail_open());
-    check(&kiosk, "timetable-detail");
+    infopi.tap_on("ma T1 · 212");
+    assert!(infopi.window().get_detail_open());
+    check(&infopi, "timetable-detail");
 }
 
 #[test]
 fn timetable_weeks() {
-    let kiosk = Kiosk::with_snapshot(timetable());
-    kiosk.tap_on("Vorige Woche");
-    assert!(kiosk.has("Mo., 23. November"));
-    assert!(!kiosk.has("Mo., 30. November"));
+    let infopi = InfoPi::with_snapshot(timetable());
+    infopi.tap_on("Vorige Woche");
+    assert!(infopi.has("Mo., 23. November"));
+    assert!(!infopi.has("Mo., 30. November"));
 
-    kiosk.tap_on("Nächste Woche");
-    assert!(kiosk.has("Mo., 30. November"));
+    infopi.tap_on("Nächste Woche");
+    assert!(infopi.has("Mo., 30. November"));
 
-    kiosk.tap_on("Vorige Woche");
-    kiosk.tap_on("Heute");
-    assert!(kiosk.has("Mo., 30. November"));
+    infopi.tap_on("Vorige Woche");
+    infopi.tap_on("Heute");
+    assert!(infopi.has("Mo., 30. November"));
 
     // back to the current week by itself after a while
-    kiosk.tap_on("Vorige Woche");
+    infopi.tap_on("Vorige Woche");
     common::wait(std::time::Duration::from_secs(121));
-    assert!(kiosk.has("Mo., 30. November"));
+    assert!(infopi.has("Mo., 30. November"));
 }
 
 #[test]
 fn calendar_views() {
-    let kiosk = Kiosk::with_snapshot(common::calendar_snapshot());
-    check(&kiosk, "calendar-week");
+    let infopi = InfoPi::with_snapshot(common::calendar_snapshot());
+    check(&infopi, "calendar-week");
 
-    kiosk.tap_on("Zahnarzt 10:00–11:00");
-    assert!(kiosk.window().get_detail_open());
-    check(&kiosk, "calendar-detail");
-    kiosk.tap_on("Schließen");
+    infopi.tap_on("Zahnarzt 10:00–11:00");
+    assert!(infopi.window().get_detail_open());
+    check(&infopi, "calendar-detail");
+    infopi.tap_on("Schließen");
 
-    kiosk.tap_on("Do. 3.");
-    check(&kiosk, "calendar-day");
+    infopi.tap_on("Do. 3.");
+    check(&infopi, "calendar-day");
 
-    kiosk.tap_on("Monat");
-    check(&kiosk, "calendar-month");
+    infopi.tap_on("Monat");
+    check(&infopi, "calendar-month");
 
-    kiosk.tap_on("Fortlaufend");
+    infopi.tap_on("Fortlaufend");
     common::settle();
-    check(&kiosk, "calendar-scroll");
+    check(&infopi, "calendar-scroll");
 }
 
 #[test]
 fn departures_views() {
-    let kiosk = Kiosk::with_snapshot(common::departures_snapshot());
-    check(&kiosk, "departures");
+    let infopi = InfoPi::with_snapshot(common::departures_snapshot());
+    check(&infopi, "departures");
 
-    kiosk.tap_on("16:21 M5 S+U Hauptbahnhof");
-    check(&kiosk, "departures-detail");
-    kiosk.tap_on("Schließen");
+    infopi.tap_on("16:21 M5 S+U Hauptbahnhof");
+    check(&infopi, "departures-detail");
+    infopi.tap_on("Schließen");
 
-    kiosk.tap_on("300");
-    kiosk.tap_on("U2");
+    infopi.tap_on("300");
+    infopi.tap_on("U2");
     let (requests, mut received) = tokio::sync::mpsc::unbounded_channel();
-    kiosk.ui.set_departure_requests(requests);
-    kiosk.tap_on("+1 h");
+    infopi.ui.set_departure_requests(requests);
+    infopi.tap_on("+1 h");
     let Layout::Departures(live) = common::departures_snapshot().pages[0].panes[0]
         .layout
         .clone()
@@ -409,22 +409,22 @@ fn departures_views() {
         ],
         ..*live
     };
-    kiosk
+    infopi
         .ui
         .add_departures(&received.try_recv().unwrap(), Some(&later));
     common::wait(std::time::Duration::from_millis(1));
-    check(&kiosk, "departures-later");
+    check(&infopi, "departures-later");
 }
 
 #[test]
 fn weather_views() {
-    let kiosk = Kiosk::with_snapshot(common::weather_snapshot());
-    check(&kiosk, "weather");
+    let infopi = InfoPi::with_snapshot(common::weather_snapshot());
+    check(&infopi, "weather");
 
-    kiosk.tap_on("7 Tage");
-    check(&kiosk, "weather-week");
+    infopi.tap_on("7 Tage");
+    check(&infopi, "weather-week");
 
-    kiosk
+    infopi
         .tap_on("VORABINFORMATION UNWETTER vor GLATTEIS morgen, 08:00 bis Mi., 9. Dezember, 00:00");
-    check(&kiosk, "weather-warning");
+    check(&infopi, "weather-warning");
 }

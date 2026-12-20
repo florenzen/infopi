@@ -25,7 +25,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 const WAIT: Duration = Duration::from_secs(5);
 const SECRET: &str = "very-secret-token-7f3a";
 
-const COMMENTED: &str = r#"# kitchen kiosk
+const COMMENTED: &str = r#"# kitchen display
 version = 1
 
 [general]
@@ -414,7 +414,7 @@ async fn edits_keep_the_comments_and_the_structure_of_the_file() {
     .await;
     let file = fs::read_to_string(&path).unwrap();
     for comment in [
-        "# kitchen kiosk",
+        "# kitchen display",
         "blank_timeout_seconds = 600 # five minutes",
         "# the first page",
         r#"type = "clock" # always there"#,

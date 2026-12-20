@@ -1,15 +1,15 @@
-# infopi
+# InfoPi
 
 ## Setting up the Raspberry Pi
 
-The kiosk runs on a Raspberry Pi 3 B with the Raspberry Pi Touch Display 2. Once the Pi is reachable over SSH, Ansible from the DevContainer sets up the rest, including the display rotation and the touch input.
+InfoPi runs on a Raspberry Pi 3 B with the Raspberry Pi Touch Display 2. Once the Pi is reachable over SSH, Ansible from the DevContainer sets up the rest, including the display rotation and the touch input.
 
 ### Write the SD card
 
 In the Raspberry Pi Imager:
 
 1. **Device:** Raspberry Pi 3.
-2. **Operating system:** under "Raspberry Pi OS (other)", choose "Raspberry Pi OS Lite (64-bit)". Don't use a desktop variant: its desktop would compete with the kiosk for the display.
+2. **Operating system:** under "Raspberry Pi OS (other)", choose "Raspberry Pi OS Lite (64-bit)". Don't use a desktop variant: its desktop would compete with InfoPi for the display.
 3. **Customisation:**
    - **Hostname:** `infopi`.
    - **User name:** `pi`, which the inventory expects. The password is your choice.

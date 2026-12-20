@@ -6,68 +6,68 @@ mod common;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use common::{Kiosk, snapshot};
+use common::{InfoPi, snapshot};
 
-/// a kiosk whose power-off requests are counted instead of carried out
-fn kiosk() -> (Kiosk, Rc<Cell<u32>>) {
-    let kiosk = Kiosk::with_snapshot(snapshot());
+/// an InfoPi whose power-off requests are counted instead of carried out
+fn infopi() -> (InfoPi, Rc<Cell<u32>>) {
+    let infopi = InfoPi::with_snapshot(snapshot());
     let requests = Rc::new(Cell::new(0));
     let counted = requests.clone();
-    kiosk
+    infopi
         .window()
         .on_power_off(move || counted.set(counted.get() + 1));
-    (kiosk, requests)
+    (infopi, requests)
 }
 
 #[test]
 fn asks_before_shutting_down() {
-    let (kiosk, requests) = kiosk();
-    kiosk.tap_on("Herunterfahren");
-    assert!(kiosk.has("Kiosk herunterfahren?"));
+    let (infopi, requests) = infopi();
+    infopi.tap_on("Herunterfahren");
+    assert!(infopi.has("InfoPi herunterfahren?"));
     assert_eq!(requests.get(), 0);
 
-    kiosk.tap_on("OK");
+    infopi.tap_on("OK");
     assert_eq!(requests.get(), 1);
-    assert!(!kiosk.has("Kiosk herunterfahren?"));
-    assert!(kiosk.has("Fährt herunter …"));
-    assert!(kiosk.window().get_shutting_down());
+    assert!(!infopi.has("InfoPi herunterfahren?"));
+    assert!(infopi.has("Fährt herunter …"));
+    assert!(infopi.window().get_shutting_down());
 }
 
 #[test]
 fn cancel_or_a_tap_beside_the_dialog_keeps_running() {
-    let (kiosk, requests) = kiosk();
-    kiosk.tap_on("Herunterfahren");
-    kiosk.tap_on("Abbrechen");
-    assert!(!kiosk.has("Kiosk herunterfahren?"));
+    let (infopi, requests) = infopi();
+    infopi.tap_on("Herunterfahren");
+    infopi.tap_on("Abbrechen");
+    assert!(!infopi.has("InfoPi herunterfahren?"));
 
-    kiosk.tap_on("Herunterfahren");
-    kiosk.tap((40., 700.));
-    assert!(!kiosk.has("Kiosk herunterfahren?"));
+    infopi.tap_on("Herunterfahren");
+    infopi.tap((40., 700.));
+    assert!(!infopi.has("InfoPi herunterfahren?"));
 
     assert_eq!(requests.get(), 0);
-    assert!(!kiosk.window().get_shutting_down());
-    assert!(kiosk.has("Meldung 2"));
+    assert!(!infopi.window().get_shutting_down());
+    assert!(infopi.has("Meldung 2"));
 }
 
 #[test]
 fn while_shutting_down_touches_do_nothing() {
-    let (kiosk, _) = kiosk();
-    kiosk.tap_on("Herunterfahren");
-    kiosk.tap_on("OK");
-    let page = kiosk.window().get_current_page();
-    kiosk.swipe_left();
-    kiosk.tap((640., 400.));
-    assert_eq!(kiosk.window().get_current_page(), page);
-    assert!(!kiosk.window().get_detail_open());
+    let (infopi, _) = infopi();
+    infopi.tap_on("Herunterfahren");
+    infopi.tap_on("OK");
+    let page = infopi.window().get_current_page();
+    infopi.swipe_left();
+    infopi.tap((640., 400.));
+    assert_eq!(infopi.window().get_current_page(), page);
+    assert!(!infopi.window().get_detail_open());
 }
 
 #[test]
 fn back_to_the_panes_when_powering_off_fails() {
-    let (kiosk, _) = kiosk();
-    kiosk.tap_on("Herunterfahren");
-    kiosk.tap_on("OK");
+    let (infopi, _) = infopi();
+    infopi.tap_on("Herunterfahren");
+    infopi.tap_on("OK");
     // what main.rs does when systemctl fails
-    kiosk.window().set_shutting_down(false);
-    assert!(!kiosk.has("Fährt herunter …"));
-    assert!(kiosk.has("Meldung 2"));
+    infopi.window().set_shutting_down(false);
+    assert!(!infopi.has("Fährt herunter …"));
+    assert!(infopi.has("Meldung 2"));
 }

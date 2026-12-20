@@ -25,7 +25,7 @@
   ansible.builtin.copy:
     dest: /etc/polkit-1/rules.d/50-infopi-power-off.rules
     content: |
-      // the kiosk's shutdown button; an SSH login counts as another session
+      // InfoPi's shutdown button; an SSH login counts as another session
       polkit.addRule(function (action, subject) {
           if (subject.user == "infopi-display" &&
               (action.id == "org.freedesktop.login1.power-off" ||

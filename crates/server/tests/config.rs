@@ -13,7 +13,7 @@ use infopi_server::config::{
 };
 use tempfile::TempDir;
 
-const SAMPLE: &str = r#"# kiosk in the hallway
+const SAMPLE: &str = r#"# display in the hallway
 version = 1
 
 [general]
@@ -240,7 +240,7 @@ fn new_ids_are_valid_and_distinct() {
 
 #[test]
 fn migrates_v0_with_backup_and_keeps_comments() {
-    let v0 = "# old kiosk\n\n[general]\nlanguage = \"de\"\ntimezone = \"Europe/Berlin\" # local time\nblank_timeout_seconds = 300\n";
+    let v0 = "# old config\n\n[general]\nlanguage = \"de\"\ntimezone = \"Europe/Berlin\" # local time\nblank_timeout_seconds = 300\n";
     let dir = dir_with(v0);
 
     let config = ConfigStore::open(dir.path()).unwrap().current();
@@ -248,7 +248,7 @@ fn migrates_v0_with_backup_and_keeps_comments() {
     assert_eq!(config.version, 1);
     assert_eq!(config.general.time_zone, "Europe/Berlin");
     let migrated = read_config(dir.path());
-    assert!(migrated.contains("# old kiosk\n"), "{migrated}");
+    assert!(migrated.contains("# old config\n"), "{migrated}");
     assert!(
         migrated.contains("time_zone = \"Europe/Berlin\" # local time"),
         "{migrated}"

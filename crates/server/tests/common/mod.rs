@@ -44,7 +44,7 @@ pub fn clock_pane(id: &str) -> String {
     format!("\n[[pages.panes]]\nid = \"{id}\"\ntype = \"clock\"\n")
 }
 
-pub struct Kiosk {
+pub struct InfoPi {
     pub dir: TempDir,
     pub store: ConfigStore,
     pub secrets: watch::Sender<Arc<Secrets>>,
@@ -52,29 +52,29 @@ pub struct Kiosk {
     client: Arc<HttpClient>,
 }
 
-impl Kiosk {
+impl InfoPi {
     pub fn start(config: &str) -> Self {
         let dir = TempDir::new().unwrap();
         std::fs::write(dir.path().join(CONFIG_FILE), config).unwrap();
         let store = ConfigStore::open(dir.path()).unwrap();
         let (secrets, _) = watch::channel(Arc::new(Secrets::default()));
-        let mut kiosk = Self {
+        let mut infopi = Self {
             dir,
             store,
             secrets,
             runtime: None,
             client: Arc::new(HttpClient::new(Duration::ZERO)),
         };
-        kiosk.restart();
-        kiosk
+        infopi.restart();
+        infopi
     }
 
     /// with requests for URLs starting with `from` sent to `to`, see [`HttpClient::redirect`]
     pub fn start_redirected(config: &str, from: &str, to: &str) -> Self {
-        let mut kiosk = Self::start(config);
-        kiosk.client = Arc::new(HttpClient::new(Duration::ZERO).redirect(from, to));
-        kiosk.restart();
-        kiosk
+        let mut infopi = Self::start(config);
+        infopi.client = Arc::new(HttpClient::new(Duration::ZERO).redirect(from, to));
+        infopi.restart();
+        infopi
     }
 
     /// stops all pane tasks and starts afresh, as after a server restart

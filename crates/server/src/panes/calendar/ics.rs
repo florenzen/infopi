@@ -54,7 +54,7 @@ pub enum When {
     },
 }
 
-/// one occurrence, in the kiosk's time zone
+/// one occurrence, in InfoPi's time zone
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Occurrence<'a> {
     pub event: &'a Event,
@@ -239,9 +239,9 @@ fn when(property: &Property, value: &str) -> Option<When> {
     })
 }
 
-/// Unknown names, like Windows ones, fall back to the kiosk's zone. Some writers put a
+/// Unknown names, like Windows ones, fall back to InfoPi's zone. Some writers put a
 /// path before the IANA name, like `/mozilla.org/20050126_1/Europe/Berlin`.
-fn zone(name: &str, kiosk: &TimeZone) -> TimeZone {
+fn zone(name: &str, infopi: &TimeZone) -> TimeZone {
     if let Ok(zone) = TimeZone::get(name) {
         return zone;
     }
@@ -251,12 +251,12 @@ fn zone(name: &str, kiosk: &TimeZone) -> TimeZone {
     {
         return zone;
     }
-    kiosk.clone()
+    infopi.clone()
 }
 
 impl When {
     /// the wall-clock time in `zone`; dates start at midnight
-    fn wall(&self, zone: &TimeZone, kiosk: &TimeZone) -> Option<DateTime> {
+    fn wall(&self, zone: &TimeZone, infopi: &TimeZone) -> Option<DateTime> {
         Some(match self {
             Self::Date { date } => date.to_datetime(jiff::civil::Time::midnight()),
             Self::Local { at, zone: None } => *at,
@@ -264,7 +264,7 @@ impl When {
                 at,
                 zone: Some(name),
             } => {
-                let own = self::zone(name, kiosk);
+                let own = self::zone(name, infopi);
                 if own == *zone {
                     *at
                 } else {
@@ -285,7 +285,7 @@ pub fn occurrences<'a>(
     events: &'a [Event],
     from: Date,
     to: Date,
-    kiosk: &TimeZone,
+    infopi: &TimeZone,
 ) -> Vec<Occurrence<'a>> {
     let moved: HashSet<(&str, DateTime)> = events
         .iter()
@@ -294,25 +294,25 @@ pub fn occurrences<'a>(
                 .iter()
                 .find(|m| m.uid == event.uid && m.recurrence_id.is_none())?;
             let id = event.recurrence_id.as_ref()?;
-            Some((event.uid.as_str(), id.wall(&master.zone(kiosk), kiosk)?))
+            Some((event.uid.as_str(), id.wall(&master.zone(infopi), infopi)?))
         })
         .collect();
     let mut found = Vec::new();
     for event in events.iter().filter(|e| !e.cancelled) {
-        let zone = event.zone(kiosk);
-        let Some(start) = event.start.wall(&zone, kiosk) else {
+        let zone = event.zone(infopi);
+        let Some(start) = event.start.wall(&zone, infopi) else {
             continue;
         };
         let starts = if event.recurrence_id.is_some() {
             vec![start]
         } else {
-            event.starts(start, &zone, from, to, kiosk)
+            event.starts(start, &zone, from, to, infopi)
         };
         for wall in starts {
             if event.recurrence_id.is_none() && moved.contains(&(event.uid.as_str(), wall)) {
                 continue;
             }
-            if let Some(span) = event.place(wall, &zone, kiosk)
+            if let Some(span) = event.place(wall, &zone, infopi)
                 && span.overlaps(from, to)
             {
                 found.push(Occurrence { event, span });
@@ -328,13 +328,13 @@ impl Event {
         matches!(self.start, When::Date { .. })
     }
 
-    /// where the wall-clock times are; UTC times are shown in the kiosk's zone
-    fn zone(&self, kiosk: &TimeZone) -> TimeZone {
+    /// where the wall-clock times are; UTC times are shown in InfoPi's zone
+    fn zone(&self, infopi: &TimeZone) -> TimeZone {
         match &self.start {
             When::Local {
                 zone: Some(name), ..
-            } => zone(name, kiosk),
-            _ => kiosk.clone(),
+            } => zone(name, infopi),
+            _ => infopi.clone(),
         }
     }
 
@@ -346,11 +346,11 @@ impl Event {
         zone: &TimeZone,
         from: Date,
         to: Date,
-        kiosk: &TimeZone,
+        infopi: &TimeZone,
     ) -> Vec<DateTime> {
         let Some(rule) = &self.rrule else {
             let mut starts = vec![start];
-            starts.extend(self.rdates.iter().filter_map(|d| d.wall(zone, kiosk)));
+            starts.extend(self.rdates.iter().filter_map(|d| d.wall(zone, infopi)));
             return starts;
         };
         let fake = |at: DateTime| {
@@ -374,7 +374,7 @@ impl Event {
         let Some(set) = fake(start).and_then(|dtstart| parsed.ok()?.build(dtstart).ok()) else {
             return vec![start];
         };
-        // a day of slack on each side: the range is in the kiosk's zone, the rule in the event's
+        // a day of slack on each side: the range is in InfoPi's zone, the rule in the event's
         let longest = self.length_days().max(1) + 1;
         let window_start = from.checked_sub(longest.days()).unwrap_or(from);
         let window_end = to.checked_add(1.day()).unwrap_or(to);
@@ -386,14 +386,14 @@ impl Event {
         for date in self
             .rdates
             .iter()
-            .filter_map(|d| fake(d.wall(zone, kiosk)?))
+            .filter_map(|d| fake(d.wall(zone, infopi)?))
         {
             set = set.rdate(date);
         }
         for date in self
             .exdates
             .iter()
-            .filter_map(|d| fake(d.wall(zone, kiosk)?))
+            .filter_map(|d| fake(d.wall(zone, infopi)?))
         {
             set = set.exdate(date);
         }
@@ -443,7 +443,7 @@ impl Event {
         }
     }
 
-    fn place(&self, wall: DateTime, zone: &TimeZone, kiosk: &TimeZone) -> Option<Placed> {
+    fn place(&self, wall: DateTime, zone: &TimeZone, infopi: &TimeZone) -> Option<Placed> {
         if self.all_day() {
             let start = wall.date();
             let days = match (&self.end, &self.duration) {
@@ -464,13 +464,13 @@ impl Event {
         }
         let first = self
             .start
-            .wall(zone, kiosk)?
+            .wall(zone, infopi)?
             .to_zoned_datetime(zone.clone())
             .ok()?;
         let length = match (&self.end, &self.duration) {
             (Some(end), _) => {
                 let end = end
-                    .wall(zone, kiosk)?
+                    .wall(zone, infopi)?
                     .to_zoned_datetime(zone.clone())
                     .ok()?;
                 first.timestamp().duration_until(end.timestamp())
@@ -485,8 +485,8 @@ impl Event {
         let start = wall.to_zoned_datetime(zone.clone()).ok()?.timestamp();
         let end = start.checked_add(length).ok()?;
         Some(Placed::Timed {
-            start: start.to_zoned_datetime(kiosk.clone()).datetime(),
-            end: end.to_zoned_datetime(kiosk.clone()).datetime(),
+            start: start.to_zoned_datetime(infopi.clone()).datetime(),
+            end: end.to_zoned_datetime(infopi.clone()).datetime(),
         })
     }
 }

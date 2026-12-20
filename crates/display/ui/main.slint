@@ -305,7 +305,7 @@ export component MainWindow inherits Window {
         }
 
         if root.confirm-power-off: ConfirmDialog {
-            question: @tr("Shut down the kiosk?");
+            question: @tr("Shut down InfoPi?");
             note: @tr("Wait half a minute before unplugging the power.");
             confirmed => {
                 root.confirm-power-off = false;

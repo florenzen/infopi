@@ -7,7 +7,7 @@ mod common;
 
 use std::time::Duration;
 
-use common::{Kiosk, all_day, calendar_snapshot, settle, wait};
+use common::{InfoPi, all_day, calendar_snapshot, settle, wait};
 use infopi_display::calendar::RangeRequest;
 use infopi_protocol::{Calendar, Layout};
 use jiff::civil::date;
@@ -21,66 +21,66 @@ fn drain(received: &mut mpsc::UnboundedReceiver<RangeRequest>) -> Vec<RangeReque
 
 #[test]
 fn pages_through_weeks_and_back_to_today() {
-    let kiosk = Kiosk::with_snapshot(calendar_snapshot());
-    assert!(kiosk.has(THIS_WEEK));
-    assert!(kiosk.has("Elternsprechtag 16:00–19:00"));
+    let infopi = InfoPi::with_snapshot(calendar_snapshot());
+    assert!(infopi.has(THIS_WEEK));
+    assert!(infopi.has("Elternsprechtag 16:00–19:00"));
 
-    kiosk.tap_on("Weiter");
-    assert!(kiosk.has("7.–13. Dezember 2026"));
-    assert!(kiosk.has("Chor 18:00–19:45"));
-    assert!(!kiosk.has("Elternsprechtag 16:00–19:00"));
+    infopi.tap_on("Weiter");
+    assert!(infopi.has("7.–13. Dezember 2026"));
+    assert!(infopi.has("Chor 18:00–19:45"));
+    assert!(!infopi.has("Elternsprechtag 16:00–19:00"));
 
-    kiosk.tap_on("Heute");
-    assert!(kiosk.has(THIS_WEEK));
+    infopi.tap_on("Heute");
+    assert!(infopi.has(THIS_WEEK));
 
-    kiosk.tap_on("Zurück");
-    kiosk.tap_on("Zurück");
-    assert!(kiosk.has("16.–22. November 2026"));
+    infopi.tap_on("Zurück");
+    infopi.tap_on("Zurück");
+    assert!(infopi.has("16.–22. November 2026"));
     // back to today by itself after a while
     wait(Duration::from_secs(121));
-    assert!(kiosk.has(THIS_WEEK));
+    assert!(infopi.has(THIS_WEEK));
 }
 
 #[test]
 fn month_view_pages_by_month_and_opens_days() {
-    let kiosk = Kiosk::with_snapshot(calendar_snapshot());
-    kiosk.tap_on("Monat");
-    assert!(kiosk.has("Dezember 2026"));
+    let infopi = InfoPi::with_snapshot(calendar_snapshot());
+    infopi.tap_on("Monat");
+    assert!(infopi.has("Dezember 2026"));
     // three events on the 1st, two fit
-    assert!(kiosk.has("16:00 Turnen"));
-    assert!(!kiosk.has("19:30 Elternabend"));
-    assert!(kiosk.has("+1"));
+    assert!(infopi.has("16:00 Turnen"));
+    assert!(!infopi.has("19:30 Elternabend"));
+    assert!(infopi.has("+1"));
 
-    kiosk.tap_on("Weiter");
-    assert!(kiosk.has("Januar 2027"));
-    kiosk.tap_on("13");
-    assert!(kiosk.has("Mi., 13. Januar 2027"));
-    assert!(kiosk.has("Chor 18:00–19:45"));
+    infopi.tap_on("Weiter");
+    assert!(infopi.has("Januar 2027"));
+    infopi.tap_on("13");
+    assert!(infopi.has("Mi., 13. Januar 2027"));
+    assert!(infopi.has("Chor 18:00–19:45"));
 }
 
 #[test]
 fn switching_a_calendar_off_hides_its_events() {
-    let kiosk = Kiosk::with_snapshot(calendar_snapshot());
-    kiosk.tap_on("Schule");
-    assert!(!kiosk.has("Elternsprechtag 16:00–19:00"));
-    assert!(!kiosk.has("Klassenfahrt"));
-    assert!(kiosk.has("Zahnarzt 10:00–11:00"));
+    let infopi = InfoPi::with_snapshot(calendar_snapshot());
+    infopi.tap_on("Schule");
+    assert!(!infopi.has("Elternsprechtag 16:00–19:00"));
+    assert!(!infopi.has("Klassenfahrt"));
+    assert!(infopi.has("Zahnarzt 10:00–11:00"));
 
-    kiosk.tap_on("Schule");
-    assert!(kiosk.has("Elternsprechtag 16:00–19:00"));
+    infopi.tap_on("Schule");
+    assert!(infopi.has("Elternsprechtag 16:00–19:00"));
 }
 
 #[test]
 fn months_outside_the_snapshot_are_asked_for() {
-    let kiosk = Kiosk::with_snapshot(calendar_snapshot());
+    let infopi = InfoPi::with_snapshot(calendar_snapshot());
     let (requests, mut received) = mpsc::unbounded_channel();
-    kiosk.ui.set_calendar_requests(requests);
-    kiosk.tap_on("Monat");
+    infopi.ui.set_calendar_requests(requests);
+    infopi.tap_on("Monat");
     for _ in 0..4 {
-        kiosk.tap_on("Weiter");
+        infopi.tap_on("Weiter");
     }
-    assert!(kiosk.has("April 2027"));
-    assert!(kiosk.has("Lädt …"));
+    assert!(infopi.has("April 2027"));
+    assert!(infopi.has("Lädt …"));
     // February's grid reaches into March, April's from 29 March to 9 May
     let requests = drain(&mut received);
     let month = |m: i8| RangeRequest {
@@ -108,46 +108,46 @@ fn months_outside_the_snapshot_are_asked_for() {
             events,
             ..*answer.clone()
         };
-        kiosk.ui.add_calendar_range(request, Some(&answer));
+        infopi.ui.add_calendar_range(request, Some(&answer));
     }
     wait(Duration::from_millis(1));
-    assert!(kiosk.has("Ostereiersuche"));
-    assert!(!kiosk.has("Lädt …"));
+    assert!(infopi.has("Ostereiersuche"));
+    assert!(!infopi.has("Lädt …"));
 }
 
 #[test]
 fn a_failed_month_is_not_asked_for_again_right_away() {
-    let kiosk = Kiosk::with_snapshot(calendar_snapshot());
+    let infopi = InfoPi::with_snapshot(calendar_snapshot());
     let (requests, mut received) = mpsc::unbounded_channel();
-    kiosk.ui.set_calendar_requests(requests);
-    kiosk.tap_on("Monat");
+    infopi.ui.set_calendar_requests(requests);
+    infopi.tap_on("Monat");
     for _ in 0..4 {
-        kiosk.tap_on("Weiter");
+        infopi.tap_on("Weiter");
     }
     for request in drain(&mut received) {
-        kiosk.ui.add_calendar_range(&request, None);
+        infopi.ui.add_calendar_range(&request, None);
     }
-    kiosk.tap_on("Zurück");
-    kiosk.tap_on("Weiter");
-    assert!(kiosk.has("Lädt …"));
+    infopi.tap_on("Zurück");
+    infopi.tap_on("Weiter");
+    assert!(infopi.has("Lädt …"));
     assert!(drain(&mut received).is_empty());
 }
 
 #[test]
 fn the_continuous_view_scrolls_back_to_today() {
-    let kiosk = Kiosk::with_snapshot(calendar_snapshot());
-    kiosk.tap_on("Fortlaufend");
+    let infopi = InfoPi::with_snapshot(calendar_snapshot());
+    infopi.tap_on("Fortlaufend");
     settle();
-    assert!(kiosk.has("Geburtstag Max"));
-    assert!(kiosk.has("Dezember 2026"));
+    assert!(infopi.has("Geburtstag Max"));
+    assert!(infopi.has("Dezember 2026"));
 
     // flicked on by its momentum, about six weeks
-    kiosk.drag((640., 650.), (640., 260.));
-    assert!(!kiosk.has("Geburtstag Max"));
-    assert!(kiosk.has("Januar 2027"));
+    infopi.drag((640., 650.), (640., 260.));
+    assert!(!infopi.has("Geburtstag Max"));
+    assert!(infopi.has("Januar 2027"));
 
-    kiosk.tap_on("Heute");
+    infopi.tap_on("Heute");
     settle();
-    assert!(kiosk.has("Geburtstag Max"));
-    assert!(kiosk.has("Dezember 2026"));
+    assert!(infopi.has("Geburtstag Max"));
+    assert!(infopi.has("Dezember 2026"));
 }
