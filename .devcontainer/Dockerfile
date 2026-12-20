@@ -53,5 +53,8 @@ RUN mkdir -p /usr/local/cargo/registry /usr/local/cargo/git \
 RUN mkdir -p /home/vscode/.claude /home/vscode/infopi-ca \
     && chown vscode:vscode /home/vscode/.claude /home/vscode/infopi-ca
 
+# the user Raspberry Pi Imager sets up, also in ansible/inventory.yml
+RUN printf 'Host infopi infopi.local\n    User pi\n' > /etc/ssh/ssh_config.d/infopi.conf
+
 # vscode user, uid 1000 in the devcontainers base image
 USER 1000
