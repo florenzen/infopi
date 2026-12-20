@@ -89,3 +89,5 @@ inherits = "release"
 opt-level = "z"
 lto = "fat"
 codegen-units = 1
+# wasm-bindgen needs the target_features section, and drops the debug info itself
+strip = false
