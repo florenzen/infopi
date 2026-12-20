@@ -8,6 +8,7 @@ RUN apt-get update \
         pkg-config \
         python3-venv \
         jq \
+        rsync \
         gettext \
         libinput-dev \
         libudev-dev \

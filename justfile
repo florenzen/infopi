@@ -108,7 +108,9 @@ fmt:
 build:
     #!/usr/bin/env bash
     set -euo pipefail
-    (cd crates/web && trunk build --release --cargo-profile wasm-release)
+    (cd crates/web && trunk build --release --cargo-profile wasm-release --dist {{ justfile_directory() }}/target/web-dist)
+    # only changed files: the release server embeds them and would recompile for new timestamps alone
+    rsync --recursive --checksum --delete --exclude .trunk-lock target/web-dist/ crates/web/dist/
     # a release tag like v1.2.0 shows as 1.2.0, without tags it's the commit hash
     version=$(git describe --tags --always --dirty | sed 's/^v//')
     INFOPI_VERSION=$version cargo build --release --target {{ TARGET }} \
@@ -135,7 +137,8 @@ ca:
 # set up a fresh host from the inventory, like `just site infopi-vm`
 [working-directory('ansible')]
 site host: build
-    ansible-playbook site.yml --limit {{ host }}
+    # localhost: the limit would skip the CA play, and with it new or renewed server certificates
+    ansible-playbook site.yml --limit {{ host }},localhost
 
 # install the binaries from dist/ on a host, rolling back if they don't come up
 [working-directory('ansible')]
