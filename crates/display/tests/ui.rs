@@ -45,12 +45,12 @@ fn first_and_last_page_stay_put() {
 #[test]
 fn mostly_vertical_drags_scroll() {
     let infopi = InfoPi::with_snapshot(snapshot());
-    assert!(!infopi.has("Meldung 8"));
+    assert!(!infopi.has("8. Stunde: Vertretung"));
 
     infopi.drag((640., 600.), (760., 250.));
 
     assert_eq!(infopi.window().get_current_page(), 0);
-    assert!(infopi.has("Meldung 8"));
+    assert!(infopi.has("8. Stunde: Vertretung"));
 }
 
 #[test]
@@ -69,17 +69,17 @@ fn details_open_and_close() {
     infopi.tap_on("14:05");
     assert!(!infopi.window().get_detail_open(), "a line without details");
 
-    infopi.tap_on("Meldung 2");
+    infopi.tap_on("2. Stunde: Vertretung");
     assert!(infopi.window().get_detail_open());
-    assert!(infopi.has("Zeile 2 von 12"));
+    assert!(infopi.has("Raum 102"));
 
-    infopi.tap_on("Zeile 2 von 12");
+    infopi.tap_on("Raum 102");
     assert!(infopi.window().get_detail_open(), "a tap on the card");
 
     infopi.tap_on("Schließen");
     assert!(!infopi.window().get_detail_open());
 
-    infopi.tap_on("Meldung 3");
+    infopi.tap_on("3. Stunde: Vertretung");
     assert!(infopi.window().get_detail_open());
     infopi.tap((20., 700.));
     assert!(!infopi.window().get_detail_open(), "a tap outside the card");
@@ -96,15 +96,15 @@ fn snapshot_builds_tabs_and_pages() {
     assert!(!infopi.has("Verbinde mit dem Server …"));
     assert_eq!(infopi.count("MainWindow::tab"), 3);
     assert!(infopi.has("Stand: 14:05"));
-    assert!(infopi.has("Meldung 1"));
+    assert!(infopi.has("1. Stunde: Vertretung"));
 }
 
 #[test]
 fn pane_updates_change_only_their_pane() {
     let mut infopi = InfoPi::with_snapshot(snapshot());
     infopi.drag((640., 600.), (640., 350.));
-    let scrolled = center(&infopi.find("Meldung 4"));
-    let news_row = infopi.find("Meldung 4");
+    let scrolled = center(&infopi.find("4. Stunde: Vertretung"));
+    let plan_row = infopi.find("4. Stunde: Vertretung");
 
     let mut clock = snapshot().pages[0].panes[0].clone();
     clock.layout = infopi_protocol::Layout::Text {
@@ -112,9 +112,9 @@ fn pane_updates_change_only_their_pane() {
     };
     infopi.event(DisplayEvent::PaneUpdated(clock));
 
-    assert!(news_row.is_valid(), "the other pane was not rebuilt");
+    assert!(plan_row.is_valid(), "the other pane was not rebuilt");
     assert_eq!(
-        center(&infopi.find("Meldung 4")),
+        center(&infopi.find("4. Stunde: Vertretung")),
         scrolled,
         "scroll position kept"
     );
@@ -209,9 +209,9 @@ fn version_mismatch_is_shown() {
 #[test]
 fn the_refresh_button_asks_for_its_pane_once_until_the_server_answers() {
     let mut snapshot = snapshot();
-    let news = &mut snapshot.pages[0].panes[1];
-    news.status.refreshable = true;
-    let mut updated = news.clone();
+    let plan = &mut snapshot.pages[0].panes[1];
+    plan.status.refreshable = true;
+    let mut updated = plan.clone();
     let mut infopi = InfoPi::with_snapshot(snapshot);
     let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     infopi.window().on_refresh_pane({
@@ -221,10 +221,10 @@ fn the_refresh_button_asks_for_its_pane_once_until_the_server_answers() {
     // exactly one button: the clock on the same page has none
     infopi.tap_on("Aktualisieren");
     infopi.tap_on("Aktualisieren");
-    assert_eq!(*asked.borrow(), ["news"]);
+    assert_eq!(*asked.borrow(), ["plan"]);
 
     updated.status.updated_at_text = Some("Stand: 14:10".into());
     infopi.event(DisplayEvent::PaneUpdated(updated));
     infopi.tap_on("Aktualisieren");
-    assert_eq!(*asked.borrow(), ["news", "news"]);
+    assert_eq!(*asked.borrow(), ["plan", "plan"]);
 }

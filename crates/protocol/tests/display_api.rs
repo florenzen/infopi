@@ -234,8 +234,8 @@ fn pane_status_without_refresh_fields_is_not_refreshable() {
 #[test]
 fn pane_refresh_path_has_the_id() {
     assert_eq!(
-        infopi_protocol::paths::pane_refresh("news"),
-        "/api/v1/display/panes/news/refresh"
+        infopi_protocol::paths::pane_refresh("weather"),
+        "/api/v1/display/panes/weather/refresh"
     );
 }
 

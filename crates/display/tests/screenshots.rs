@@ -154,7 +154,7 @@ fn stale_and_error_markers() {
 #[test]
 fn details_overlay() {
     let mut infopi = InfoPi::with_snapshot(snapshot());
-    infopi.tap_on("Meldung 2");
+    infopi.tap_on("2. Stunde: Vertretung");
     assert!(infopi.window().get_detail_open());
     in_both_languages(&mut infopi, "detail");
 }

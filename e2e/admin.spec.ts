@@ -78,20 +78,24 @@ test("panes come from a generated form, their secrets stay on the server", async
   });
   await card.getByRole("link", { name: "Add a pane" }).click();
 
-  await page.getByLabel("Type").selectOption({ label: "Demo (HTTP)" });
-  await page.getByLabel("URL").fill("http://127.0.0.1:9/data.json");
-  await page.getByLabel("Access token").fill(secret);
+  await page.getByLabel("Type").selectOption({ label: "Timetable (WebUntis)" });
+  await page.getByLabel("Server").fill("http://127.0.0.1:9");
+  await page.getByLabel("School name").fill("test-school");
+  await page.getByLabel("User name").fill("8m3");
+  await page.getByLabel("Password").fill(secret);
   await page.getByRole("button", { name: "Save" }).click();
 
-  await expect(card.getByRole("link", { name: "Demo (HTTP)" })).toBeVisible();
+  await expect(
+    card.getByRole("link", { name: "Timetable (WebUntis)" }),
+  ).toBeVisible();
   await display.next("layout-changed", (data) =>
     JSON.stringify(data).includes(`E2E page ${project()}`),
   );
 
-  await card.getByRole("link", { name: "Demo (HTTP)" }).click();
-  const token = page.getByLabel("Access token");
-  await expect(token).toHaveValue("");
-  await expect(token).toHaveAttribute("placeholder", "(set, hidden)");
+  await card.getByRole("link", { name: "Timetable (WebUntis)" }).click();
+  const password = page.getByLabel("Password");
+  await expect(password).toHaveValue("");
+  await expect(password).toHaveAttribute("placeholder", "(set, hidden)");
 
   for (const body of await Promise.all(bodies)) {
     expect(body).not.toContain(secret);

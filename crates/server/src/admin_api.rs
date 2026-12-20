@@ -656,7 +656,6 @@ fn field_infos(fields: &[pane::Field], text: &impl Fn(&str) -> String) -> Vec<Fi
             kind: match field.kind {
                 pane::FieldKind::Text => FieldKind::Text,
                 pane::FieldKind::Url => FieldKind::Url,
-                pane::FieldKind::Integer { min, max } => FieldKind::Integer { min, max },
                 pane::FieldKind::Select(options) => FieldKind::Select {
                     options: options.iter().map(|&o| o.to_owned()).collect(),
                 },

@@ -224,12 +224,6 @@ impl Input {
             FieldKind::Text | FieldKind::Url | FieldKind::Select { .. } => {
                 Some(Value::String(trimmed.to_owned()))
             }
-            // the text as it is when it's no number, so the server names the problem
-            FieldKind::Integer { .. } => Some(
-                trimmed
-                    .parse::<i64>()
-                    .map_or_else(|_| Value::String(trimmed.to_owned()), Value::from),
-            ),
             FieldKind::List => Some(Value::Array(
                 trimmed
                     .lines()
@@ -470,17 +464,6 @@ fn FieldInput(
                 inputmode="url"
                 autocapitalize="none"
                 spellcheck="false"
-                required=required
-                bind:value=value
-            />
-        }
-        .into_any(),
-        FieldKind::Integer { min, max } => view! {
-            <input
-                type="number"
-                inputmode="numeric"
-                min=min
-                max=max
                 required=required
                 bind:value=value
             />

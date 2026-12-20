@@ -191,10 +191,6 @@ pub enum FieldKind {
     Text,
     /// http or https
     Url,
-    Integer {
-        min: i64,
-        max: i64,
-    },
     Select {
         options: Vec<String>,
     },

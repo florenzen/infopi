@@ -119,7 +119,7 @@ fn every_key_in_the_source_exists() {
         "the scan finds keys: {keys:?}"
     );
     assert!(
-        keys.contains("demo-http-url"),
+        keys.contains("webuntis-server"),
         "the scan finds labels: {keys:?}"
     );
     let messages = messages(Language::De);

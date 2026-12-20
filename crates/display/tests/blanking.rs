@@ -70,7 +70,7 @@ fn the_blank_button_blanks_at_once() {
 #[test]
 fn the_waking_tap_does_nothing_else() {
     let infopi = infopi();
-    let row = center(&infopi.find("Meldung 2"));
+    let row = center(&infopi.find("2. Stunde: Vertretung"));
     infopi.tap_on("Bildschirm aus");
     infopi.backlight.take();
 

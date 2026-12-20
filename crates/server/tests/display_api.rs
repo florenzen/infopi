@@ -8,7 +8,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::{EventReader, InfoPi, clock_pane, config, demo_pane, lines};
+use common::{EventReader, InfoPi, calendar_pane, clock_pane, config, feed, titles};
 use infopi_protocol::{DisplayEvent, Layout, Snapshot, paths};
 use infopi_server::config::set_value;
 use infopi_server::display_api;
@@ -105,13 +105,13 @@ async fn streams_the_snapshot_then_updates() {
         .mount(&server)
         .await;
     Mock::given(path("/later"))
-        .respond_with(ResponseTemplate::new(200).set_body_string("arrived"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(feed("arrived")))
         .mount(&server)
         .await;
     let mut infopi = InfoPi::start(&config(&format!(
         "{}{}",
         clock_pane("clock"),
-        demo_pane("later", &format!("{}/later", server.uri()), 1)
+        calendar_pane("later", &format!("{}/later", server.uri()))
     )));
     let (base, token) = serve(&infopi).await;
 
@@ -131,7 +131,7 @@ async fn streams_the_snapshot_then_updates() {
     assert_eq!(first.pages[0].panes.len(), 2);
 
     let event = events
-        .next_matching(|e| matches!(e, DisplayEvent::PaneUpdated(p) if lines(p) == ["arrived"]))
+        .next_matching(|e| matches!(e, DisplayEvent::PaneUpdated(p) if matches!(p.layout, Layout::Calendar(_)) && titles(p) == ["arrived"]))
         .await;
     let DisplayEvent::PaneUpdated(pane) = event else {
         unreachable!()
@@ -210,12 +210,11 @@ fn token_file_is_created_once_and_group_readable() {
 #[tokio::test]
 async fn a_refresh_fetches_right_away_but_not_too_often() {
     let source = MockServer::start().await;
-    Mock::given(path("/news.txt"))
-        .respond_with(ResponseTemplate::new(200).set_body_string("one"))
+    Mock::given(path("/cal.ics"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(feed("one")))
         .mount(&source)
         .await;
-    let panes =
-        demo_pane("news", &format!("{}/news.txt", source.uri()), 3600) + &clock_pane("clock");
+    let panes = calendar_pane("cal", &format!("{}/cal.ics", source.uri())) + &clock_pane("clock");
     // the second fetch cannot come sooner than the minimum interval after the first
     let started = Instant::now();
     let infopi = InfoPi::start(&config(&panes));
@@ -238,10 +237,7 @@ async fn a_refresh_fetches_right_away_but_not_too_often() {
             .bearer_auth(&token)
             .send()
     };
-    assert_eq!(
-        refresh("news").await.unwrap().status(),
-        StatusCode::ACCEPTED
-    );
+    assert_eq!(refresh("cal").await.unwrap().status(), StatusCode::ACCEPTED);
     let deadline = Instant::now() + common::WAIT;
     while fetches().await < 2 {
         assert!(Instant::now() < deadline, "no second fetch");
@@ -258,7 +254,7 @@ async fn a_refresh_fetches_right_away_but_not_too_often() {
         StatusCode::NOT_FOUND
     );
     let anonymous = client
-        .post(format!("{base}{}", paths::pane_refresh("news")))
+        .post(format!("{base}{}", paths::pane_refresh("cal")))
         .send()
         .await
         .unwrap();

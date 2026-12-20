@@ -46,7 +46,7 @@ fn cancel_or_a_tap_beside_the_dialog_keeps_running() {
 
     assert_eq!(requests.get(), 0);
     assert!(!infopi.window().get_shutting_down());
-    assert!(infopi.has("Meldung 2"));
+    assert!(infopi.has("2. Stunde: Vertretung"));
 }
 
 #[test]
@@ -69,5 +69,5 @@ fn back_to_the_panes_when_powering_off_fails() {
     // what main.rs does when systemctl fails
     infopi.window().set_shutting_down(false);
     assert!(!infopi.has("Fährt herunter …"));
-    assert!(infopi.has("Meldung 2"));
+    assert!(infopi.has("2. Stunde: Vertretung"));
 }

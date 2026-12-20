@@ -27,8 +27,8 @@ title = "Home"
 
 [[pages.panes]]
 id = "a1b2c3d4e5f6"
-type = "demo-http"
-settings = { url = "https://example.org/news.txt", interval_seconds = 600 }
+type = "webuntis"
+settings = { server = "https://example.webuntis.com", school = "example", username = "8m3" }
 
 [[pages.panes]]
 id = "0f0f0f0f0f0f"
@@ -87,11 +87,11 @@ fn loads_pages_and_panes_in_file_order() {
     assert!(!config.pages[1].enabled);
 
     let panes = &config.pages[0].panes;
-    assert_eq!(panes[0].pane_type, "demo-http");
+    assert_eq!(panes[0].pane_type, "webuntis");
     assert!(panes[0].enabled);
     assert_eq!(
-        panes[0].settings["url"].as_str(),
-        Some("https://example.org/news.txt")
+        panes[0].settings["server"].as_str(),
+        Some("https://example.webuntis.com")
     );
     assert_eq!(panes[1].id, InstanceId("0f0f0f0f0f0f".into()));
     assert!(!panes[1].enabled);
@@ -150,7 +150,7 @@ fn reports_every_invalid_field() {
         .replace("id = \"school\"", "id = \"home\"")
         .replace("title = \"Schule\"", "title = \"\"")
         .replace("id = \"0f0f0f0f0f0f\"", "id = \"a1b2c3d4e5f6\"")
-        .replace("type = \"demo-http\"", "type = \"Wetter\"");
+        .replace("type = \"webuntis\"", "type = \"Wetter\"");
     let dir = dir_with(&config);
 
     let error = ConfigStore::open(dir.path()).unwrap_err();
@@ -177,18 +177,17 @@ fn pane_settings_are_checked_by_the_pane_type() {
     };
     let cases = [
         ("type = \"radio\"", "pages[0].panes[0].type"),
-        ("type = \"demo-http\"", "pages[0].panes[0].settings.url"),
         (
-            "type = \"demo-http\"\nsettings = { url = \"ftp://example.org\" }",
-            "pages[0].panes[0].settings.url",
+            "type = \"calendar\"",
+            "pages[0].panes[0].settings.calendars",
         ),
         (
-            "type = \"demo-http\"\nsettings = { url = \"https://example.org\", interval_seconds = 0 }",
-            "pages[0].panes[0].settings.interval_seconds",
+            "type = \"calendar\"\nsettings = { calendars = [{ name = \"A\", url = \"ftp://example.org\" }] }",
+            "pages[0].panes[0].settings.calendars.0.url",
         ),
         (
-            "type = \"demo-http\"\nsettings = { url = \"https://example.org\", token = \"x\" }",
-            "pages[0].panes[0].settings.token",
+            "type = \"webuntis\"\nsettings = { server = \"https://e.org\", school = \"s\", username = \"u\", password = \"x\" }",
+            "pages[0].panes[0].settings.password",
         ),
         (
             "type = \"clock\"\nsettings = { color = \"red\" }",

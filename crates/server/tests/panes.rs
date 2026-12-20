@@ -3,12 +3,11 @@
 
 use std::collections::HashSet;
 
-use infopi_protocol::{Detail, Language, Layout, TextLine};
+use infopi_protocol::{Language, Layout, TextLine};
 use infopi_server::config::is_valid_id;
 use infopi_server::locale::{LANGUAGES, Locale};
 use infopi_server::pane::{FetchError, PANE_TYPES, PaneType, ViewContext, find};
 use infopi_server::panes::clock::Clock;
-use infopi_server::panes::demo_http::{Data, DemoHttp, Settings};
 use jiff::tz::TimeZone;
 
 fn ctx(language: Language) -> ViewContext {
@@ -62,68 +61,43 @@ fn clock_shows_local_time_and_date() {
 }
 
 #[test]
-fn demo_http_lines_have_details() {
-    let settings = Settings {
-        url: "https://example.org".into(),
-        interval_seconds: 60,
-    };
-    let data = Data {
-        lines: vec!["one".into(), "two".into()],
-    };
-
-    let Layout::Text { lines } = DemoHttp::view(&settings, &data, &ctx(Language::De)) else {
-        panic!("not text");
-    };
-
-    assert_eq!(lines.len(), 2);
-    assert_eq!(
-        lines[1].detail,
-        Some(Detail {
-            title: "two".into(),
-            lines: vec!["Zeile 2 von 2".into()]
-        })
-    );
-}
-
-#[test]
 fn settings_are_checked_per_field() {
-    let demo = find("demo-http").unwrap();
+    let webuntis = find("webuntis").unwrap();
     let errors = |text: &str| {
-        demo.validate_settings(&table(text))
+        let mut settings = table(
+            r#"school = "s"
+username = "u""#,
+        );
+        settings.extend(table(text));
+        webuntis
+            .validate_settings(&settings)
             .into_iter()
             .map(|(field, _)| field)
             .collect::<Vec<_>>()
     };
-    assert!(errors(r#"url = "https://example.org/a.txt""#).is_empty());
-    assert!(errors(r#"url = "http://192.168.1.5:8080/""#).is_empty());
-    assert_eq!(errors(""), ["url"]);
-    assert_eq!(errors(r#"url = "not a url""#), ["url"]);
-    assert_eq!(errors(r#"url = "file:///etc/passwd""#), ["url"]);
-    assert_eq!(errors("url = 5"), ["url"]);
+    assert!(errors(r#"server = "https://e.webuntis.com""#).is_empty());
+    assert!(errors(r#"server = "http://192.168.1.5:8080/""#).is_empty());
+    assert_eq!(errors(""), ["server"]);
+    assert_eq!(errors(r#"server = "not a url""#), ["server"]);
+    assert_eq!(errors(r#"server = "file:///etc/passwd""#), ["server"]);
+    assert_eq!(errors("server = 5"), ["server"]);
     assert_eq!(
         errors(
-            r#"url = "https://e.org"
-interval_seconds = 86401"#
+            r#"server = "https://e.org"
+school = " ""#
         ),
-        ["interval_seconds"]
+        ["school"]
     );
     assert_eq!(
         errors(
-            r#"url = "https://e.org"
-interval_seconds = "60""#
+            r#"server = "https://e.org"
+password = "x""#
         ),
-        ["interval_seconds"]
+        ["password"]
     );
     assert_eq!(
         errors(
-            r#"url = "https://e.org"
-token = "x""#
-        ),
-        ["token"]
-    );
-    assert_eq!(
-        errors(
-            r#"url = "https://e.org"
+            r#"server = "https://e.org"
 colour = "red""#
         ),
         ["colour"]
@@ -132,17 +106,19 @@ colour = "red""#
 
 #[test]
 fn secrets_are_checked_per_field() {
-    let demo = find("demo-http").unwrap();
+    let webuntis = find("webuntis").unwrap();
     let errors = |text: &str| {
-        demo.validate_secrets(&table(text))
+        webuntis
+            .validate_secrets(&table(text))
             .into_iter()
             .map(|(field, _)| field)
             .collect::<Vec<_>>()
     };
-    assert!(errors(r#"token = "s3cret""#).is_empty());
+    assert!(errors(r#"password = "s3cret""#).is_empty());
+    // a missing secret shows on the pane, not as a config error
     assert!(errors("").is_empty());
-    assert_eq!(errors(r#"token = """#), ["token"]);
-    assert_eq!(errors(r#"url = "https://e.org""#), ["url"]);
+    assert_eq!(errors(r#"password = """#), ["password"]);
+    assert_eq!(errors(r#"server = "https://e.org""#), ["server"]);
 }
 
 #[test]

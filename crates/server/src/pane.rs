@@ -28,10 +28,6 @@ pub enum FieldKind {
     Text,
     /// http or https
     Url,
-    Integer {
-        min: i64,
-        max: i64,
-    },
     Select(&'static [&'static str]),
     /// a list of strings
     List,
@@ -419,12 +415,6 @@ fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), Message> {
                 _ => Err(Message::new("config-invalid-url")),
             }
         }
-        FieldKind::Integer { min, max } => match value.as_integer() {
-            Some(n) if (min..=max).contains(&n) => Ok(()),
-            _ => Err(Message::new("config-integer-range")
-                .with("min", min)
-                .with("max", max)),
-        },
         FieldKind::Select(options) => match value.as_str() {
             Some(choice) if options.contains(&choice) => Ok(()),
             _ => Err(Message::new("config-select").with("options", options.join(", "))),
@@ -453,7 +443,6 @@ fn check_value(kind: FieldKind, value: &toml::Value) -> Result<(), Message> {
 pub static PANE_TYPES: &[&dyn DynPaneType] = &[
     &Erased::<panes::calendar::Calendar>::NEW,
     &Erased::<panes::clock::Clock>::NEW,
-    &Erased::<panes::demo_http::DemoHttp>::NEW,
     &Erased::<panes::departures::Departures>::NEW,
     &Erased::<panes::dsbmobile::DsbMobile>::NEW,
     &Erased::<panes::weather::Weather>::NEW,

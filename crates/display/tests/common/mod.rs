@@ -257,10 +257,10 @@ pub fn page(id: &str, title: &str, panes: Vec<PaneView>) -> Page {
     }
 }
 
-/// Three pages as the demo panes produce them: the first one needs scrolling, the
-/// second one has a stale pane and the third one a pane that never fetched.
+/// Three pages: the first one needs scrolling, the second one has a stale pane and the
+/// third one a pane that never fetched.
 pub fn snapshot() -> Snapshot {
-    let news = PaneView {
+    let plan = PaneView {
         status: PaneStatus {
             updated_at_text: Some("Stand: 14:05".into()),
             stale: false,
@@ -268,13 +268,13 @@ pub fn snapshot() -> Snapshot {
             ..PaneStatus::default()
         },
         ..pane(
-            "news",
-            "Nachrichten",
+            "plan",
+            "Vertretungsplan",
             (1..=12)
                 .map(|n| {
                     line_with_detail(
-                        &format!("Meldung {n}"),
-                        &[&format!("Zeile {n} von 12"), "Weitere Einzelheiten"],
+                        &format!("{n}. Stunde: Vertretung"),
+                        &[&format!("Raum {}", 100 + n), "Weitere Einzelheiten"],
                     )
                 })
                 .collect(),
@@ -313,7 +313,7 @@ pub fn snapshot() -> Snapshot {
                 "Heute",
                 vec![
                     pane("clock", "Uhr", vec![line("14:05"), line("Mo., 2. März")]),
-                    news,
+                    plan,
                 ],
             ),
             page("transit", "Verkehr", vec![transit]),

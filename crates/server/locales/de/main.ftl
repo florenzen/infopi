@@ -138,11 +138,6 @@ weather-condition =
     }
 
 pane-clock = Uhr
-pane-demo-http = Demo (HTTP)
-demo-http-url = Adresse
-demo-http-interval = Abfrageintervall (Sekunden)
-demo-http-token = Zugangstoken
-demo-http-detail = Zeile { $line } von { $count }
 
 pane-webuntis = Stundenplan (WebUntis)
 webuntis-server = Server, etwa https://schule.webuntis.com

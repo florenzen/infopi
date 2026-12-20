@@ -42,15 +42,15 @@ title = "Start"
 id = "clock"
 type = "clock" # always there
 
-# news from the intranet
+# timetable of the school
 [[pages]]
-id = "news"
-title = "News"
+id = "school"
+title = "Schule"
 
 [[pages.panes]]
-id = "text"
-type = "demo-http"
-settings = { url = "http://127.0.0.1:9/a.txt", interval_seconds = 60 } # slow
+id = "timetable"
+type = "webuntis"
+settings = { server = "http://127.0.0.1:9", school = "test-school", username = "8m3" } # test
 "#;
 
 async fn logged_in(admin: &Admin) -> Browser {
@@ -79,19 +79,25 @@ fn page(title: &str, enabled: bool) -> PageInput {
     }
 }
 
-fn demo(url: &str, secrets: &[(&str, SecretChange)]) -> PaneInput {
+fn timetable(server: &str, secrets: &[(&str, SecretChange)]) -> PaneInput {
     PaneInput {
         title: None,
         enabled: true,
-        settings: json!({ "url": url, "interval_seconds": 30 })
-            .as_object()
-            .unwrap()
-            .clone(),
+        settings: json!({
+            "server": server, "school": "test-school", "username": "8m3", "class": "8m3"
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
         secrets: secrets
             .iter()
             .map(|(key, change)| ((*key).to_owned(), change.clone()))
             .collect(),
     }
+}
+
+fn password(value: &str) -> [(&'static str, SecretChange); 1] {
+    [("password", SecretChange::Set(value.to_owned()))]
 }
 
 fn ids(config: &AdminConfig) -> Vec<(String, Vec<String>)> {
@@ -232,16 +238,16 @@ async fn pages_can_be_added_changed_moved_and_removed() {
         .await)
     .await;
     let order: Vec<_> = config.pages.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(order, [weather.id.as_str(), "home", "news"]);
+    assert_eq!(order, [weather.id.as_str(), "home", "school"]);
     let config = ok(browser
         .post(&paths::page_move("home"), MovePage { index: 99 })
         .await)
     .await;
     let order: Vec<_> = config.pages.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(order, [weather.id.as_str(), "news", "home"]);
+    assert_eq!(order, [weather.id.as_str(), "school", "home"]);
 
     expect_error(
-        browser.delete(&paths::page("news")).await,
+        browser.delete(&paths::page("school")).await,
         StatusCode::CONFLICT,
         ErrorCode::PageNotEmpty,
     )
@@ -270,30 +276,30 @@ async fn panes_can_be_added_changed_moved_and_removed() {
     let mut browser = logged_in(&admin).await;
 
     let new = NewPane {
-        pane_type: "demo-http".to_owned(),
-        pane: demo("https://example.org/b.txt", &[]),
+        pane_type: "webuntis".to_owned(),
+        pane: timetable("https://b.webuntis.com", &password("pw")),
     };
     let config = ok(browser.post(&paths::page_panes("home"), new).await).await;
     let added = config.pages[0].panes[1].clone();
-    assert_eq!(added.pane_type, "demo-http");
-    assert_eq!(added.settings["url"], "https://example.org/b.txt");
-    assert_eq!(added.settings["interval_seconds"], 30);
+    assert_eq!(added.pane_type, "webuntis");
+    assert_eq!(added.settings["server"], "https://b.webuntis.com");
+    assert_eq!(added.settings["class"], "8m3");
 
-    let mut change = demo("https://example.org/c.txt", &[]);
-    change.title = Some("Notizen".to_owned());
+    let mut change = timetable("https://c.webuntis.com", &[]);
+    change.title = Some("Stunden".to_owned());
     change.enabled = false;
-    change.settings.remove("interval_seconds");
+    change.settings.remove("class");
     let config = ok(browser.put(&paths::pane(&added.id), change).await).await;
     let changed = &config.pages[0].panes[1];
-    assert_eq!(changed.title.as_deref(), Some("Notizen"));
+    assert_eq!(changed.title.as_deref(), Some("Stunden"));
     assert!(!changed.enabled);
-    assert_eq!(changed.settings.len(), 1);
+    assert_eq!(changed.settings.len(), 3);
 
     let config = ok(browser
         .post(
             &paths::pane_move(&added.id),
             MovePane {
-                page: "news".to_owned(),
+                page: "school".to_owned(),
                 index: 0,
             },
         )
@@ -303,14 +309,17 @@ async fn panes_can_be_added_changed_moved_and_removed() {
         ids(&config),
         [
             ("home".to_owned(), vec!["clock".to_owned()]),
-            ("news".to_owned(), vec![added.id.clone(), "text".to_owned()]),
+            (
+                "school".to_owned(),
+                vec![added.id.clone(), "timetable".to_owned()]
+            ),
         ]
     );
     let config = ok(browser
         .post(
             &paths::pane_move(&added.id),
             MovePane {
-                page: "news".to_owned(),
+                page: "school".to_owned(),
                 index: 1,
             },
         )
@@ -347,13 +356,11 @@ async fn invalid_pane_settings_name_the_field() {
     let admin = Admin::with_config(COMMENTED).await;
     let mut browser = logged_in(&admin).await;
 
-    let mut input = demo("ftp://example.org", &[]);
-    input
-        .settings
-        .insert("interval_seconds".to_owned(), json!(0));
+    let mut input = timetable("ftp://example.org", &password("pw"));
+    input.settings.insert("school".to_owned(), json!(" "));
     input.settings.insert("colour".to_owned(), json!("red"));
     let error = expect_error(
-        browser.put(&paths::pane("text"), input).await,
+        browser.put(&paths::pane("timetable"), input).await,
         StatusCode::UNPROCESSABLE_ENTITY,
         ErrorCode::Invalid,
     )
@@ -362,29 +369,25 @@ async fn invalid_pane_settings_name_the_field() {
     fields.sort();
     assert_eq!(
         fields,
-        [
-            "settings.colour",
-            "settings.interval_seconds",
-            "settings.url"
-        ]
+        ["settings.colour", "settings.school", "settings.server"]
     );
 
     let error = expect_error(
         browser
             .put(
-                &paths::pane("text"),
-                demo("https://e.org", &[("token", SecretChange::Set(" ".into()))]),
+                &paths::pane("timetable"),
+                timetable("https://e.org", &password(" ")),
             )
             .await,
         StatusCode::UNPROCESSABLE_ENTITY,
         ErrorCode::Invalid,
     )
     .await;
-    assert_eq!(error.fields[0].field, "secrets.token");
+    assert_eq!(error.fields[0].field, "secrets.password");
 
     let unknown = NewPane {
         pane_type: "teleporter".to_owned(),
-        pane: demo("https://e.org", &[]),
+        pane: timetable("https://e.org", &[]),
     };
     let error = expect_error(
         browser.post(&paths::page_panes("home"), unknown).await,
@@ -405,11 +408,14 @@ async fn edits_keep_the_comments_and_the_structure_of_the_file() {
     general.blank_timeout_seconds = 600;
     ok(browser.put(paths::GENERAL, &general).await).await;
     ok(browser
-        .put(&paths::pane("text"), demo("http://127.0.0.1:9/b.txt", &[]))
+        .put(
+            &paths::pane("timetable"),
+            timetable("http://127.0.0.1:8", &password("pw")),
+        )
         .await)
     .await;
     ok(browser
-        .post(&paths::page_move("news"), MovePage { index: 0 })
+        .post(&paths::page_move("school"), MovePage { index: 0 })
         .await)
     .await;
     let file = fs::read_to_string(&path).unwrap();
@@ -418,16 +424,16 @@ async fn edits_keep_the_comments_and_the_structure_of_the_file() {
         "blank_timeout_seconds = 600 # five minutes",
         "# the first page",
         r#"type = "clock" # always there"#,
-        "# news from the intranet",
-        "# slow",
+        "# timetable of the school",
+        "# test",
     ] {
         assert!(file.contains(comment), "{comment:?} missing in:\n{file}");
     }
     // the moved page comes first, with its comment and pane
-    let news = file.find("# news from the intranet").unwrap();
-    let text = file.find(r#"id = "text""#).unwrap();
+    let school = file.find("# timetable of the school").unwrap();
+    let timetable = file.find(r#"id = "timetable""#).unwrap();
     let home = file.find(r#"id = "home""#).unwrap();
-    assert!(news < text && text < home, "{file}");
+    assert!(school < timetable && timetable < home, "{file}");
 }
 
 #[tokio::test]
@@ -438,20 +444,20 @@ async fn secret_values_never_leave_the_server() {
     let mut bodies = Vec::new();
 
     let new = NewPane {
-        pane_type: "demo-http".to_owned(),
-        pane: demo(
-            "https://example.org/a.txt",
-            &[("token", SecretChange::Set(SECRET.to_owned()))],
+        pane_type: "webuntis".to_owned(),
+        pane: timetable(
+            "https://a.webuntis.com",
+            &[("password", SecretChange::Set(SECRET.to_owned()))],
         ),
     };
     let response = browser.post(&paths::page_panes("home"), new).await;
     bodies.push(response.text().await.unwrap());
     let response = browser
         .put(
-            &paths::pane("text"),
-            demo(
-                "http://127.0.0.1:9/a.txt",
-                &[("token", SecretChange::Set(SECRET.to_owned()))],
+            &paths::pane("timetable"),
+            timetable(
+                "http://127.0.0.1:9",
+                &[("password", SecretChange::Set(SECRET.to_owned()))],
             ),
         )
         .await;
@@ -467,14 +473,14 @@ async fn secret_values_never_leave_the_server() {
         bodies.push(browser.get(path).await.text().await.unwrap());
     }
     // invalid input echoes nothing back either
-    let mut invalid = demo(
+    let mut invalid = timetable(
         "not a url",
-        &[("token", SecretChange::Set(SECRET.to_owned()))],
+        &[("password", SecretChange::Set(SECRET.to_owned()))],
     );
     invalid.title = Some(" ".to_owned());
     bodies.push(
         browser
-            .put(&paths::pane("text"), invalid)
+            .put(&paths::pane("timetable"), invalid)
             .await
             .text()
             .await
@@ -482,8 +488,8 @@ async fn secret_values_never_leave_the_server() {
     );
 
     let config: AdminConfig = serde_json::from_str(&bodies[2]).unwrap();
-    let text = &config.pages[1].panes[0];
-    assert_eq!(text.secrets_set, ["token"]);
+    let timetable = &config.pages[1].panes[0];
+    assert_eq!(timetable.secrets_set, ["password"]);
     for body in &bodies {
         assert!(!body.contains(SECRET), "{body}");
     }
@@ -511,42 +517,53 @@ async fn secret_values_never_leave_the_server() {
 }
 
 #[tokio::test]
-async fn secrets_are_kept_set_or_cleared() {
+async fn secrets_are_kept_replaced_and_removed_with_the_pane() {
     let admin = Admin::with_config(COMMENTED).await;
     let mut browser = logged_in(&admin).await;
     let secrets_file = admin.dir.path().join(SECRETS_FILE);
-    let set = |value: &str| [("token", SecretChange::Set(value.to_owned()))];
-
-    let config = ok(browser
-        .put(&paths::pane("text"), demo("https://e.org/", &set("one")))
-        .await)
-    .await;
-    assert_eq!(config.pages[1].panes[0].secrets_set, ["token"]);
-
-    // not mentioned: kept
-    ok(browser
-        .put(&paths::pane("text"), demo("https://e.org/x", &[]))
-        .await)
-    .await;
-    assert!(fs::read_to_string(&secrets_file).unwrap().contains("one"));
+    let stored = || fs::read_to_string(&secrets_file).unwrap();
 
     let config = ok(browser
         .put(
-            &paths::pane("text"),
-            demo("https://e.org/", &[("token", SecretChange::Clear)]),
+            &paths::pane("timetable"),
+            timetable("https://e.org/", &password("one")),
         )
         .await)
     .await;
-    assert!(config.pages[1].panes[0].secrets_set.is_empty());
-    assert!(!fs::read_to_string(&secrets_file).unwrap().contains("one"));
+    assert_eq!(config.pages[1].panes[0].secrets_set, ["password"]);
 
-    // removing the pane removes its secrets
+    // not mentioned: kept
     ok(browser
-        .put(&paths::pane("text"), demo("https://e.org/", &set("two")))
+        .put(&paths::pane("timetable"), timetable("https://e.org/x", &[]))
         .await)
     .await;
-    ok(browser.delete(&paths::pane("text")).await).await;
-    assert!(!fs::read_to_string(&secrets_file).unwrap().contains("two"));
+    assert!(stored().contains("one"));
+
+    let error = expect_error(
+        browser
+            .put(
+                &paths::pane("timetable"),
+                timetable("https://e.org/", &[("password", SecretChange::Clear)]),
+            )
+            .await,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        ErrorCode::Invalid,
+    )
+    .await;
+    assert_eq!(error.fields[0].field, "secrets.password");
+    assert!(stored().contains("one"));
+
+    ok(browser
+        .put(
+            &paths::pane("timetable"),
+            timetable("https://e.org/", &password("two")),
+        )
+        .await)
+    .await;
+    assert!(stored().contains("two") && !stored().contains("one"));
+
+    ok(browser.delete(&paths::pane("timetable")).await).await;
+    assert!(!stored().contains("two"));
 }
 
 #[tokio::test]
@@ -555,9 +572,9 @@ async fn pane_types_describe_their_fields_in_the_request_language() {
     let mut browser = logged_in(&admin).await;
 
     let types: Vec<PaneTypeInfo> = json(browser.get(paths::PANE_TYPES).await).await;
-    let demo = types.iter().find(|t| t.id == "demo-http").unwrap();
-    assert_eq!(demo.name, "Demo (HTTP)");
-    let fields: Vec<_> = demo
+    let webuntis = types.iter().find(|t| t.id == "webuntis").unwrap();
+    assert_eq!(webuntis.name, "Stundenplan (WebUntis)");
+    let fields: Vec<_> = webuntis
         .fields
         .iter()
         .map(|f| (f.key.as_str(), f.label.as_str(), &f.kind, f.required))
@@ -565,17 +582,26 @@ async fn pane_types_describe_their_fields_in_the_request_language() {
     assert_eq!(
         fields,
         [
-            ("url", "Adresse", &FieldKind::Url, true),
             (
-                "interval_seconds",
-                "Abfrageintervall (Sekunden)",
-                &FieldKind::Integer {
-                    min: 1,
-                    max: 86_400
-                },
+                "server",
+                "Server, etwa https://schule.webuntis.com",
+                &FieldKind::Url,
+                true
+            ),
+            (
+                "school",
+                "Schulname (wie in der WebUntis-Adresse nach school=)",
+                &FieldKind::Text,
+                true
+            ),
+            ("username", "Benutzername", &FieldKind::Text, true),
+            ("password", "Passwort", &FieldKind::Secret, true),
+            (
+                "class",
+                "Klasse (leer: die Klasse des Benutzers)",
+                &FieldKind::Text,
                 false
             ),
-            ("token", "Zugangstoken", &FieldKind::Secret, false),
         ]
     );
 

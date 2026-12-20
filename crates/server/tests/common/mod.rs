@@ -34,9 +34,18 @@ title = "Home"
     )
 }
 
-pub fn demo_pane(id: &str, url: &str, interval_seconds: u32) -> String {
+pub fn calendar_pane(id: &str, url: &str) -> String {
     format!(
-        "\n[[pages.panes]]\nid = \"{id}\"\ntype = \"demo-http\"\nsettings = {{ url = \"{url}\", interval_seconds = {interval_seconds} }}\n"
+        "\n[[pages.panes]]\nid = \"{id}\"\ntype = \"calendar\"\n[[pages.panes.settings.calendars]]\nname = \"Test\"\nurl = \"{url}\"\n"
+    )
+}
+
+/// an iCalendar feed with one weekly event, so every view range has occurrences
+pub fn feed(title: &str) -> String {
+    format!(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:{title}\r\nSUMMARY:{title}\r\n\
+        DTSTART;VALUE=DATE:20260105\r\nDTEND;VALUE=DATE:20260106\r\nRRULE:FREQ=WEEKLY\r\n\
+        END:VEVENT\r\nEND:VCALENDAR\r\n"
     )
 }
 
@@ -134,8 +143,22 @@ pub fn lines(pane: &PaneView) -> Vec<&str> {
     }
 }
 
-pub fn pane_lines(snapshot: &Snapshot, id: &str) -> Option<Vec<String>> {
-    pane(snapshot, id).map(|p| lines(p).into_iter().map(str::to_owned).collect())
+/// each event title once
+pub fn titles(pane: &PaneView) -> Vec<&str> {
+    let Layout::Calendar(calendar) = &pane.layout else {
+        panic!("{} is no calendar", pane.instance_id.0);
+    };
+    let mut titles: Vec<_> = calendar.events.iter().map(|e| e.title.as_str()).collect();
+    titles.sort_unstable();
+    titles.dedup();
+    titles
+}
+
+/// `None` also before the first data, while the pane shows the empty text layout
+pub fn pane_titles(snapshot: &Snapshot, id: &str) -> Option<Vec<String>> {
+    pane(snapshot, id)
+        .filter(|p| matches!(p.layout, Layout::Calendar(_)))
+        .map(|p| titles(p).into_iter().map(str::to_owned).collect())
 }
 
 /// minimal Server-Sent Events reader for the display API stream
