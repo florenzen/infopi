@@ -1,3 +1,5 @@
+# `just build` target, cross-compiled on x64 hosts
+infopi_target: aarch64-unknown-linux-gnu
 # Touch Display 2: a Pi 3 doesn't detect it by itself
 infopi_display_overlay: vc4-kms-dsi-ili9881-7inch
 # its touch controller, on the panel's I2C bus

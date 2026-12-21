@@ -7,9 +7,11 @@ data_dir := ".dev/data"
 # the dev server binds its own port, port 81 needs privileges
 server_url := "http://127.0.0.1:8081"
 display_args := "--server " + server_url + " --token-file " + data_dir + "/display-token"
-# the Pi and the test VM; another architecture needs only its triple here, plus its libraries and linker
-TARGET := "aarch64-unknown-linux-gnu"
-# Debian Trixie's
+# for hosts without infopi_target in the inventory, like the test VM, which runs on this machine
+native_target := arch() + "-unknown-linux-gnu"
+# a host's target from the inventory, for `shell(host_target, justfile_directory(), host, native_target)`
+host_target := 't=$(ansible-inventory -i "$1/ansible/inventory.yml" --host "$2" | jq -r ".infopi_target // empty"); echo "${t:-$3}"'
+# Debian Trixie's, on the Pi and the test VM
 GLIBC_MAX := "2.41"
 translations := "crates/display/ui/translations/*/LC_MESSAGES/infopi-display.po"
 # `just web` serves the app from there and proxies the API, so the server must accept its requests
@@ -104,8 +106,8 @@ fmt:
     leptosfmt --quiet crates/web
     cargo fmt --all
 
-# build both release binaries into dist/TARGET/; the server embeds the web app, so that comes first
-build:
+# build both release binaries into dist/<target>/; the server embeds the web app, so that comes first
+build target=native_target:
     #!/usr/bin/env bash
     set -euo pipefail
     (cd crates/web && trunk build --release --cargo-profile wasm-release --dist {{ justfile_directory() }}/target/web-dist)
@@ -113,14 +115,15 @@ build:
     rsync --recursive --checksum --delete --exclude .trunk-lock target/web-dist/ crates/web/dist/
     # a release tag like v1.2.0 shows as 1.2.0, without tags it's the commit hash
     version=$(git describe --tags --always --dirty | sed 's/^v//')
-    INFOPI_VERSION=$version cargo build --release --target {{ TARGET }} \
+    INFOPI_VERSION=$version cargo build --release --target {{ target }} \
         -p infopi-server -p infopi-display
-    out=dist/{{ TARGET }}
+    out=dist/{{ target }}
     mkdir -p "$out"
     for bin in infopi-server infopi-display; do
-        cp target/{{ TARGET }}/release/$bin "$out/"
-        # the Pi runs Debian Trixie: a newer glibc symbol would fail at startup there
-        needed=$(objdump -T "$out/$bin" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+        cp target/{{ target }}/release/$bin "$out/"
+        # a newer glibc symbol would fail at startup on the host; readelf, unlike objdump, reads
+        # binaries of every architecture
+        needed=$(readelf --dyn-syms -W "$out/$bin" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
         if [ "$(printf '%s\n' "$needed" {{ GLIBC_MAX }} | sort -V | tail -1)" != {{ GLIBC_MAX }} ]; then
             echo "$bin needs glibc $needed, the target has {{ GLIBC_MAX }}" >&2
             exit 1
@@ -136,13 +139,13 @@ ca:
 
 # set up a fresh host from the inventory, like `just site infopi-vm`
 [working-directory('ansible')]
-site host: build
+site host: (build shell(host_target, justfile_directory(), host, native_target))
     # localhost: the limit would skip the CA play, and with it new or renewed server certificates
     ansible-playbook site.yml --limit {{ host }},localhost
 
 # install the binaries from dist/ on a host, rolling back if they don't come up
 [working-directory('ansible')]
-deploy host: build
+deploy host: (build shell(host_target, justfile_directory(), host, native_target))
     ansible-playbook deploy.yml --limit {{ host }}
 
 # set a new random password for an admin who is locked out

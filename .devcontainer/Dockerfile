@@ -23,6 +23,25 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# on x64 hosts, the Pi's binaries are cross-compiled: C toolchain, the libraries the display
+# client links against, and x11 like natively, whose build scripts ask pkg-config for it
+RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then \
+        dpkg --add-architecture arm64 \
+            && apt-get update \
+            && export DEBIAN_FRONTEND=noninteractive \
+            && apt-get install -y --no-install-recommends \
+                crossbuild-essential-arm64 \
+                libinput-dev:arm64 \
+                libudev-dev:arm64 \
+                libgbm-dev:arm64 \
+                libxkbcommon-dev:arm64 \
+                libfontconfig-dev:arm64 \
+                libx11-dev:arm64 \
+            && apt-get clean \
+            && rm -rf /var/lib/apt/lists/* \
+            && rustup target add aarch64-unknown-linux-gnu; \
+    fi
+
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH=${VIRTUAL_ENV}/bin:${PATH}
 COPY requirements-dev.txt /tmp/requirements-dev.txt

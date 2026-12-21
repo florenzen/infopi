@@ -8,7 +8,9 @@ infopi_tls_ips: []
 
 # outside the repo, mounted from the Mac by the DevContainer; the key never goes to the Pi
 infopi_ca_dir: /home/vscode/infopi-ca
-infopi_dist_dir: "{{ playbook_dir }}/../dist/aarch64-unknown-linux-gnu"
+# without infopi_target, like the justfile: the architecture of this machine, which the test VM runs on
+infopi_dist_dir: >-
+  {{ playbook_dir }}/../dist/{{ infopi_target | default(lookup('pipe', 'uname -m') ~ '-unknown-linux-gnu') }}
 
 infopi_slint_backend: linuxkms-femtovg
 infopi_backlight: auto
