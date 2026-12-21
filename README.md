@@ -88,8 +88,8 @@ Use the Debian 13 netinst image for the host's architecture, with 2 CPUs, 2 GB o
 4. **sudo without a password:** as on the Pi, see [Prepare the Pi](#prepare-the-pi).
 5. **Host key:** in a DevContainer terminal, log in once with `ssh pi@<address> true` and answer `yes`.
 6. **Snapshot:** shut the VM down and save its state before the first Ansible run. To test `just site` on a fresh system again, go back to it instead of reinstalling.
+   - **UTM:** take a snapshot in the VM's window under "Snapshots".
    - **virt-manager:** take a snapshot under "Manage Snapshots".
-   - **UTM:** clone the VM, which copies its disk. Keep the clone as the fresh state and work in the original, so its address stays the same.
 
 ### Set up InfoPi in the VM
 
